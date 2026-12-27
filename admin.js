@@ -448,9 +448,29 @@ field('folder').onchange = chooseFiles;
 function folderName(text) {
   return text.normalize('NFC').replace(/[^\p{L}\p{N}._-]+/gu,'_').replace(/^[._-]+|[._-]+$/g,'').slice(0,80);
 }
+async function prepareGameFiles(files) {
+  const selected = files.filter(({path})=>!/\.(map|ts|tsx|jsx|py|bak)$/i.test(path) && !/(^|\/)node_modules\//i.test(path));
+  if (!field('protect-game').checked) return selected;
+  const worker = new Worker('game-worker.js?v=103');
+  try {
+    for (const [index,item] of selected.entries()) {
+      if (!/\.(html?|[cm]?js)$/i.test(item.path)) continue;
+      notice('Обработка кода — '+item.path);
+      item.file = await new Promise((resolve,reject)=>{
+        const fail = reason=>reject(Error('Публикация остановлена — '+item.path+' — '+reason));
+        worker.onerror = event=>fail(event.message || 'Ошибка запуска обработчика');
+        worker.onmessage = ({data})=>data.output ? resolve(data.output) : fail(data.error);
+        worker.postMessage({...item,index});
+      });
+    }
+    return selected;
+  } finally {
+    worker.terminate();
+  }
+}
 async function uploadGame(tree,version,game,all) {
   const link = field('by-link').checked ? await gameLink() : null;
-  const files = link ? [] : gameFiles();
+  const files = link ? [] : await prepareGameFiles(gameFiles());
   if (!link && !files.length) {
     if (version.link) {
       gamePage('files');
