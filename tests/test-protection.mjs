@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
+import {fileURLToPath} from 'node:url';
+process.chdir(fileURLToPath(new URL('../docs/',import.meta.url)));
 const read = path=>fs.readFileSync(path,'utf8');
 const worker = vm.createContext({console,TextEncoder,TextDecoder,URL,File});
 worker.self = worker;

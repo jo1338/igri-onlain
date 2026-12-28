@@ -2,7 +2,15 @@
 const field = id => document.getElementById(id);
 const notice = text => { field('notice').textContent = text; };
 const endpoint = 'https://api.github.com/repos/jo13337/igri-onlain';
+const siteRoot = 'docs/';
+const accessHint = 'В настройках токена выберите jo13337/igri-onlain и разрешите Contents → Read and write.';
 let token, head, games;
+
+async function siteListing() {
+  const listing = await api('/git/trees/'+head+'?recursive=1');
+  return {...listing, tree:listing.tree.filter(item=>item.path.startsWith(siteRoot))
+    .map(item=>({...item,path:item.path.slice(siteRoot.length)}))};
+}
 // Каталог и настройки загружаются из JSON, в том числе в старых браузерах.
 function clonePortalData(data) {
   return typeof structuredClone === 'function' ? structuredClone(data) : JSON.parse(JSON.stringify(data));
@@ -24,6 +32,7 @@ async function api(path, data, method = 'POST') {
     cache: 'no-store', redirect: 'error'
   });
   if (!response.ok) {
+    if (response.status===403 && !response.headers.get('retry-after') && response.headers.get('x-ratelimit-remaining')!=='0') throw Error(accessHint);
     if ([409,422].includes(response.status)) throw Error('Конфликт изменений или ошибка данных. Правки остались в форме. Скопируйте их перед обновлением страницы.');
     throw Error('GitHub вернул ошибку ' + response.status + '. Проверьте токен и права на репозиторий.');
   }
@@ -546,7 +555,10 @@ async function verifyAccess(value) {
     headers:{Authorization:'Bearer '+value}, cache:'no-store', redirect:'error'
   });
   if (!response.ok) throw Error('GitHub отклонил запрос ('+response.status+'). Проверьте токен.');
-  if (!(await response.json()).permissions?.admin) throw Error('Требуются права администратора репозитория.');
+  const repo = await response.json();
+  if (!repo.permissions?.admin || !repo.permissions.push) throw Error(accessHint);
+  // Запись объекта без коммита и обновления ветки проверяет права самого токена.
+  await api('/git/blobs',{content:'\n',encoding:'utf-8'});
 }
 field('login').onsubmit = async event => {
   event.preventDefault();
@@ -926,13 +938,14 @@ async function commitChanges(tree,message,adding=false) {
     }
   }
   const base = await api('/git/commits/' + latest);
-  const snapshot = await api('/git/trees',{base_tree:base.tree.sha,tree});
+  const entries = tree.map(item=>({...item,path:siteRoot+item.path}));
+  const snapshot = await api('/git/trees',{base_tree:base.tree.sha,tree:entries});
   const commit = await api('/git/commits',{message,tree:snapshot.sha,parents:[latest]});
   await api('/git/refs/heads/main',{sha:commit.sha,force:false},'PATCH');
   head = commit.sha;
 }
 async function readText(path,ref=head) {
-  let file = await api('/contents/' + path + '?ref=' + ref);
+  let file = await api('/contents/' + siteRoot + path + '?ref=' + ref);
   if (file.encoding==='none') file = await api('/git/blobs/'+file.sha);
   const bytes = Uint8Array.from(atob(file.content), ch => ch.charCodeAt(0));
   return new TextDecoder().decode(bytes);
@@ -1316,7 +1329,7 @@ function dailyOptions(value) {
 async function setupContent() {
   content = await readJSON('content.json');
   dailyOptions(content.daily);
-  const listing = await api('/git/trees/'+head+'?recursive=1');
+  const listing = await siteListing();
   images = listing.tree.filter(item => item.type==='blob' && !item.path.startsWith('versions/') && /\.(png|jpe?g|webp|gif|mp4)$/i.test(item.path))
     .map(item => item.path.split('/').map(encodeURIComponent).join('/'));
   for(const key of ['weather','ticker','support']) field(key).value = content[key];

@@ -1,4 +1,4 @@
-[![Igri Onlain — открыть сайт](readme-banner.svg)](https://jo13337.github.io/igri-onlain/)
+[![Igri Onlain — открыть сайт](docs/readme-banner.svg)](https://jo13337.github.io/igri-onlain/)
 
 <h2 align="center"><a href="https://jo13337.github.io/igri-onlain/">▶ ЗАЙТИ НА САЙТ</a></h2>
 

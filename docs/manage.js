@@ -49,7 +49,7 @@ async function deleteSelection(whole) {
   const effects = whole ? 'Будут удалены файлы всех версий, голосование и сообщение об игре.' :
     'Файлы этой версии будут удалены. Общий рейтинг игры сохранится.';
   if (!confirm('Удалить '+title+'?\n'+effects+'\nНесохранённые правки этой игры будут потеряны.')) return;
-  const listing = await api('/git/trees/'+head+'?recursive=1');
+  const listing = await siteListing();
   const {next,data,tree,removed} = gameDeletion(selectedGame,selectedVersion,whole,listing);
   await commitChanges(tree,'Удаление '+(whole?'игры':'версии игры'));
   games = next;
