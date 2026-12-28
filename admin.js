@@ -1173,7 +1173,7 @@ function renderAds(only) {
     const enabled = control(row,'Показывать на сайте','');
     enabled.type = 'checkbox';
     enabled.checked = ad.enabled;
-    const rotate = control(row,'Чередовать при обновлении','');
+    const rotate = control(row,'Чередовать при загрузке и каждые 20–45 секунд','');
     rotate.type = 'checkbox';
     rotate.className = 'rotate';
     rotate.checked = !!ad.rotate;

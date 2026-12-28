@@ -269,6 +269,8 @@ body {
 .logo {position:relative}
 #ginger {position:absolute;bottom:0;right:3px;background:none;border:0;padding:3px 0 0;cursor:pointer;line-height:0;z-index:2}
 #ginger:focus-visible {outline:2px dotted gold}
+#ginger.golden svg {filter:sepia(1) saturate(5) brightness(1.25) drop-shadow(0 0 4px gold)}
+#ginger.golden + #ginger-note {background:#ffe964;border-color:gold}
 #ginger-note {position:absolute;bottom:4px;right:46px;left:4px;z-index:2;color:navy;background:#fff9bf;border:2px outset #fff6a4;text-shadow:none;font:bold 12px/1.35 Tahoma,Arial,sans-serif;padding:5px;pointer-events:none}
 #ginger[aria-expanded=true] .eyes {transform:scaleY(.33);transform-origin:center 15px}
 @media(prefers-reduced-motion:no-preference) {
@@ -840,6 +842,13 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
 #chat-form{display:flex;gap:4px}
 #chat-line{min-width:0;flex:1;padding:6px}
 #buddy button{overflow-wrap:anywhere;max-width:100%}
+#buddy #answers,#buddy #duel {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 0}
+#buddy .retro-actions button {min-width:0;padding:4px}
+#buddy #duel {background:#fff6c1;border:2px inset white;padding:4px}
+@media(max-width:520px){
+  #buddy #answers,#buddy #duel {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #chatlog {height:min(180px,25dvh)}
+}
 
 .sub-chips {display:flex;gap:4px;flex-wrap:wrap;background:#e7efff;padding:5px}
 .sub-tag {font:12px Tahoma,Arial,sans-serif;padding:3px 6px;background:#e4ebff;color:navy;cursor:pointer;overflow-wrap:anywhere;border:2px outset white}

@@ -47,7 +47,8 @@
 
 | Версия | Открыть в браузере | Исходный код |
 | :--- | :--- | :--- |
-| **v1.0.3** · текущая | [Открыть сайт](https://jo13337.github.io/igri-onlain/) | [Текущая сборка](https://github.com/jo13337/igri-onlain/tree/main) · [Первая сборка](https://github.com/jo13337/igri-onlain/tree/v1.0.3) |
+| **v1.0.4** · текущая | [Открыть сайт](https://jo13337.github.io/igri-onlain/) | [Текущая сборка](https://github.com/jo13337/igri-onlain/tree/main) · [Первая сборка](https://github.com/jo13337/igri-onlain/tree/v1.0.4) |
+| **v1.0.3** | Архив | [Код v1.0.3](https://github.com/jo13337/igri-onlain/tree/v1.0.3) |
 | **v1.0.2** | Архив | [Код v1.0.2](https://github.com/jo13337/igri-onlain/tree/v1.0.2) |
 | **v1.0.1** | [Открыть v1.0.1](https://jo13337.github.io/igri-onlain/versions/v1.0.1/) | [Код v1.0.1](https://github.com/jo13337/igri-onlain/tree/v1.0.1) |
 | **v1.0.0** | [Открыть v1.0.0](https://jo13337.github.io/igri-onlain/versions/v1.0.0/) | [Код v1.0.0](https://github.com/jo13337/igri-onlain/tree/v1.0.0) |
@@ -55,7 +56,7 @@
 ---
 
 <p align="center">
-  <b>Igri Onlain · v1.0.3</b><br>
+  <b>Igri Onlain · v1.0.4</b><br>
   © <a href="https://github.com/jo13337">jo13337</a> &nbsp; · &nbsp;
   <a href="https://github.com/jo13337/igri-onlain/blob/main/LICENSE">Лицензия</a> &nbsp; · &nbsp;
   <a href="https://github.com/jo13337/igri-onlain/issues/new">Сообщить об ошибке</a>

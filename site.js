@@ -187,16 +187,26 @@ var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-moti
 const ginger=$('ginger'), note=$('ginger-note');
 let catTimer, pats=0;
 function hideCatNote() {
+  clearTimeout(catTimer);
   note.hidden=true;
+  ginger.classList.remove('golden');
   ginger.setAttribute('aria-expanded','false');
 }
-ginger.onclick=()=>{
-  const lines=['Мур! Я Рыжик. Ты меня нашёл!', 'Я тут за мышкой слежу.', 'Ещё одну игру и спать. Мур-р!', '★ Достижение «Кот поглажен»'];
+ginger.onpointerleave=event=>{
+  if (event.pointerType==='mouse' || event.pointerType==='pen') hideCatNote();
+};
+ginger.onblur=hideCatNote;
+ginger.onclick=event=>{
+  const lines=['Мур! Я Рыжик. Ты меня нашёл!', 'Я тут за мышкой слежу.', 'Ещё одну игру и спать. Мур-р!', '★ Достижение «Кот поглажен»',
+    'Клавиатура тёплая. Я остаюсь.', 'Нашёл баг. Он под диваном.', 'Я не сплю. Я сохраняюсь.', '★ Семь поглаживаний и одно запасное!'];
   ginger.setAttribute('aria-expanded','true');
   note.hidden=false;
-  note.textContent=lines[pats++ % lines.length];
+  pats++;
+  const golden=pats%9===0;
+  ginger.classList.toggle('golden',golden);
+  note.textContent=golden?'★ Девять жизней! Золотой Рыжик найден.':lines[(pats-1)%9];
   clearTimeout(catTimer);
-  catTimer=setTimeout(hideCatNote,3500);
+  if (!event.detail || event.pointerType==='touch' || !ginger.matches(':hover')) catTimer=setTimeout(hideCatNote,3500);
 };
 ginger.onkeydown=e=>{
   if(e.key==='Escape'){e.stopPropagation();hideCatNote();}
@@ -376,12 +386,21 @@ window.addEventListener('message', event => {
   };
   port.postMessage(values);
 });
+function recentVersion(g) {
+  const file=load('io_recent_files',{})[g.id];
+  return g.versions.find(v=>v.file===file) || g.versions.find(v=>v.file===g.defaultFile) || g.versions[0];
+}
+function replay(g) {
+  g.file=recentVersion(g).file;
+  play(g);
+}
 function lastPlayed(g) {
   if (!g) return;
   $("again").hidden = false;
   formatted($('again'),'► '+SITE.again);
   $('again').append(': ',formatted(el('span'),g.title));
-  $("again").onclick = function () { play(g); };
+  if (g.versions.length>1) $('again').append(' · '+recentVersion(g).name);
+  $("again").onclick = function () { replay(g); };
 }
 lastPlayed(getGame(load('io_last','')));
 function recentGames() {
@@ -390,18 +409,21 @@ function recentGames() {
   $('recent').replaceChildren();
   for (const game of games) {
     const button = el('button','btn btn-s',game.title);
-    button.onclick = () => play(game);
+    if (game.versions.length>1) button.append(' · '+recentVersion(game).name);
+    button.onclick = () => replay(game);
     $('recent').append(button);
   }
 }
 $('clear-recent').onclick = () => {
   save('io_recent',[]);
+  save('io_recent_files',{});
   save('io_last','');
   $('again').hidden = true;
   recentGames();
 };
 recentGames();
 var tips = ["Разогнали мышку до 120 км/ч.", "Лишние пиксели удалены.", "Скачано 2 кг оперативной памяти.", "Дальше только с горки."];
+tips.push('Протёрли экран изнутри.', 'Пинг ушёл за хлебом. Ждём.', 'Рыжик сел на ускоритель.', 'Видеокарта попросила выходной.', 'Дисковод принял печенье за дискету.');
 var step = 0;
 $("turbo").onclick = function () {
   $("support").textContent = tips[step++ % tips.length];
@@ -427,7 +449,10 @@ function play(g, {inline=false, count=false}={}) {
   if (count) syncPlays(g.id);
   if (!isRestrictedGame(g)) {
     save('io_last',g.id);
-    save('io_recent',[g.id,...load('io_recent',[]).filter(id=>id!==g.id)].slice(0,8));
+    const recent=[g.id,...load('io_recent',[]).filter(id=>id!==g.id)].slice(0,8);
+    const files=load('io_recent_files',{});
+    save('io_recent',recent);
+    save('io_recent_files',Object.fromEntries(recent.map(id=>[id,id===g.id?g.file:files[id]])));
     recentGames();
     lastPlayed(g);
   }
@@ -515,10 +540,28 @@ $("player-full").onclick = async function () {
     alert('Полноэкранный режим недоступен. Нажмите «В новом окне».');
   }
 };
+// Перемешиваем весь набор заново, только когда показали каждый вариант.
+function withoutRepeats() {
+  let remaining=[], last;
+  return values=>{
+    if (!values.length) return '';
+    remaining=remaining.filter(v=>values.includes(v));
+    if (!remaining.length) {
+      remaining=shuffled([...new Set(values)]);
+      const i=remaining.length-1;
+      if (i>0 && remaining[i]===last) [remaining[0],remaining[i]]=[remaining[i],remaining[0]];
+    }
+    return last=remaining.pop();
+  };
+}
+const nextGame=withoutRepeats();
 function playRandom(e) {
   if (e) e.preventDefault();
   const pool = filtered().filter(game=>!isRestrictedGame(game) || state.cat===adult);
-  if (pool.length) play(pool[rnd(pool.length)]);
+  if (pool.length) {
+    const id=nextGame(pool.map(game=>game.id));
+    play(pool.find(game=>game.id===id));
+  }
   else alert('По выбранным фильтрам игр нет.');
 }
 $("btn-random2").onclick = playRandom;
@@ -1117,6 +1160,21 @@ function renderAll() { renderCats(); renderList(); renderGotd(); renderTop(); re
 
 /* ---------- поиск / сортировка ---------- */
 $("search").oninput = function () { state.q = this.value; state.page = 1; renderList(); };
+$('search').onkeydown=event=>{
+  if (event.isComposing) return;
+  if (event.key==='Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    $('search').value='';
+    $('search').oninput();
+  } else if (event.key==='Enter' && state.q.trim()) {
+    const matches=filtered();
+    if (matches.length===1) {
+      event.preventDefault();
+      play(matches[0],{count:true});
+    }
+  }
+};
 $("sort").onchange = function () { state.sort = this.value; savePref("sort", state.sort); state.page = 1; renderList(); };
 function goHome() {
   requireAllSubs = false;
@@ -1166,34 +1224,66 @@ document.addEventListener('visibilitychange',()=>{ if (!document.hidden) syncPla
 setInterval(()=>{ if (!document.hidden) syncPlays(); },60000);
 
 /* ---------- реклама ---------- */
-var FAKE_TEXTS = FAKE_ADS;
 var FAKE_COLORS = [["#ff0000", "#ffcc00"], ["#0066ff", "#00ccff"], ["#009900", "#99ff00"], ["#cc00cc", "#ff66ff"], ["#ff6600", "#ffcc00"]];
-function fakeAd() {
-  var t = FAKE_TEXTS[rnd(FAKE_TEXTS.length)], c = FAKE_COLORS[rnd(FAKE_COLORS.length)];
+function fakeAd(t) {
+  const c = FAKE_COLORS[rnd(FAKE_COLORS.length)];
   var d = el("div", "fake-ad");
   d.style.background = "linear-gradient(" + c[0] + "," + c[1] + ")";
   d.appendChild(el("div", "t1", t[0]));
   d.appendChild(el("div", "t2", t[1]));
+  d.tabIndex=0;
+  d.setAttribute('role','button');
+  d.title='Запустить случайную игру';
+  d.onkeydown=event=>{
+    if (event.key==='Enter' || event.key===' ') playRandom(event);
+  };
   d.onclick = function (event) { event.preventDefault(); playRandom(); };
   return d;
 }
-document.querySelectorAll(".ad[data-slot]").forEach(function (box) {
-  var slot = box.getAttribute("data-slot");
-  if (SHOW.ads === false || !content.ads[slot]?.enabled) { box.remove(); return; }
-  const group = content.ads[slot];
-  const variants = group.variants || [group];
-  let index = group.fixed || 0;
-  if (group.rotate && variants.length>1) {
-    const key = 'io-ad-'+slot;
-    const previous = portalStorage.get(key,true);
-    const choices = variants.filter(item=>(item.img || item.html || '')!==previous);
-    const pool = choices.length ? choices : variants;
-    const selected = isPreview ? variants[index] || variants[0] : pool[rnd(pool.length)];
-    index = variants.indexOf(selected);
-    portalStorage.set(key,selected.img || selected.html || '',true);
+function adKey(ad) {
+  if (ad.html?.trim()) return 'html:'+ad.html.trim();
+  if (!ad.img) return '';
+  try {
+    const url=new URL(ad.img,document.baseURI);
+    url.hash='';
+    if (url.origin===location.origin) url.search='';
+    return url.href;
+  } catch { return ''; }
+}
+function shuffled(items) {
+  const list=items.slice();
+  for (let i=list.length-1;i>0;i--) {
+    const j=rnd(i+1);
+    [list[i],list[j]]=[list[j],list[i]];
   }
-  const ad = variants[index] || variants[0] || {};
-  if (ad.html) {
+  return list;
+}
+const adSlots=[], failedAds=new Set();
+const fillers=SETTINGS.fakeAds===false ? [] : FAKE_ADS.map(text=>({key:'text:'+text[0],text}));
+for (const box of document.querySelectorAll('.ad[data-slot]')) {
+  const slot=box.dataset.slot, group=content.ads[slot];
+  if (SHOW.ads===false || !group?.enabled) { box.remove(); continue; }
+  const variants=group.variants || [group];
+  const rotate=!isPreview && group.rotate && variants.length>1;
+  const choices=rotate ? variants : [variants[group.fixed] || variants[0] || {}];
+  const options=choices.map(ad=>({ad,key:adKey(ad)})).filter(item=>item.key);
+  adSlots.push({box,slot,options,rotate,previous:portalStorage.get('io-ad-'+slot,true)});
+}
+function showAd(place,item) {
+  const {box,slot}=place;
+  if (item && place.current?.key===item.key) return;
+  place.current=item;
+  box.replaceChildren();
+  box.hidden=!item;
+  if (!item) {
+    if (slot==='popup') $('popup-bg').style.display='none';
+    return;
+  }
+  place.previous=item.key;
+  portalStorage.set('io-ad-'+slot,item.key,true);
+  if (item.text) { box.append(fakeAd(item.text)); return; }
+  const {ad}=item;
+  if (ad.html?.trim()) {
     const frame = el('iframe');
     frame.title = 'Рекламный виджет';
     frame.sandbox = 'allow-scripts allow-popups';
@@ -1202,8 +1292,6 @@ document.querySelectorAll(".ad[data-slot]").forEach(function (box) {
     box.replaceChildren(frame);
     return;
   }
-  box.innerHTML = "";
-  if (!ad.img) { if (SETTINGS.fakeAds === false) box.remove(); else box.appendChild(fakeAd()); return; }
 
   var a = el("a");
   if (/^https?:\/\//i.test(ad.url)) {
@@ -1211,7 +1299,7 @@ document.querySelectorAll(".ad[data-slot]").forEach(function (box) {
     a.target = "_blank";
     a.rel = "noopener noreferrer";
   }
-  const video = ad.video || /\.mp4$/i.test(ad.img);
+  const video = ad.video || /\.mp4(?:[?#]|$)/i.test(ad.img);
   const img = video ? el('video') : new Image();
   if (video) {
     img.muted = img.loop = img.autoplay = img.playsInline = true;
@@ -1219,16 +1307,80 @@ document.querySelectorAll(".ad[data-slot]").forEach(function (box) {
   }
   img.alt = "Реклама";
   img.onerror = function () {
-    if (SETTINGS.fakeAds) box.replaceChildren(fakeAd());
-    else {
-      box.remove();
-      if (slot === "popup") $("popup-bg").style.display = "none";
-    }
+    if (place.current!==item) return;
+    failedAds.add(item.key);
+    distributeAds(false);
   };
   img.src = ad.img;
   a.appendChild(img);
   box.appendChild(a);
-});
+}
+// Сначала распределяем настоящие баннеры, затем заполняем свободные
+// места разными шутками. Одинаковые ссылки у разных картинок допустимы.
+function distributeAds(timed,previewSlot) {
+  const owners=new Map(), plan=new Map(), candidates=new Map();
+  const slots=shuffled(adSlots);
+  const priority=p=>p.slot===previewSlot ? 0 : !p.rotate ? 1 :
+    !p.previous || p.previous.startsWith('text:') ? 2 : 3;
+  slots.sort((a,b)=>priority(a)-priority(b));
+  for (const place of slots) {
+    const {box,current,options}=place;
+    if (current && !failedAds.has(current.key) && !isPreview &&
+        (!timed || box.contains(document.activeElement) || box.matches(':hover'))) {
+      owners.set(current.key,place);
+      plan.set(place,current);
+    } else {
+      candidates.set(place,shuffled(options.filter(item=>!failedAds.has(item.key))));
+    }
+  }
+  // Если баннер занят, его можно отдать этому месту, только если для
+  // предыдущего места есть другой допустимый вариант.
+  function assign(place,seen,allowPrevious) {
+    for (const item of candidates.get(place) || []) {
+      if (seen.has(item.key) || (!allowPrevious && item.key===place.previous)) continue;
+      seen.add(item.key);
+      const owner=owners.get(item.key);
+      if (!owner || assign(owner,seen,allowPrevious)) {
+        owners.set(item.key,place);
+        plan.set(place,item);
+        return true;
+      }
+    }
+    return false;
+  }
+  for (const place of slots) {
+    if (!plan.has(place) && !place.rotate) assign(place,new Set(),true);
+  }
+  for (const allowPrevious of [false,true]) {
+    for (const place of slots) {
+      if (!plan.has(place) && place.rotate) assign(place,new Set(),allowPrevious);
+    }
+  }
+  for (const place of slots) {
+    if (plan.has(place)) continue;
+    const free=shuffled(fillers.filter(item=>!owners.has(item.key)));
+    const item=free.find(item=>item.key!==place.previous) || free[0];
+    if (item) {
+      plan.set(place,item);
+      owners.set(item.key,place);
+    }
+  }
+  for (const place of slots) showAd(place,plan.get(place));
+}
+distributeAds(false);
+let adTimer;
+function scheduleAds() {
+  clearTimeout(adTimer);
+  if (isPreview || document.hidden || !adSlots.length) return;
+  adTimer=setTimeout(()=>{
+    if (!document.hidden && $('player-bg').style.display!=='block') distributeAds(true);
+    scheduleAds();
+  },20000+rnd(25001));
+}
+if (!isPreview && adSlots.length) {
+  document.addEventListener('visibilitychange',scheduleAds);
+  scheduleAds();
+}
 
 /* ---------- счётчик, часы, онлайн ---------- */
 var DAYS = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
@@ -1240,9 +1392,10 @@ function tick() {
 }
 tick(); setInterval(tick, 1000);
 /* ---------- анекдот, гороскоп, погода ---------- */
-function joke() { formatted($("joke"),JOKES[rnd(JOKES.length)]); }
+const nextJoke=withoutRepeats(), nextHoro=withoutRepeats();
+function joke() { formatted($("joke"),nextJoke(JOKES)); }
 $("btn-joke").onclick = joke; joke();
-function horo() { formatted($("horo"),HOROSCOPES[rnd(HOROSCOPES.length)]); }
+function horo() { formatted($("horo"),nextHoro(HOROSCOPES)); }
 $("zodiac").onchange = horo; $("btn-horo").onclick = horo; horo();
 $('poll').append(voting.widget('poll'));
 if (!isPreview) voting.sync();
@@ -1257,6 +1410,9 @@ window.addEventListener('pageshow',showClubScore);
 window.addEventListener('storage',event=>{ if (event.key==='club2000') showClubScore(); });
 const buddy = $('buddy'), chat = $('chatlog');
 let secretNumber = 0, guesses = 0;
+const moves=['камень','ножницы','бумага'];
+let wins=0,losses=0;
+const nextSuggestion=withoutRepeats();
 function writeMessage(text, user=false, game=null) {
   const row = document.createElement('p');
   const sender = document.createElement('b');
@@ -1281,6 +1437,31 @@ function reply(text) {
   const key = text.trim().toLowerCase();
   if (!key) return;
   writeMessage(text,true);
+  if (key==='ник дня') {
+    const adjectives=['Шустрый','Сонный','Пиксельный','Рыжий','Лунный','Ламповый','Космический'];
+    const nouns=['Модем','Пельмень','Джойстик','Барсик','Кактус','Пингвин','Сапёр','Курсор'];
+    const day=dayNumber(new Date());
+    return writeMessage('Твой ник на сегодня — '+adjectives[day%7]+'_'+nouns[day%8]+'_'+(day%100)+'. Завтра выдам новый!');
+  }
+  if (key==='дуэль') {
+    wins=losses=0;
+    $('duel').hidden=false;
+    return writeMessage('Камень, ножницы, бумага! Играем до трёх побед. Твой ход.');
+  }
+  if (key==='хватит' && !$('duel').hidden) {
+    $('duel').hidden=true;
+    return writeMessage('Перемирие! Счёт '+wins+' : '+losses+'.');
+  }
+  if (!$('duel').hidden && moves.includes(key)) {
+    const bot=rnd(3), result=(bot-moves.indexOf(key)+3)%3;
+    if (result===1) wins++;
+    if (result===2) losses++;
+    const done=wins===3 || losses===3;
+    $('duel').hidden=done;
+    const outcome=done ? (wins===3?'Ты выиграл дуэль!':'Победа Пикселя!') :
+      ['Ничья.','Твоё очко!','Моё очко!'][result];
+    return writeMessage('У меня '+moves[bot]+'. '+outcome+' Счёт '+wins+' : '+losses+'.');
+  }
   if (key==='угадай число') {
     secretNumber = 1+rnd(100);
     guesses=0;
@@ -1306,13 +1487,16 @@ function reply(text) {
     const a=1+rnd(6),b=1+rnd(6);
     return writeMessage('У тебя '+a+', у меня '+b+'. '+(a===b?'Ничья!':a>b?'Ты победил!':'Моя взяла!'));
   }
-  if (/анекдот|шутк/.test(key) && JOKES.length) return writeMessage(plainText(JOKES[rnd(JOKES.length)]));
-  if (key==='помощь') return writeMessage('Напиши название или жанр игры, «кости», «угадай число» или «анекдот». Клавиша / на главной открывает поиск.');
+  if (/анекдот|шутк/.test(key) && JOKES.length) return writeMessage(plainText(nextJoke(JOKES)));
+  if (/^(рыжик|мяу|кот)$/.test(key)) return writeMessage('Рыжик шепчет: «Погладь меня девять раз. Только не говори мышке!»');
+  if (key==='монетка') return writeMessage(rnd(2)?'Орёл!':'Решка!');
+  if (key==='помощь') return writeMessage('Напиши название или жанр игры, «кости», «монетка», «угадай число», «кот» или «анекдот». Клавиша / открывает поиск. Enter запускает единственную найденную игру.');
   if (key==='пинг' || key==='ping') return writeMessage('Понг! До соседней вкладки и обратно.');
   const random = /поиграть|случайная/.test(key);
   const pool = GAMES.filter(g=>matchesDevice(g) && (random || (g.plainTitle+' '+g.cat).toLowerCase().includes(key)));
   if (!pool.length) return writeMessage('Не нашёл. Попробуй другое название или смени устройство в каталоге.');
-  writeMessage('Как насчёт этой игры?',false,pool[rnd(pool.length)]);
+  const id=nextSuggestion(pool.map(g=>g.id));
+  writeMessage('Как насчёт этой игры?',false,pool.find(g=>g.id===id));
 }
 $('buddy-open').onclick = ()=>{
   buddy.showModal();
@@ -1325,7 +1509,7 @@ $('chat-form').onsubmit = e=>{
   reply($('chat-line').value);
   $('chat-line').value='';
 };
-for(const button of $('answers').children) button.onclick=()=>reply(button.textContent);
+for(const button of buddy.querySelectorAll('.retro-actions button')) button.onclick=()=>reply(button.textContent);
 
 /* ---------- кнопки закладок ---------- */
 $("btn-share").onclick = function (e) {
@@ -1376,9 +1560,9 @@ setupSeasons(SETTINGS,SHOW,reduceMotion);
 
 /* ---------- попап ---------- */
 const popupSeen = portalStorage.get("io_popup",true) === "1";
-if (!isPreview && SETTINGS.popupDelaySec && !popupSeen && $("popup-bg").querySelector(".ad")) {
+if (!isPreview && SETTINGS.popupDelaySec && !popupSeen && $("popup-bg").querySelector(".ad:not([hidden])")) {
   setTimeout(function () {
-    if (document.querySelector("dialog[open]") || prefs.quiet || !$("celebration").hidden || !$("popup-bg").querySelector(".ad") || $("player-bg").style.display === "block") return;
+    if (document.querySelector("dialog[open]") || prefs.quiet || !$("celebration").hidden || !$("popup-bg").querySelector(".ad:not([hidden])") || $("player-bg").style.display === "block") return;
     $("popup-bg").style.display = "block";
     portalStorage.set("io_popup","1",true);
   }, SETTINGS.popupDelaySec * 1000);
@@ -1392,6 +1576,7 @@ if (isPreview) {
   window.addEventListener('message',event=>{
     if (event.origin!==location.origin || event.source!==parent || event.data?.type!=='io-show-ad') return;
     const slot = event.data.slot;
+    distributeAds(false,slot);
     const box = [...document.querySelectorAll('.ad[data-slot]')].find(node=>node.dataset.slot===slot);
     $('popup-bg').style.display = box && slot==='popup' ? 'block' : 'none';
     box?.scrollIntoView({block:'center'});
