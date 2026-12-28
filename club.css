@@ -50,6 +50,15 @@ canvas{display:block;margin:auto;max-width:100%;image-rendering:pixelated;touch-
 #collection button{font:bold 12px Tahoma;padding:3px;aspect-ratio:1;overflow-wrap:anywhere;min-width:0}
 #collection span{display:block;font:26px Arial}
 #collection button:disabled{color:#696969;background:#ddd}
+.strip :is(button,select),section>button {min-height:34px;padding:5px 10px}
+section>button {margin:3px 1px}
+@media(max-width:650px){
+  .strip {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .strip label {grid-column:1/-1;display:flex;gap:6px;align-items:center}
+  .strip select {flex:1;min-width:0}
+  .strip #clock {grid-column:1/-1;margin:0;text-align:center}
+  .strip :is(button,select),section>button {min-height:38px}
+}
 .crt{background:#001a11;color:#84ff92;border:5px inset silver;padding:24px 8px;overflow-wrap:anywhere;font:16px monospace}
 #type-input{font-size:18px}
 #type-word{font-size:25px}

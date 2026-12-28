@@ -184,6 +184,23 @@ if (Object.prototype.hasOwnProperty.call(prefs,'lastGame')) {
   save('io_prefs',prefs);
 }
 var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ginger=$('ginger'), note=$('ginger-note');
+let catTimer, pats=0;
+function hideCatNote() {
+  note.hidden=true;
+  ginger.setAttribute('aria-expanded','false');
+}
+ginger.onclick=()=>{
+  const lines=['Мур! Я Рыжик. Ты меня нашёл!', 'Я тут за мышкой слежу.', 'Ещё одну игру и спать. Мур-р!', '★ Достижение «Кот поглажен»'];
+  ginger.setAttribute('aria-expanded','true');
+  note.hidden=false;
+  note.textContent=lines[pats++ % lines.length];
+  clearTimeout(catTimer);
+  catTimer=setTimeout(hideCatNote,3500);
+};
+ginger.onkeydown=e=>{
+  if(e.key==='Escape'){e.stopPropagation();hideCatNote();}
+};
 function savePref(k, v) { prefs[k] = v; save("io_prefs", prefs); }
 function applyQuiet() {
   const quiet = !!prefs.quiet;
@@ -238,6 +255,7 @@ const playProject = document.querySelector('meta[name="vote-project"]').content;
 const playEndpoint = 'https://'+playProject+'.supabase.co/functions/v1/portal-data';
 const selectedGenres = new Set();
 const selectedSubs = new Map();
+const openSubgroups = new Set();
 let subsCollapsed = !!prefs.subsCollapsed;
 let requireAllSubs = false;
 let subQuery = '';
@@ -525,13 +543,15 @@ function card(g) {
   var title = el("div", "title", g.title + " ");
   if (g.isNew) title.appendChild(el("span", "new-tag", "NEW!"));
   info.appendChild(title);
-  const category = el('div','cat');
-  if (isRestrictedGame(g)) category.append('18+ ');
+  const category = el('div','cat game-genres');
+  if (isRestrictedGame(g)) category.append(el('b','','18+'));
   for (const genre of g.genres) {
-    category.append(genre.name+' ');
+    const group=el('div','game-genre');
+    group.append(el('b','',genre.name));
+    category.append(group);
     for (const sub of genre.subgenres) {
       if (SHOW.tabs===false) {
-        category.append(sub+' ');
+        group.append(el('span','',sub));
         continue;
       }
       const tag=el('button','sub-tag',sub);
@@ -541,27 +561,31 @@ function card(g) {
         selectedGenres.clear();
         selectedSubs.clear();
         selectedSubs.set(genre.name,new Set([sub]));
+        openSubgroups.add(genre.name);
         subQuery=state.q=$('search').value='';
         state.onlyNew=false;
         state.page=1;
         renderAll();
         $('subgenres').scrollIntoView({block:'start'});
       };
-      category.append(tag,' ');
+      group.append(tag);
     }
   }
-  category.append(' · Запусков: ');
+  const launches=el('span','launch-count','Запусков: ');
   const counter = el('span','',playCount(g.id));
   counter.dataset.plays = g.id;
   counter.title = 'Общие запуски по кнопке «Играть» · один раз в 30 секунд с одного IP для каждой игры';
-  category.append(counter);
+  launches.append(counter);
   info.append(category);
-  const dates = el('div','cat');
+  const dates = el('div','cat game-meta');
+  dates.append(launches);
   for (const [label,value] of [['Создана',g.createdOn],['Обновлена',g.updatedOn]]) {
     if (!value) continue;
     const stamp = el('time','',value.split('-').reverse().join('.'));
     stamp.dateTime = value;
-    dates.append((dates.childNodes.length?' · ':'')+label+' ',stamp);
+    const date=el('span','',label+' ');
+    date.append(stamp);
+    dates.append(date);
   }
   if (dates.childNodes.length) info.append(dates);
   const tags = el('div','device-tags');
@@ -571,6 +595,8 @@ function card(g) {
 
   info.appendChild(voting.widget('game:'+g.id));
   var btns = el("div", "gbtns");
+  btns.setAttribute('role','group');
+  btns.setAttribute('aria-label','Действия — '+g.plainTitle);
   var pb = el("a", "play");
   formatted(pb,SITE.play);
   pb.href = "#";
@@ -597,6 +623,7 @@ function card(g) {
     select.add(new Option(label+marker,version.file));
   }
   select.value = g.file;
+  select.title=select.selectedOptions[0]?.text || 'Версия игры';
   const caption = g.versions.find(version=>version.file===g.file)?.caption;
   if (caption && plainText(caption)!==caption) info.appendChild(el('div','desc',caption));
   select.onchange = () => { g.file = select.value; renderAll(); };
@@ -616,10 +643,7 @@ function card(g) {
     }
     btns.appendChild(nb);
   }
-  info.appendChild(btns);
-
-  div.appendChild(thumb);
-  div.appendChild(info);
+  div.append(thumb,info,btns);
   return div;
 }
 
@@ -754,7 +778,13 @@ function renderSubgenres() {
   header.insertBefore(mode,clear);
   box.append(header,chips,grid);
   const groupButtons = new Map();
+  const groupToggles = new Map();
   function updateHeader() {
+    for (const [parent,button] of groupToggles) {
+      const count=selectedSubs.get(parent)?.size || 0;
+      button.textContent=parent+(count?' ('+count+')':'');
+      button.classList.toggle('has-choice',count>0);
+    }
     for (const [parent,button] of groupButtons) {
       button.hidden = !selectedSubs.has(parent);
     }
@@ -791,9 +821,9 @@ function renderSubgenres() {
     savePref('subsCollapsed',subsCollapsed);
     updateHeader();
   };
-  updateHeader();
   clear.onclick = () => {
     selectedSubs.clear();
+    openSubgroups.clear();
     subQuery = '';
     state.page = 1;
     renderSubgenres();
@@ -806,7 +836,24 @@ function renderSubgenres() {
     row.setAttribute('aria-label',parent);
     const selected = selectedSubs.get(parent) || new Set();
     const heading = el('div','sub-group-heading');
-    heading.append(el('b','',parent));
+    const button=el('button','sub-group-toggle');
+    button.type='button';
+    const choices=el('div','sub-choices');
+    choices.id='sub-choices-'+groupToggles.size;
+    button.setAttribute('aria-controls',choices.id);
+    function expand(open) {
+      button.setAttribute('aria-expanded',String(open));
+      choices.hidden=!open;
+    }
+    expand(openSubgroups.has(parent));
+    button.onclick=()=>{
+      const open=choices.hidden;
+      if (open) openSubgroups.add(parent);
+      else openSubgroups.delete(parent);
+      expand(open);
+    };
+    groupToggles.set(parent,button);
+    heading.append(button);
     if (groups.size>1) {
       const reset = el('button','sub-group-reset','Снять');
       reset.type='button';
@@ -819,12 +866,12 @@ function renderSubgenres() {
         state.page=1;
         updateHeader();
         renderList();
-        row.querySelector('label:not([hidden]) input')?.focus({preventScroll:true});
+        button.focus({preventScroll:true});
       };
       groupButtons.set(parent,reset);
       heading.append(reset);
     }
-    row.append(heading);
+    row.append(heading,choices);
     for (const [name,count] of [...names].sort(([a],[b])=>a.localeCompare(b,'ru'))) {
       const label = el('label');
       const check = el('input');
@@ -840,7 +887,7 @@ function renderSubgenres() {
         renderList();
       };
       label.append(check, el('span','',name), el('small','','('+count+')'));
-      row.append(label);
+      choices.append(label);
     }
     grid.append(row);
   }
@@ -852,7 +899,7 @@ function renderSubgenres() {
     search.onkeydown = event=>{
       if (event.key==='Enter') {
         event.preventDefault();
-        grid.querySelector('.sub-row:not([hidden]) label:not([hidden]) input')?.click();
+        grid.querySelector('.sub-row:not([hidden]) .sub-choices:not([hidden]) label:not([hidden]) input')?.click();
       }
       if (event.key==='Escape') {
         event.preventDefault();
@@ -877,6 +924,9 @@ function renderSubgenres() {
           label.hidden=!terms.every(term=>text.includes(term));
         }
         row.hidden = !row.querySelector('label:not([hidden])');
+        const open=Boolean(subQuery.trim()) || openSubgroups.has(parent);
+        row.querySelector('.sub-choices').hidden=!open;
+        groupToggles.get(parent).setAttribute('aria-expanded',String(open));
       }
       empty.hidden = !!grid.querySelector('.sub-row:not([hidden])');
     };
@@ -884,6 +934,7 @@ function renderSubgenres() {
   } else {
     subQuery = '';
   }
+  updateHeader();
 }
 function renderCats() {
   var tabs = $("tabs"), side = $("catlist");

@@ -502,10 +502,6 @@
         "href": "#news"
       },
       {
-        "text": "Топ 10",
-        "href": "#top10"
-      },
-      {
         "text": "Случайная игра!",
         "href": "#",
         "action": "random"
@@ -521,6 +517,14 @@
       {
         "text": "Контакты",
         "href": "contacts.html"
+      },
+      {
+        "text": "Галерея",
+        "href": "gallery.html"
+      },
+      {
+        "text": "Клуб",
+        "href": "club.html"
       }
     ]
   }

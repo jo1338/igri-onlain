@@ -16,6 +16,7 @@ function newPortalId() {
 }
 
 async function api(path, data, method = 'POST') {
+  if (path==='/git/ref/heads/main' && !data) path+='?t='+Date.now();
   const response = await fetch(endpoint + path, {
     method: data ? method : 'GET',
     headers: {Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
@@ -34,24 +35,78 @@ function options(id, list, label, extra) {
 }
 function current() { return games[field('game').value]; }
 let selectedGame, selectedVersion;
+const versionEdits = new Map();
+function rememberVersionText() {
+  const original=games?.[selectedGame]?.versions[selectedVersion];
+  if (!original) return;
+  const name=field('name').value, caption=field('caption').value;
+  if (name===original.name && caption===(original.caption || '')) versionEdits.delete(selectedVersion);
+  else versionEdits.set(selectedVersion,{name,caption});
+}
+function renderVersions() {
+  const list=field('version-list');
+  const versions=current()?.versions || [];
+  field('version-browser').hidden=!versions.length;
+  list.replaceChildren();
+  versions.forEach((v,i)=>{
+    const id=String(i);
+    const draft=versionEdits.get(id);
+    const info=draft || v;
+    const button=document.createElement('button');
+    button.type='button';
+    button.setAttribute('aria-pressed',String(id===selectedVersion));
+    button.textContent=(field('primary').value===id?'★ ':'')+(info.name.trim() || 'Без названия')+(draft?' ✎':'');
+    const caption=document.createElement('small');
+    caption.textContent=plainText(info.caption || '') || (v.link?'По ссылке':'Файлы игры');
+    button.append(caption);
+    button.onclick=()=>{
+      if (id!==selectedVersion) {
+        field('version').value=id;
+        field('version').dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      if (id===selectedVersion) field('name').focus();
+    };
+    list.append(button);
+    field('version').options[i].text=button.firstChild.textContent;
+  });
+  field('make-primary').disabled=field('primary').value===selectedVersion;
+  field('make-primary').textContent=field('make-primary').disabled?'★ Основная версия':'Сделать основной';
+  field('undo-version').hidden=!versionEdits.has(selectedVersion);
+}
+field('primary').addEventListener('change',renderVersions);
+field('make-primary').onclick=()=>{
+  field('primary').value=selectedVersion;
+  field('primary').dispatchEvent(new Event('change',{bubbles:true}));
+};
+field('undo-version').onclick=()=>{
+  const version=current().versions[selectedVersion];
+  field('name').value=version.name;
+  field('caption').value=version.caption || '';
+  field('caption').refreshFormat?.();
+  field('name').dispatchEvent(new Event('input',{bubbles:true}));
+};
 function defaultIndex(game) {
   return game ? String(Math.max(0,game.versions.findIndex(v=>v.file===game.defaultFile))) : 'new';
 }
 function refreshPrimary(choice=field('primary').value) {
   const game = current();
   const picker = field('primary');
-  const list = (game?.versions || []).map((v,i)=>new Option(v.name,i));
+  const list = (game?.versions || []).map((v,i)=>new Option((versionEdits.get(String(i)) || v).name.trim() || 'Без названия',i));
   if (selectedVersion==='new') list.push(new Option('Новая версия','new'));
   const edited = list.find(option=>option.value===selectedVersion);
   const swap = list.find(option=>option!==edited && option.text===field('name').value.trim());
-  if (swap && game?.versions[selectedVersion]) swap.text = game.versions[selectedVersion].name;
+  if (swap && game?.versions[selectedVersion] && !versionEdits.has(swap.value)) swap.text = game.versions[selectedVersion].name;
   if (edited) edited.text = field('name').value.trim() || 'Новая версия';
   picker.replaceChildren(...list);
   picker.value = list.some(o=>o.value===choice) ? choice : defaultIndex(game);
   picker.disabled = list.length===1;
+  renderVersions();
   reviewGame();
 }
-field('name').addEventListener('input',()=>refreshPrimary());
+for (const id of ['name','caption']) field(id).addEventListener('input',()=>{
+  rememberVersionText();
+  refreshPrimary();
+});
 function reviewGame() {
   if(!games || selectedGame===undefined) return;
   const box=field('game-review');
@@ -68,6 +123,7 @@ function reviewGame() {
   const action=!game?'Новая игра':!existing?'Новая версия':files&&!linked?'Замена файлов текущей версии':'Изменение версии';
   description.textContent=action+' · Основная версия — '+primary;
   const hints=[];
+  if (versionEdits.size) hints.push('Правки версий — '+[...versionEdits.keys()].map(id=>game.versions[id].name).join(', '));
   const card = {};
   applyGenres(card,false);
   const categories=document.createElement('div');
@@ -103,10 +159,17 @@ function loadVersion() {
   field('delete-game').hidden = !game;
   field('delete-version').hidden = !version || game.versions.length<2;
   field('only-version').hidden = !version || game.versions.length!==1;
-  field('name').defaultValue = field('name').value = version?.name || '';
-  field('caption').defaultValue = field('caption').value = version?.caption || '';
+  const text=versionEdits.get(selectedVersion) || version;
+  for (const id of ['name','caption']) {
+    field(id).defaultValue=version?.[id] || '';
+    field(id).value=text?.[id] || '';
+  }
   field('caption').refreshFormat?.();
-  field('version-path').textContent = version?.file || 'Новая версия получит отдельную папку в games/.';
+  let displayPath=version?.file;
+  if (displayPath) {
+    try { displayPath=decodeURIComponent(displayPath); } catch {}
+  }
+  field('version-path').textContent = displayPath || 'Новая версия получит отдельную папку в games/.';
   clearFiles();
   field('protect-game').checked=true;
   field('by-link').defaultChecked = field('by-link').checked = !!version?.link;
@@ -413,6 +476,7 @@ function applyDates(game) {
 }
 field('updatedOn').addEventListener('input',()=>field('updatedOn').dataset.manual='1');
 function loadGame() {
+  versionEdits.clear();
   selectedGame = field('game').value;
   field('game-search').value = '';
   renderGamePicker();
@@ -452,10 +516,12 @@ function hasEdits(ids) {
 function changeSelection(event) {
   const select = event.target;
   const switchingGame = select.id === 'game';
-  const inputs = ['name','caption','html','folder','by-link','link-site','link-url','link-window'];
+  const inputs = ['html','folder','by-link','link-site','link-url','link-window'];
+  if (switchingGame || selectedVersion==='new') inputs.push('name','caption');
   if (switchingGame || field('primary').value==='new') inputs.push('primary');
   if (switchingGame) inputs.push('createdOn','updatedOn','title','description','genre-data','game-adult',...deviceIds,'cover','isNew','gameMessage','game-notice-time','notifyGame','removeAlert');
-  if (selectedGame!=='new' && hasEdits(inputs) && !confirm('Отменить несохранённые изменения и переключиться?')) {
+  if (selectedGame!=='new' && (hasEdits(inputs) || (switchingGame && versionEdits.size)) &&
+      !confirm(switchingGame?'Отменить несохранённые изменения и переключиться?':'Сбросить выбранные файлы, правки ссылки или новой версии и переключиться?')) {
     select.value = switchingGame ? selectedGame : selectedVersion;
     return;
   }
@@ -771,9 +837,7 @@ async function publish() {
   applyGenres(game,true);
   if (game.alert && (isRestrictedGame(game) || isRestrictedGame(current() || {}))) game.alert.adult = true;
   const version = game.versions[field('version').value] || {};
-  const name = field('name').value.trim();
-  renameVersion(game,version,name,true);
-  version.caption = field('caption').value.trim();
+  applyVersionText(game,version,true);
   if (!game.versions.includes(version)) game.versions.push(version);
   const cover = field('cover').files[0];
   const tree = [];
@@ -1744,6 +1808,31 @@ function previewURL(file) {
   if (!previewFiles.has(file)) previewFiles.set(file,URL.createObjectURL(file));
   return previewFiles.get(file);
 }
+function applyVersionText(game,version,publishing=false) {
+  const changes=new Map(versionEdits);
+  changes.set(selectedVersion,{name:field('name').value,caption:field('caption').value});
+  const renamed=[];
+  for (const [id,edit] of changes) {
+    const target=id==='new'?version:game.versions[id];
+    const name=edit.name.trim();
+    if (publishing && !name) {
+      gamePage('files');
+      throw Error('Заполните название версии «'+(target.name || 'Новая версия')+'».');
+    }
+    if (name!==target.name) renamed.push({target,name:name || '…'});
+    if (id==='new' || edit.caption!==(target.caption || '')) target.caption=edit.caption.trim();
+  }
+  if (renamed.length===1) renameVersion(game,renamed[0].target,renamed[0].name,publishing);
+  else for (const {target,name} of renamed) target.name=name;
+  const names=new Set();
+  for (const item of game.versions) {
+    if (publishing && names.has(item.name)) {
+      gamePage('files');
+      throw Error('Повторяется название версии «'+item.name+'». Укажите разные названия.');
+    }
+    names.add(item.name);
+  }
+}
 function renameVersion(game,version,name,publishing=false) {
   const other = game.versions.find(v=>v!==version && v.name===name);
   if (publishing && (!name || (other && !version.name))) {
@@ -1772,8 +1861,7 @@ function previewCatalog() {
   if (localCover) game.cover = previewURL(localCover);
   const version = game.versions[selectedVersion] || {file:'about:blank'};
   if (!game.versions.includes(version)) game.versions.push(version);
-  renameVersion(game,version,field('name').value.trim() || '…');
-  version.caption = field('caption').value;
+  applyVersionText(game,version);
   const announced = applyDefault(game,version);
   if (!current() || selectedVersion==='new' || hasEdits(['name','caption','html','folder','primary','title','description','genre-data','game-adult',...deviceIds,'cover','isNew','gameMessage','notifyGame','removeAlert'])) {
     applyGameAlert(game,announced,!current());

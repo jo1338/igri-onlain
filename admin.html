@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; frame-src 'self'; media-src 'self' blob:; connect-src https://api.github.com https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/portal-data https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/itch-player; base-uri 'none'; form-action 'none'">
 <title>Управление играми • Igri Onlain</title>
-<link rel="stylesheet" href="style.css?v=146">
+<link rel="stylesheet" href="style.css?v=147">
 <main class="admin">
 <a href="./">← Igri Onlain</a>
 <h1>Igri Onlain :: Админка</h1>
@@ -156,7 +156,13 @@
 <button type="button" id="undo-card">Отменить правки игры</button>
 <button type="button" class="danger" id="delete-game" hidden>Удалить игру целиком</button>
 </section>
-<section id="files" hidden><div class="ad-line"><label>Редактировать версию<select id="version"></select></label><button type="button" id="new-version">+ Версия</button></div>
+<section id="files" hidden>
+<fieldset id="version-browser"><legend>Версии игры</legend>
+<div id="version-list" role="group" aria-label="Выбрать версию для правки"></div>
+<small>Можно менять названия и подписи у нескольких версий подряд. Изменения остаются в форме до нажатия «Опубликовать игру». Файлы и ссылка относятся только к открытой версии.</small>
+</fieldset>
+<div class="ad-line"><label>Редактировать версию<select id="version"></select></label><button type="button" id="new-version">+ Версия</button></div>
+<div class="ad-line"><button id="make-primary" type="button">Сделать основной</button><button id="undo-version" type="button">Вернуть название и подпись</button></div>
 <label>Название версии<input id="name" required maxlength="50" placeholder="v1, 0.2, online или offline"></label>
 <small id="rename-hint" hidden>Измените название и нажмите «Опубликовать игру». Файлы останутся на месте. Если имя занято, можно обменять названия двух версий.</small>
 <label>Подпись версии<input id="caption" maxlength="80" placeholder="Например, Классическая версия"></label>
@@ -193,4 +199,4 @@
 <div id="game-review" role="status"></div>
 <label><input id="notifyGame" type="checkbox"> Сообщить игрокам об обновлении</label>
 <div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button class="primary">Опубликовать игру</button></div></form>
-</main><script src="config.js?v=132"></script><script src="portal.js?v=133"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=143"></script><script src="manage.js?v=136"></script><script src="game-draft.js?v=134"></script></html>
+</main><script src="config.js?v=142"></script><script src="portal.js?v=133"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=144"></script><script src="manage.js?v=136"></script><script src="game-draft.js?v=134"></script></html>

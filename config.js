@@ -84,11 +84,12 @@ const MENU = [
   { text: "Главная", href: "#", go: "all" },
   { text: "Игры", href: "#games", go: "all" },
   { text: "Новости", href: "#news" },
-  { text: "Топ 10", href: "#top10" },
   { text: "Случайная игра!", href: "#", action: "random" },
   { text: "Админка", href: "admin.html" },
   { text: "GitHub", href: "https://github.com/jo13337/igri-onlain" },
-  { text: "Контакты", href: "contacts.html" }
+  { text: "Контакты", href: "contacts.html" },
+  { text: "Галерея", href: "gallery.html" },
+  { text: "Клуб", href: "club.html" }
 ];
 
 const FAKE_ADS = [
