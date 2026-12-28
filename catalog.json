@@ -190,11 +190,6 @@
         "file": "games/%D0%9C%D0%B0%D0%B9%D0%BD%D0%BA%D1%80%D0%B0%D1%84%D1%82_2/v0.0.23/index.html"
       },
       {
-        "name": "v0.0.26",
-        "caption": "Анимации, одежда и настройки сцен",
-        "file": "games/%D0%9C%D0%B0%D0%B9%D0%BD%D0%BA%D1%80%D0%B0%D1%84%D1%82_2/v0.0.26/index.html"
-      },
-      {
         "name": "v0.0.50",
         "caption": "",
         "file": "games/%D0%9C%D0%B0%D0%B9%D0%BD%D0%BA%D1%80%D0%B0%D1%84%D1%82_2/v0.0.50/index.html"
@@ -206,13 +201,6 @@
     "description": "Кубическая деревня со свиньями, овцами и NPC. Всех можно гладить.",
     "folder": "Майнкрафт_2",
     "defaultFile": "games/%D0%9C%D0%B0%D0%B9%D0%BD%D0%BA%D1%80%D0%B0%D1%84%D1%82_2/v0.0.50/index.html",
-    "alert": {
-      "id": "a8cb207c-3194-4caa-adfc-a98406f4fe75",
-      "at": "2026-12-26T07:39:11.730Z",
-      "text": "Обновление игры! Майн 2 — v0.0.26",
-      "versionFile": "games/%D0%9C%D0%B0%D0%B9%D0%BD%D0%BA%D1%80%D0%B0%D1%84%D1%82_2/v0.0.26/index.html",
-      "adult": true
-    },
     "devices": [
       "pc"
     ],
