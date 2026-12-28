@@ -837,3 +837,4 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
 .admin #game-review {margin:12px 0 6px;padding:9px;line-height:1.55;background:#edf5ff;border:2px inset white;overflow-wrap:anywhere}
 .admin #game-review strong {color:navy}
 .admin #game-review.review-warning {background:#fff1bd;color:#722d00}
+.admin #genre-error:not(:empty) {padding:7px; margin:6px 0; background:#fff1bd; color:#722d00; overflow-wrap:anywhere}

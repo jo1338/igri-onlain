@@ -68,6 +68,13 @@ function reviewGame() {
   const action=!game?'Новая игра':!existing?'Новая версия':files&&!linked?'Замена файлов текущей версии':'Изменение версии';
   description.textContent=action+' · Основная версия — '+primary;
   const hints=[];
+  const card = {};
+  applyGenres(card,false);
+  const categories=document.createElement('div');
+  categories.textContent=card.genres.map(g=>g.name+(g.subgenres.length?' › '+g.subgenres.join(', '):'')).join(' · ') ||
+    (card.adult?'Без жанров':'Выберите жанр');
+  const pending=genreRows().filter(row=>row.pending.trim());
+  if (pending.length) hints.push('Не добавлены поджанры — '+pending.map(row=>row.pending).join(', '));
   if(linked) hints.push('Внешняя ссылка');
   else if(files) hints.push(field('protect-game').checked?'Обфускация включена':'Внимание! Выбрана загрузка исходного кода без обфускации.');
   else if(!existing || existing.link) hints.push('Выберите HTML, папку или ссылку.');
@@ -77,8 +84,9 @@ function reviewGame() {
   const dates={};
   applyDates(dates);
   if(dates.updatedOn<dates.createdOn) hints.push('Проверьте порядок дат');
-  box.classList.toggle('review-warning',!!(!linked && files && (existing || !field('protect-game').checked)));
-  box.replaceChildren(heading,description,hints.join(' · '));
+  box.classList.toggle('review-warning',!!(pending.length || (!card.adult && !card.genres.length) ||
+    (!linked && files && (existing || !field('protect-game').checked))));
+  box.replaceChildren(heading,description,categories,hints.join(' · '));
 }
 for(const type of ['input','change','click']) field('editor').addEventListener(type,()=>queueMicrotask(reviewGame));
 function applyDefault(game,edited) {
@@ -136,6 +144,7 @@ function genreRows() {
   return [...field('genre-rows').children].map(row=>row.read());
 }
 function syncGenres(initial=false) {
+  field('genre-error').textContent='';
   const data = field('genre-data');
   data.value = JSON.stringify(genreRows());
   if (initial) data.defaultValue = data.value;
@@ -166,7 +175,8 @@ function addGenreRow(item={name:'',subgenres:[]}) {
     for(const s of values) if(key(s) && !names.has(key(s))) names.set(key(s),s.trim().replace(/\s+/g,' '));
     return [...names.values()];
   };
-  const parts = ()=>unique(subs.value.split(/[,;\n]/));
+  const split = value=>unique(value.split(/[,;\r\n]/));
+  const parts = ()=>split(subs.value);
   const suggestions=row.lastElementChild;
   const tokens=document.createElement('div');
   tokens.className='genre-suggestions chosen-subs';
@@ -191,7 +201,7 @@ function addGenreRow(item={name:'',subgenres:[]}) {
   }
   function insert() {
     const known=[...(library.get(picker.value)||[])];
-    const values=quick.value.split(/[,;\n]/).map(s=>known.find(v=>key(v)===key(s))||s);
+    const values=split(quick.value).map(s=>known.find(v=>key(v)===key(s))||s);
     change([...parts(),...values]);
   }
   add.onclick=insert;
@@ -205,7 +215,8 @@ function addGenreRow(item={name:'',subgenres:[]}) {
   };
   quick.oninput=()=>{update();syncGenres()};
   quick.onkeydown=event=>{
-    if(event.key==='Enter'||event.key===','){event.preventDefault();insert()}
+    if(event.isComposing) return;
+    if(['Enter',',',';'].includes(event.key)){event.preventDefault();insert()}
     if(event.key==='Escape'){quick.value='';update();syncGenres()}
   };
   function update() {
@@ -250,6 +261,11 @@ function addGenreRow(item={name:'',subgenres:[]}) {
     if (!field('genre-rows').children.length) addGenreRow();
     syncGenres();
   };
+  custom.onkeydown=event=>{
+    if(event.key!=='Enter' || event.isComposing) return;
+    event.preventDefault();
+    if (key(custom.value)) quick.focus();
+  };
   custom.oninput = () => syncGenres();
   subs.oninput = () => { update(); syncGenres(); };
   field('genre-rows').append(row);
@@ -265,9 +281,9 @@ function renderGenreRows(rows,initial=false) {
 field('add-genre').onclick = () => { addGenreRow().focus(); syncGenres(); };
 function genreName(value) {
   const name = value.trim().replace(/\s+/g,' ');
-  if (!name || name.length>36 || /^(Все|Избранное|__new__)$|nsfw|18\s*\+/i.test(name)) {
+  if (!name || name.length>36 || /^(все|избранное|__new__)$|nsfw|18\s*\+/.test(genreKey(name))) {
     gamePage('card');
-    throw Error('Укажите жанр до 36 символов. Для ограничения по возрасту используйте галочку 18+.');
+    throw Error('Укажите жанр до 36 символов. Названия «Все» и «Избранное» заняты. Для ограничения по возрасту используйте галочку 18+.');
   }
   return name;
 }
@@ -280,13 +296,22 @@ function storeGenres(game,genres,adult) {
 function applyGenres(game,validate) {
   const library = genreLibrary();
   const genres = [];
-  for (const row of genreRows()) {
+  for (const [index,row] of genreRows().entries()) {
     if(validate && row.pending.trim()) {
       gamePage('card');
-      throw Error('В поиске поджанров остался текст. Нажмите «+ Добавить» или очистите поиск.');
+      const error=Error('Жанр №'+(index+1)+' — нажмите «+ Добавить» для «'+row.pending.trim()+'» или очистите поиск.');
+      error.control=field('genre-rows').children[index].querySelector('input[type=search]');
+      throw error;
     }
-    if (!row.name.trim() && !row.subgenres.length && !row.custom) continue;
-    const text = validate ? genreName(row.name) : row.name.trim();
+    if (!row.name.trim() && (!validate || (!row.subgenres.length && !row.custom))) continue;
+    let text=row.name.trim().replace(/\s+/g,' ');
+    if (validate) {
+      try { text=genreName(text); }
+      catch(error) {
+        error.control=field('genre-rows').children[index].querySelector(row.custom?'input[maxlength]':'select');
+        throw error;
+      }
+    }
     const name = [...library.keys()].find(key=>genreKey(key)===genreKey(text)) || text;
     let item = genres.find(g=>genreKey(g.name)===genreKey(name));
     if (!item) genres.push(item={name,subgenres:[]});
@@ -297,7 +322,12 @@ function applyGenres(game,validate) {
     }
   }
   const adult = field('game-adult').checked;
-  if (validate && !adult && !genres.length) { gamePage('card'); throw Error('Выберите или добавьте жанр.'); }
+  if (validate && !adult && !genres.length) {
+    gamePage('card');
+    const error=Error('Выберите или добавьте жанр.');
+    error.control=field('genre-rows').querySelector('select');
+    throw error;
+  }
   storeGenres(game,genres,adult);
 }
 async function renameGenre(event,old) {
@@ -633,7 +663,7 @@ function folderName(text) {
 }
 async function prepareGameFiles(files) {
   const selected = files.filter(({path})=>!/\.(map|ts|tsx|jsx|py|bak)$/i.test(path) && !/(^|\/)node_modules\//i.test(path));
-  if (!field('protect-game').checked) return selected;
+  if (!selected.length || !field('protect-game').checked) return selected;
   const worker = new Worker('game-worker.js?v=103');
   try {
     for (const [index,item] of selected.entries()) {
@@ -652,6 +682,8 @@ async function prepareGameFiles(files) {
   }
 }
 async function uploadGame(tree,version,game,all) {
+  if (version.link && field('by-link').checked && game.title===current()?.title &&
+      !hasEdits(['link-site','link-url','link-window'])) return;
   const link = field('by-link').checked ? await gameLink() : null;
   const files = link ? [] : await prepareGameFiles(gameFiles());
   if (!link && !files.length) {
@@ -785,12 +817,19 @@ async function publish() {
   field('version').value = game.versions.indexOf(version);
   loadVersion();
 }
+// Enter в полях карточки не должен запускать публикацию всей игры.
+field('editor').addEventListener('keydown',event=>{
+  if (event.key==='Enter' && !event.isComposing && event.target.matches('input:not([type=file])')) {
+    event.preventDefault();
+  }
+});
 field('editor').onsubmit = event => submitChanges(event,publish);
 async function submitChanges(event,saveChanges) {
   event.preventDefault();
   const form = document.querySelector('main');
   if (form.inert) return;
   form.inert = true;
+  let invalidControl;
   window.scrollTo(0,0);
   notice('Сохранение на GitHub…');
   try {
@@ -799,15 +838,23 @@ async function submitChanges(event,saveChanges) {
     const votingChanged = saveChanges===publish || (saveChanges===saveContent && ['news','poll'].includes(field('area').value));
     notice(votingChanged ? 'Сохранено. Голосование подключится автоматически после публикации на GitHub Pages.' :
       'Сохранено. Изменения появятся после публикации на GitHub Pages.');
-  } catch (error) { notice(error.message); }
-  finally { form.inert = false; window.scrollTo(0,0); }
+  } catch (error) {
+    notice(error.message);
+    invalidControl=error.control;
+    if (invalidControl) field('genre-error').textContent=error.message;
+  } finally {
+    form.inert = false;
+    if (invalidControl) invalidControl.focus();
+    else window.scrollTo(0,0);
+  }
 };
 
 async function commitChanges(tree,message,adding=false) {
   // Не перезаписываем изменения, опубликованные из другой вкладки.
   const latest = (await api('/git/ref/heads/main')).object.sha;
   if (latest!==head) {
-    const unchanged = adding && JSON.stringify(JSON.parse(await readText('catalog.json',latest)))===JSON.stringify(games)
+    const catalogOnly = tree.length===1 && tree[0].path==='catalog.json';
+    const unchanged = (adding || catalogOnly) && JSON.stringify(JSON.parse(await readText('catalog.json',latest)))===JSON.stringify(games)
       && JSON.stringify(JSON.parse(await readText('content.json',latest)))===JSON.stringify(content);
     if (!unchanged) {
       throw Error(adding ? 'Каталог изменился. Проверьте статус черновика, обновите страницу и войдите снова. Проверьте восстановленную игру перед публикацией.' : 'Сайт обновился. Проверьте изменения перед повторной публикацией.');

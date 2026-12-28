@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; frame-src 'self'; media-src 'self' blob:; connect-src https://api.github.com https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/portal-data https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/itch-player; base-uri 'none'; form-action 'none'">
 <title>Управление играми • Igri Onlain</title>
-<link rel="stylesheet" href="style.css?v=145">
+<link rel="stylesheet" href="style.css?v=146">
 <main class="admin">
 <a href="./">← Igri Onlain</a>
 <h1>Igri Onlain :: Админка</h1>
@@ -144,8 +144,9 @@
 <label><input type="checkbox" id="game-adult"> Только для взрослых (18+)</label>
 <small>Игра и её уведомления будут видны только в режиме 18+. Жанры можно менять независимо.</small>
 <div id="genre-rows"></div>
+<div id="genre-error" role="alert"></div>
 <button type="button" id="add-genre">+ Ещё жанр</button>
-<small>Введите поджанр и нажмите Enter. В поле поиска можно вставить список через запятую или по одному названию на строку. Кнопки × и «Снять все» действуют только в этом жанре у текущей игры.</small>
+<small>Enter после названия жанра переводит к поджанрам. Введите поджанр и нажмите Enter или вставьте список через запятую либо с новой строки и нажмите «+ Добавить». Кнопки × и «Снять все» действуют только в этом жанре у текущей игры.</small>
 <input id="genre-data" type="text" hidden>
 </fieldset>
 <fieldset id="game-devices"><legend>На чём можно играть</legend></fieldset>
@@ -192,4 +193,4 @@
 <div id="game-review" role="status"></div>
 <label><input id="notifyGame" type="checkbox"> Сообщить игрокам об обновлении</label>
 <div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button class="primary">Опубликовать игру</button></div></form>
-</main><script src="config.js?v=132"></script><script src="portal.js?v=133"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=142"></script><script src="manage.js?v=136"></script><script src="game-draft.js?v=134"></script></html>
+</main><script src="config.js?v=132"></script><script src="portal.js?v=133"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=143"></script><script src="manage.js?v=136"></script><script src="game-draft.js?v=134"></script></html>
