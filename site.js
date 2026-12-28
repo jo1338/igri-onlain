@@ -38,7 +38,7 @@ async function start() {
   const design = content.design || {};
   for (const [key,defaults] of Object.entries({SITE,SHOW,BUTTONS,SETTINGS,COLORS})) {
     for (const [name,value] of Object.entries(design[key] || {})) {
-      if (Object.hasOwn(defaults,name) && typeof defaults[name] === typeof value) defaults[name] = value;
+      if (Object.prototype.hasOwnProperty.call(defaults,name) && typeof defaults[name] === typeof value) defaults[name] = value;
     }
   }
   const voting = sharedVoting(catalog,content,()=>{ if (state.sort === 'rate') renderList(); });
@@ -178,7 +178,7 @@ $("ticker-text").setAttribute("scrollamount", SETTINGS.tickerSpeed);
 /* ---------- состояние ---------- */
 var prefs = isPreview ? {} : load("io_prefs", {});
 const legacyLast = prefs.lastGame;
-if (Object.hasOwn(prefs,'lastGame')) {
+if (Object.prototype.hasOwnProperty.call(prefs,'lastGame')) {
   delete prefs.lastGame;
   if (legacyLast) save('io_last',legacyLast);
   save('io_prefs',prefs);
@@ -209,7 +209,7 @@ const onHeadset = /OculusBrowser|Oculus Quest|Meta Quest|Quest [23]|PicoBrowser|
   (await formFactors)?.includes('XR');
 const detectedDevice = onHeadset ? 'vr' : onPhone ? 'phone' : 'pc';
 const savedDevice = isPreview ? 'auto' : load('io_device','auto');
-let automaticDevice = savedDevice !== '' && !Object.hasOwn(deviceNames,savedDevice);
+let automaticDevice = savedDevice !== '' && !Object.prototype.hasOwnProperty.call(deviceNames,savedDevice);
 if (!automaticDevice) devicePicker.value = savedDevice;
 let rememberAdult = !isPreview && load('io_adult',false);
 function applyDeviceDefault(pool) {
@@ -530,6 +530,10 @@ function card(g) {
   for (const genre of g.genres) {
     category.append(genre.name+' ');
     for (const sub of genre.subgenres) {
+      if (SHOW.tabs===false) {
+        category.append(sub+' ');
+        continue;
+      }
       const tag=el('button','sub-tag',sub);
       tag.type='button';
       tag.title='Выбрать поджанр «'+sub+'»';
@@ -683,7 +687,7 @@ function renderList() {
   $("found").textContent = "Найдено игр: " + list.length;
   if (!list.length) {
     const reset = el('button','btn','Показать все игры');
-    reset.onclick = ()=>$('btn-reset').click();
+    reset.onclick = resetFilters;
     box.append(el('p','','Ничего не найдено. Измените запрос или сбросьте фильтры.'),reset);
   }
   list.slice(from, from + PER_PAGE).forEach(function (g) { box.appendChild(card(g)); });
@@ -755,7 +759,8 @@ function renderSubgenres() {
       button.hidden = !selectedSubs.has(parent);
     }
     const chosen = [...selectedSubs.values()].flatMap(set=>[...set]);
-    clear.hidden = chips.hidden = !chosen.length;
+    chips.hidden = !chosen.length;
+    clear.hidden = !chosen.length && !subQuery;
     chips.replaceChildren();
     mode.hidden=chosen.length<2;
     if (mode.hidden) requireAllSubs=false;
@@ -851,6 +856,7 @@ function renderSubgenres() {
       }
       if (event.key==='Escape') {
         event.preventDefault();
+        event.stopPropagation();
         search.value='';
         search.oninput();
       }
@@ -861,6 +867,7 @@ function renderSubgenres() {
     grid.prepend(search,empty);
     search.oninput = () => {
       subQuery = search.value;
+      clear.hidden = !selectedSubs.size && !subQuery;
       const normalize = s=>s.toLowerCase().replaceAll('ё','е');
       const terms = normalize(search.value.trim()).split(/\s+/);
       for (const row of grid.querySelectorAll('.sub-row')) {
@@ -1012,7 +1019,7 @@ function pickDaily(day, pool) {
     return list;
   }
   const list = shuffle(cycle);
-  if (list[0]===shuffle(cycle-1).at(-1)) [list[0],list[1]] = [list[1],list[0]];
+  if (list[0]===shuffle(cycle-1)[n-1]) [list[0],list[1]] = [list[1],list[0]];
   return list[day%n];
 }
 function renderGotd() {
@@ -1089,7 +1096,7 @@ function refreshMenu() {
 refreshMenu();
 $("btn-new").onclick = function () { state.onlyNew = !state.onlyNew; state.page = 1; renderList(); };
 $("btn-view").onclick = function () { state.view = state.view === "grid" ? "list" : "grid"; savePref("view", state.view); renderList(); };
-$("btn-reset").onclick = function () {
+function resetFilters() {
   automaticDevice = true;
   save('io_device','auto');
   state.sort = SETTINGS.defaultSort; state.onlyNew = false;
@@ -1098,7 +1105,8 @@ $("btn-reset").onclick = function () {
   savePref("sort", state.sort);
   $("sort").value = state.sort;
   goHome();
-};
+}
+$("btn-reset").onclick = resetFilters;
 $("btn-clear-favs").onclick = function () {
   if (confirm("Очистить избранное?")) { favs = []; save("io_favs", favs); renderAll(); }
 };

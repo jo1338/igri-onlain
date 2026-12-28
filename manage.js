@@ -2,7 +2,7 @@
 
 function gameDeletion(gameIndex,versionIndex,whole,listing) {
   if (listing.truncated) throw Error('Не удалось получить полный список файлов. Удаление отменено.');
-  const next = structuredClone(games);
+  const next = clonePortalData(games);
   const game = next[gameIndex];
   const version = game?.versions[versionIndex];
   if (!game || !whole && (!version || game.versions.length<2)) throw Error('Проверьте выбранную игру и версию.');
@@ -31,7 +31,7 @@ function gameDeletion(gameIndex,versionIndex,whole,listing) {
   const removed = listing.tree.filter(item=>item.type==='blob' && !used.has(item.path) &&
     (item.path.startsWith(prefix) || whole && item.path===cover && /^(covers|ads)\/[^/]+\.(png|jpe?g|webp|gif)$/i.test(cover)));
   const tree = removed.map(item=>({path:item.path,mode:item.mode || '100644',type:'blob',sha:null}));
-  const data = structuredClone(content);
+  const data = clonePortalData(content);
   const json = (path,value)=>({path,mode:'100644',type:'blob',content:JSON.stringify(value,null,2)+'\n'});
   if (whole && data.daily===game.id) {
     data.daily = '';

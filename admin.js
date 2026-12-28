@@ -3,6 +3,17 @@ const field = id => document.getElementById(id);
 const notice = text => { field('notice').textContent = text; };
 const endpoint = 'https://api.github.com/repos/jo13337/igri-onlain';
 let token, head, games;
+// Каталог и настройки загружаются из JSON, в том числе в старых браузерах.
+function clonePortalData(data) {
+  return typeof structuredClone === 'function' ? structuredClone(data) : JSON.parse(JSON.stringify(data));
+}
+function newPortalId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  return Array.from(bytes,(b,i)=>([4,6,8,10].includes(i)?'-':'')+b.toString(16).padStart(2,'0')).join('');
+}
 
 async function api(path, data, method = 'POST') {
   const response = await fetch(endpoint + path, {
@@ -113,7 +124,6 @@ const deviceIds = deviceInputs.map(input=>input.id);
 function selectedDevices() {
   return deviceInputs.filter(input=>input.checked).map(input=>input.value);
 }
-const genreKey = s=>s.trim().replace(/\s+/g,' ').toLowerCase().replaceAll('ё','е');
 function genreLibrary() {
   const library = new Map();
   for (const {name,subgenres} of games.flatMap(gameGenres)) {
@@ -138,10 +148,11 @@ function addGenreRow(item={name:'',subgenres:[]}) {
   row.innerHTML = '<div class="ad-line"><label>Жанр<select></select></label>'+
     '<button type="button">Переименовать</button><button type="button">Убрать</button></div>'+
     '<label hidden>Новый жанр<input maxlength="36" placeholder="Например, Приключения"></label>'+
-    '<label>Поджанры через запятую<input placeholder="Например, Выживание, Песочница"></label><div class="genre-suggestions"></div>';
+    '<label>Поджанры через запятую или с новой строки<textarea rows="3" placeholder="Например, Выживание, Песочница"></textarea></label><div class="genre-suggestions"></div>';
   const picker = row.querySelector('select');
   const [rename,remove] = row.querySelectorAll('button');
-  const [custom,subs] = row.querySelectorAll('input');
+  const custom = row.querySelector('input');
+  const subs = row.querySelector('textarea');
   picker.add(new Option('Выберите жанр',''));
   for (const name of [...library.keys()].sort((a,b)=>a.localeCompare(b,'ru'))) picker.add(new Option(name,name));
   picker.add(new Option('＋ Новый жанр','__new__'));
@@ -197,7 +208,6 @@ function addGenreRow(item={name:'',subgenres:[]}) {
     if(event.key==='Enter'||event.key===','){event.preventDefault();insert()}
     if(event.key==='Escape'){quick.value='';update();syncGenres()}
   };
-  subs.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();change(parts())}};
   function update() {
     custom.parentElement.hidden = picker.value!=='__new__';
     rename.disabled = !library.has(picker.value);
@@ -296,7 +306,7 @@ async function renameGenre(event,old) {
   await submitChanges(event,async()=>{
     const name = genreName(value);
     if ([...genreLibrary().keys()].some(key=>key!==old && genreKey(key)===genreKey(name))) throw Error('Такой жанр уже существует.');
-    const next = structuredClone(games);
+    const next = clonePortalData(games);
     const affected = next.filter(game=>gameGenres(game).some(g=>g.name===old));
     if (!confirm('Переименовать «'+old+'» в «'+name+'» для игр: '+affected.length+'?')) throw Error('Переименование отменено.');
     const rename = list => list.map(g=>g.name===old ? {...g,name} : g);
@@ -700,8 +710,8 @@ function applyGameAlert(game,version,isNewGame) {
   } else if (field('removeAlert').checked) delete game.alert;
 }
 async function publish() {
-  const next = structuredClone(games);
-  const game = next[field('game').value] || {id:crypto.randomUUID(),versions:[]};
+  const next = clonePortalData(games);
+  const game = next[field('game').value] || {id:newPortalId(),versions:[]};
   const isNewGame = !next.includes(game);
   if (isNewGame) saveGameDraft();
   if (game.alert && (field('notifyGame').checked || field('removeAlert').checked)) {
@@ -739,7 +749,7 @@ async function publish() {
   if (cover) {
     const ext = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[cover.type];
     if (!ext) throw Error('Нужна картинка PNG, JPEG или WebP.');
-    game.cover = 'covers/' + crypto.randomUUID() + '.' + ext;
+    game.cover = 'covers/' + newPortalId() + '.' + ext;
     tree.push(await upload(cover,game.cover));
   }
   const announced = applyDefault(game,version);
@@ -854,7 +864,7 @@ function control(parent, caption, value, tag='input') {
 }
 function article(item) {
   const row = document.createElement('fieldset');
-  row.dataset.id = item.id || crypto.randomUUID();
+  row.dataset.id = item.id || newPortalId();
   const title = control(row,'Заголовок',item.title || '');
   title.maxLength = 140;
   title.className = 'story-title';
@@ -878,7 +888,7 @@ async function readArticles(tree,pendingImages) {
   const articles = [];
   const ids = new Set();
   for (const row of field('news').children) {
-    if (!row.dataset.id || ids.has(row.dataset.id)) row.dataset.id = crypto.randomUUID();
+    if (!row.dataset.id || ids.has(row.dataset.id)) row.dataset.id = newPortalId();
     ids.add(row.dataset.id);
     const item = {
       id:row.dataset.id, title:row.querySelector('.story-title').value.trim(),
@@ -1240,7 +1250,7 @@ async function readAds(next,tree,pendingImages,preview) {
   }
 }
 async function saveAds() {
-  const next = structuredClone(content);
+  const next = clonePortalData(content);
   const tree = [], pending = new Map();
   await readAds(next,tree,pending,false);
   tree.push({path:'content.json',mode:'100644',type:'blob',content:JSON.stringify(next,null,2)+'\n'});
@@ -1254,7 +1264,7 @@ async function saveAds() {
 }
 field('ad-editor').onsubmit = event => submitChanges(event,saveAds);
 async function saveContent(preview=false) {
-  const next = structuredClone(content);
+  const next = clonePortalData(content);
   const area = field('area').value;
   let inboxGames;
   const tree = [], pendingImages = new Map();
@@ -1272,10 +1282,10 @@ async function saveContent(preview=false) {
     case 'poll':
       next.poll = {...content.poll,title:field('question').value.trim(),button:field('pollButton').value,thanks:field('thanks').value,options:lines('answers')};
       if (!next.poll.title || next.poll.options.length<2) throw Error('Нужны вопрос и минимум два ответа.');
-      if (next.poll.title!==content.poll.title || JSON.stringify(next.poll.options)!==JSON.stringify(content.poll.options)) next.poll.id = crypto.randomUUID();
+      if (next.poll.title!==content.poll.title || JSON.stringify(next.poll.options)!==JSON.stringify(content.poll.options)) next.poll.id = newPortalId();
       break;
     case 'alerts':
-      inboxGames = structuredClone(games);
+      inboxGames = clonePortalData(games);
       for (const game of inboxGames) {
         delete game.alert;
         delete game.alertHistory;
@@ -1387,7 +1397,7 @@ async function imagePath(row,directory,tree,pendingImages) {
   if(file) {
     const ext = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','video/mp4':directory==='ads'||directory==='gallery'?'mp4':null}[file.type];
     if (!ext) throw Error('Проверьте формат файла.');
-    img = directory+'/'+crypto.randomUUID()+'.'+ext;
+    img = directory+'/'+newPortalId()+'.'+ext;
     tree.push(await upload(file,img));
     pendingImages.set(img,file);
   }
@@ -1629,7 +1639,7 @@ function alertRow(item,game,history=false) {
 }
 function newAlert(text) {
   if (!text.trim()) throw Error('Заполните текст уведомления.');
-  return {id:crypto.randomUUID(),at:new Date().toISOString(),text:text.trim()};
+  return {id:newPortalId(),at:new Date().toISOString(),text:text.trim()};
 }
 function collectSection(section) {
   if (section!=='menu') {
@@ -1703,7 +1713,7 @@ function renameVersion(game,version,name,publishing=false) {
   version.name = name;
 }
 function previewCatalog() {
-  const catalog = structuredClone(games);
+  const catalog = clonePortalData(games);
   const game = catalog[selectedGame] || {id:'draft',versions:[]};
   if (!catalog.includes(game)) catalog.push(game);
   for (const key of ['title','description']) game[key] = field(key).value.trim() || '…';
@@ -1730,14 +1740,14 @@ function schedulePreview() {
   field('preview-status').textContent = 'Обновление…';
   previewTimer = setTimeout(async () => {
     try {
-      const snapshot = field('content').hidden ? structuredClone(content) : await saveContent(true);
+      const snapshot = field('content').hidden ? clonePortalData(content) : await saveContent(true);
       if (!field('ad-editor').hidden) {
         const pending = new Map();
         pending.preview = true;
         await readAds(snapshot,[],pending,true);
       }
       if (id!==generation) return;
-      draft = {type:'io-preview',content:snapshot,catalog:field('editor').hidden ? structuredClone(games) : previewCatalog()};
+      draft = {type:'io-preview',content:snapshot,catalog:field('editor').hidden ? clonePortalData(games) : previewCatalog()};
       // Пока Pages собирает сайт, используем уже загруженные файлы из этой сессии.
       const local = path => uploadedImages.has(path) ? previewURL(uploadedImages.get(path)) : path;
       if (snapshot.previewGames) {
@@ -1872,7 +1882,7 @@ function showArea() {
   for (const group of field('content').querySelectorAll('[data-section]')) {
     group.disabled = group.hidden = group.dataset.section!==id;
   }
-  field('resetStyle').hidden = !Object.hasOwn(designFields,id);
+  field('resetStyle').hidden = !Object.prototype.hasOwnProperty.call(designFields,id);
   field('format-help').hidden = !['news','ticker','SITE','sidebar','headings','alerts','menu','poll'].includes(id);
   field('content').querySelector('.primary').textContent = 'Опубликовать раздел «'+field('area').selectedOptions[0].dataset.title+'»';
 }

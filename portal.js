@@ -31,23 +31,23 @@ function formatted(node, value) {
   let start = 0;
   for (const match of text.matchAll(tokenPattern)) {
     const token = match[0], format = formatTokens.get(token);
-    const top = stack.at(-1);
+    const top = stack[stack.length-1];
     if (top.format?.tag==='code' && token!=='`') continue;
     if (match.index>start) top.node.append(text.slice(start,match.index));
     start = match.index+token.length;
     if (top.format===format && token===format.close) {
       stack.pop();
-      stack.at(-1).node.append(top.node);
+      stack[stack.length-1].node.append(top.node);
     } else if (token===format.open && stack.length<20) {
       const child = document.createElement(format.tag);
       if (format.style) child.className = format.style==='blink' ? 'blink' : 'fmt-'+format.style;
       stack.push({node:child,format});
     } else top.node.append(token);
   }
-  stack.at(-1).node.append(text.slice(start));
+  stack[stack.length-1].node.append(text.slice(start));
   while (stack.length>1) {
     const pending = stack.pop();
-    stack.at(-1).node.append(pending.format.open,...pending.node.childNodes);
+    stack[stack.length-1].node.append(pending.format.open,...pending.node.childNodes);
   }
   return node;
 }
@@ -63,10 +63,28 @@ function safeLink(url) {
   } catch { return false; }
 }
 
+const genreKey = s=>s.trim().replace(/\s+/g,' ').toLowerCase().replaceAll('ё','е');
 function gameGenres(game) {
-  if (Array.isArray(game?.genres)) return game.genres;
-  if (!game?.genre || /^(?:18\s*\+(?:\s*NSFW)?|NSFW)$/i.test(game.genre.trim())) return [];
-  return [{name:game.genre,subgenres:[]}];
+  if (Array.isArray(game?.genres)) {
+    const groups = new Map();
+    for (const item of game.genres) {
+      const name = typeof item==='string' ? item : item?.name;
+      if (typeof name!=='string' || !name.trim()) continue;
+      const key = genreKey(name);
+      if (!groups.has(key)) groups.set(key,{name:name.trim(),subgenres:[]});
+      const {subgenres} = groups.get(key);
+      const values = Array.isArray(item.subgenres) ? item.subgenres :
+        typeof item.subgenres==='string' ? item.subgenres.split(/[,;\n]/) : [];
+      for (const sub of values) {
+        if (typeof sub!=='string' || !sub.trim()) continue;
+        if (!subgenres.some(s=>genreKey(s)===genreKey(sub))) subgenres.push(sub.trim());
+      }
+    }
+    return [...groups.values()];
+  }
+  const legacy = typeof game?.genre==='string' ? game.genre.trim() : '';
+  if (!legacy || /^(?:18\s*\+(?:\s*NSFW)?|NSFW)$/i.test(legacy)) return [];
+  return [{name:legacy,subgenres:[]}];
 }
 
 function isRestrictedGame(game) {

@@ -43,7 +43,7 @@ function saveGameDraft(withFiles=false) {
       draft.values[id] = input.type==='checkbox' ? input.checked : input.value;
     }
 
-    if (withFiles) draft.revision = draftUploads.some(id=>field(id).files.length) ? crypto.randomUUID() : '';
+    if (withFiles) draft.revision = draftUploads.some(id=>field(id).files.length) ? newPortalId() : '';
     localStorage.setItem(draftKey,JSON.stringify(draft));
     const saved = '✎ Черновик новой игры сохранён в этом браузере.';
     draftStatus(saved);

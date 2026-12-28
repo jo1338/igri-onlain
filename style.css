@@ -712,6 +712,8 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
   font:12px Tahoma,Arial,sans-serif;
 }
 .sub-row input {margin:2px; accent-color:navy; cursor:pointer; flex:none}
+.sub-row input:checked + span {font-weight:bold}
+.sub-row label span {min-width:0; overflow-wrap:anywhere}
 .sub-row small {margin-left:auto; font:bold 11px Tahoma,Arial,sans-serif; color:#555}
 .sub-row label:has(:checked) small {color:white}
 .sub-row label:hover {background:#ffefab}
