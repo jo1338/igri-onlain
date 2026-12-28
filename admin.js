@@ -210,10 +210,61 @@ async function renameGenre(event,old) {
     renderGenreRows(rename(genreRows()));
   });
 }
+function renderGamePicker() {
+  const list = field('game-list');
+  const normalize = value=>value.toLowerCase().replaceAll('ё','е');
+  const terms = normalize(field('game-search').value.trim()).split(/\s+/);
+  list.replaceChildren();
+  games.forEach((game,index)=>{
+    const title = plainText(game.title);
+    const search = normalize([title,...game.versions.map(v=>v.name)].join(' '));
+    if (!terms.every(term=>search.includes(term))) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = title + (isRestrictedGame(game)?' · 18+':'');
+    button.setAttribute('aria-pressed',String(selectedGame===String(index)));
+    button.onclick = ()=>{
+      if (selectedGame===String(index)) return;
+      field('game').value = index;
+      field('game').dispatchEvent(new Event('change',{bubbles:true}));
+      if (selectedGame===String(index)) field('game').focus({preventScroll:true});
+    };
+    list.append(button);
+  });
+  if (!list.children.length) list.textContent = games.length ? 'Ничего не найдено. Измените запрос.' : 'Добавьте первую игру.';
+}
+field('game-search').oninput = renderGamePicker;
+field('game-search').onkeydown = event=>{
+  if (event.key==='Enter') {
+    event.preventDefault();
+    field('game-list').querySelector('button')?.click();
+  }
+};
+function localMinute(date=new Date()) {
+  return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+function today() { return localMinute().slice(0,10); }
+function displayDate(value) { return value.slice(0,10).split('-').reverse().join('.'); }
+field('today-game').onclick = ()=>{
+  field('updatedOn').value = today();
+  field('updatedOn').dispatchEvent(new Event('input',{bubbles:true}));
+};
+function applyDates(game) {
+  game.createdOn = field('createdOn').value;
+  const updated = field('updatedOn');
+  game.updatedOn = !updated.dataset.manual && (field('html').files.length || field('folder').files.length)
+    ? today() : updated.value;
+}
+field('updatedOn').addEventListener('input',()=>field('updatedOn').dataset.manual='1');
 function loadGame() {
   selectedGame = field('game').value;
+  field('game-search').value = '';
+  renderGamePicker();
   field('restore-game').hidden = selectedGame==='new';
   gameNotice(current());
+  field('add-build').hidden = !current();
+  delete field('updatedOn').dataset.manual;
+  for (const key of ['createdOn','updatedOn']) field(key).defaultValue = field(key).value = current()?.[key] || today();
   const devices = gameDevices(current());
   for (const input of deviceInputs) input.defaultChecked = input.checked = devices.includes(input.value);
   const game = current();
@@ -246,15 +297,14 @@ function changeSelection(event) {
   const switchingGame = select.id === 'game';
   const inputs = ['name','caption','html','folder','by-link','link-site','link-url','link-window'];
   if (switchingGame || field('primary').value==='new') inputs.push('primary');
-  if (switchingGame) inputs.push('title','description','genre-data','game-adult',...deviceIds,'cover','isNew','gameMessage','notifyGame','removeAlert');
+  if (switchingGame) inputs.push('createdOn','updatedOn','title','description','genre-data','game-adult',...deviceIds,'cover','isNew','gameMessage','game-notice-time','notifyGame','removeAlert');
   if (selectedGame!=='new' && hasEdits(inputs) && !confirm('Отменить несохранённые изменения и переключиться?')) {
     select.value = switchingGame ? selectedGame : selectedVersion;
     return;
   }
   if (switchingGame) {
     loadGame();
-    gamePage('card');
-    if (!current()) restoreGameDraft();
+    if (!current()) { gamePage('card'); restoreGameDraft(); }
   }
   else loadVersion();
 }
@@ -521,6 +571,7 @@ function applyGameAlert(game,version,isNewGame) {
     const message = isNewGame ? 'Новая игра! '+game.title :
       'Обновление игры! '+game.title+(version.name ? ' — '+version.name : '');
     game.alert = newAlert(field('gameMessage').value.trim() || message);
+    if (field('game-notice-time').value) game.alert.at = new Date(field('game-notice-time').value).toISOString();
     game.alert.versionFile = version.file;
     if (isRestrictedGame(game)) game.alert.adult = true;
   } else if (field('removeAlert').checked) delete game.alert;
@@ -532,7 +583,7 @@ async function publish() {
   if (isNewGame) saveGameDraft();
   if (game.alert && (field('notifyGame').checked || field('removeAlert').checked)) {
     const row = [...field('alerts').children].find(r=>r.dataset.game===game.id && !r.dataset.history);
-    if (!row || row.querySelector('textarea').value.trim()!==game.alert.text) {
+    if (!row || row.querySelector('textarea').value.trim()!==game.alert.text || row.querySelector('[type=datetime-local]').value!==localMinute(new Date(game.alert.at))) {
       throw Error('Сначала опубликуйте изменения во «Входящих» или отключите отправку и удаление сообщения об игре.');
     }
   }
@@ -546,6 +597,11 @@ async function publish() {
   for (const key of ['title','description']) {
     game[key] = field(key).value.trim();
     if (!game[key]) { gamePage('card'); throw Error('Заполните название и описание.'); }
+  }
+  applyDates(game);
+  if (!game.createdOn || !game.updatedOn || game.updatedOn<game.createdOn) {
+    gamePage('card');
+    throw Error('Проверьте даты игры. Изменение не может быть раньше создания.');
   }
   applyGenres(game,true);
   if (game.alert && (isRestrictedGame(game) || isRestrictedGame(current() || {}))) game.alert.adult = true;
@@ -680,17 +736,11 @@ function article(item) {
   title.maxLength = 140;
   title.className = 'story-title';
   previewText(title);
-  const date = control(row,'Дата',item.date);
+  const date = control(row,'Дата публикации','');
+  date.type = 'date';
   date.className = 'story-date';
   date.required = true;
-  date.placeholder = 'ДД.ММ.ГГГГ';
-  date.oninput = () => {
-    const parts = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(date.value.trim());
-    const d = parts && new Date(+parts[3],+parts[2]-1,+parts[1]);
-    const valid = d && d.getFullYear()===+parts[3] && d.getMonth()===parts[2]-1 && d.getDate()===+parts[1];
-    date.setCustomValidity(valid ? '' : 'Укажите существующую дату в формате ДД.ММ.ГГГГ.');
-  };
-  date.oninput();
+  date.value = item.date.split('.').reverse().map(x=>x.padStart(2,'0')).join('-');
   const text = control(row,'Новость',item.text,'textarea');
   text.rows = 5;
   text.required = true;
@@ -709,7 +759,7 @@ async function readArticles(tree,pendingImages) {
     ids.add(row.dataset.id);
     const item = {
       id:row.dataset.id, title:row.querySelector('.story-title').value.trim(),
-      date:row.querySelector('.story-date').value.trim(), text:row.querySelector('textarea').value.trim(),
+      date:displayDate(row.querySelector('.story-date').value), text:row.querySelector('textarea').value.trim(),
       alt:row.querySelector('.story-alt').value.trim()
     };
     if (!item.date || !item.text) throw Error('Заполните дату и текст новости.');
@@ -1115,6 +1165,9 @@ async function saveContent(preview=false) {
         const unchanged = row.original.id && row.original.text===text &&
           (!!row.original.adult===adult || (game && isRestrictedGame(game)));
         const message = unchanged ? {...row.original} : newAlert(text);
+        const stamp = row.querySelector('[type=datetime-local]');
+        if (!stamp.value) throw Error('Укажите дату и время сообщения.');
+        message.at = row.original.at && stamp.value===stamp.defaultValue ? row.original.at : new Date(stamp.value).toISOString();
         if (!adult) delete message.adult;
         if (adult) message.adult = true;
         if (game) {
@@ -1431,6 +1484,10 @@ function alertRow(item,game,history=false) {
   input.required = true;
   input.maxLength = 300;
   previewText(input);
+  const stamp = control(row,'Дата и время (местное время)','');
+  stamp.type = 'datetime-local';
+  stamp.required = true;
+  stamp.defaultValue = stamp.value = localMinute(item.at ? new Date(item.at) : new Date());
   if (history) legend.textContent += ' · Архив';
   const label = document.createElement('label');
   const onlyAdult = document.createElement('input');
@@ -1494,6 +1551,7 @@ function gameNotice(game) {
   field('removeAlert').checked = false;
   field('removeAlertLabel').hidden = !game?.alert;
   field('lastAlert').textContent = game?.alert ? 'Предыдущее сообщение: '+game.alert.text : '';
+  field('game-notice-time').value = '';
   field('gameMessage').defaultValue = field('gameMessage').value = '';
   field('notifyGame').defaultChecked = false;
   field('removeAlert').defaultChecked = false;
@@ -1526,6 +1584,7 @@ function previewCatalog() {
   const game = catalog[selectedGame] || {id:'draft',versions:[]};
   if (!catalog.includes(game)) catalog.push(game);
   for (const key of ['title','description']) game[key] = field(key).value.trim() || '…';
+  applyDates(game);
   applyGenres(game,false);
   game.devices = selectedDevices();
   game.isNew = field('isNew').checked;
@@ -1573,7 +1632,7 @@ function schedulePreview() {
         (!field('editor').hidden && !field('message').hidden);
       const frame = document.createElement('iframe');
       frame.title = 'Предпросмотр сайта';
-      frame.src = 'index.html?preview';
+      frame.src = snapshot.previewGallery ? 'gallery.html?preview' : 'index.html?preview';
       try { scrollPosition = screenBox.firstChild?.contentWindow.scrollY || 0; } catch {}
       screenBox.replaceChildren(frame);
     } catch (error) { if (id===generation) field('preview-status').textContent = error.message; }
@@ -1620,7 +1679,18 @@ function gamePage(id) {
   field('next-files').hidden = id!=='card';
 }
 for (const button of field('game-nav').children) button.onclick = () => gamePage(button.dataset.page);
-field('next-files').onclick = () => gamePage('files');
+field('go-files').onclick = field('next-files').onclick = ()=>{
+  gamePage('files');
+  field('version').focus();
+};
+field('add-build').onclick = ()=>{
+  gamePage('files');
+  field('new-version').click();
+  if (selectedVersion==='new') {
+    field('primary').value='new';
+    field('primary').dispatchEvent(new Event('change',{bubbles:true}));
+  }
+};
 gamePage('card');
 for (const id of ['game','version']) {
   field('new-'+id).onclick = () => {
@@ -1653,7 +1723,7 @@ function refreshList(id,index) {
   picker.replaceChildren(...rows.map((row,i)=>{
     const prefix = id==='alerts' && row.querySelector('input[type=checkbox]').checked ? '🔞 ' : '';
     const title = prefix+(row.dataset.game ? '🎮 ' : '')+plainText(row.querySelector('input,textarea').value.trim()).slice(0,65);
-    const date = row.querySelector('.story-date')?.value;
+    const date = displayDate(row.querySelector('.story-date,[type=datetime-local]')?.value || '');
     row.hidden = i!==selected;
     return new Option((i+1)+'. '+([date,title].filter(Boolean).join(' · ') || 'Новая запись'),i);
   }));

@@ -601,7 +601,7 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
   .mailbar a,.mailbar a+a {margin-left:0}
   .pbtns {display:contents}
   #player .popup-bar {display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 34px;gap:4px;padding:4px}
-  #player-title {grid-column:1/-1}
+  #player .popup-bar>span:first-child {grid-column:1/-1}
   .pbtns button {min-height:36px;padding:2px;white-space:normal}
   #player-close {margin:0}
   .admin :is(#controls,#game-nav,.publish-actions) button {flex:1 1 auto;min-height:38px}
@@ -789,3 +789,25 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
   .retro-actions button,.album button {min-height:34px}
 }
 .admin #task-list>div {gap:4px;padding:5px 0;border-bottom:1px dotted #97afd1}
+
+.admin #game-picker {min-width:0;background:#edf4ff;border:1px solid #91afd4;padding:10px}
+.admin #game-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:5px;margin:8px 0;max-height:220px;overflow:auto}
+.admin #game-list button {margin:0;text-align:left;min-height:38px;overflow-wrap:anywhere}
+.admin #game-list button[aria-pressed=true] {background:#15469b;color:white;border-color:#103570}
+.admin #game-picker .ad-line label {min-width:0}
+#copy-game {color:inherit;font:inherit;background:transparent;border:0;text-decoration:underline;cursor:pointer;padding:3px}
+
+#club-box .pad{line-height:1.7}
+#club-pass{display:block;box-sizing:border-box;width:100px;margin:4px auto;background:linear-gradient(140deg,navy,#1774cd);border:2px outset white;text-align:center;font:bold italic 15px Arial;color:white;text-decoration:none;letter-spacing:1px;padding:3px 0}
+#club-pass b{color:#ffe400}
+#club-pass small{font:10px Tahoma;letter-spacing:1px}
+#club-stars{margin:4px auto;text-align:center;color:#14408a;font-weight:bold}
+#buddy .win{display:flow-root}
+#buddy small{display:block;padding:4px}
+#chatlog{background:white;border:2px inset white;margin:5px 0;padding:6px;height:min(250px,36dvh);overflow:auto;overflow-wrap:anywhere;line-height:1.4}
+#chatlog p{margin:0 0 7px}
+#chatlog b{color:#c00000}
+#chatlog .mine b{color:navy}
+#chat-form{display:flex;gap:4px}
+#chat-line{min-width:0;flex:1;padding:6px}
+#buddy button{overflow-wrap:anywhere;max-width:100%}

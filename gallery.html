@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Галерея фанатов • Igri Onlain</title>
+<link rel="stylesheet" href="style.css?v=142">
+<main id="wrap">
+<nav class="menu"><a href="./">← На главную</a> | <a href="./#games">Игры</a> | <a href="club.html">★ Клуб 2000</a></nav>
+<section class="album" id="gallery">
+<h1 class="win">▣ Галерея фанатов</h1>
+<div class="retro-actions"><label>Поиск <input type="search" placeholder="Название работы" id="album-search"></label></div>
+<div class="tabs" id="album-tabs"></div>
+<div id="album-items" aria-live="polite">Открываем альбом…</div>
+</section></main>
+<dialog id="viewer" class="retro-dialog" aria-labelledby="viewer-title">
+  <div class="win"><button id="viewer-close" class="fold" aria-label="Закрыть">X</button><b id="viewer-title"></b></div>
+  <div id="viewer-media"></div>
+  <div class="retro-actions"><button id="viewer-prev">« Назад</button><b id="viewer-pos"></b><button id="viewer-next">Вперёд »</button></div>
+</dialog>
+<script src="gallery.js?v=142"></script></html>

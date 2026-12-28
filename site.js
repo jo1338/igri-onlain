@@ -12,6 +12,7 @@ function previewData() {
   });
 }
 async function start() {
+  if (!isPreview && location.hash==='#gallery') { location.replace('gallery.html'); return; }
   const formFactors = navigator.userAgentData?.getHighEntropyValues?.(['formFactors'])
     .then(data=>data.formFactors || []).catch(()=>[]);
   const [catalog, content] = isPreview ? await previewData() : await Promise.all(['catalog.json','content.json'].map(async path => {
@@ -19,7 +20,7 @@ async function start() {
     if (!response.ok) throw Error(path);
     return response.json();
   }));
-  const updateGallery = setupGallery(content,isPreview);
+
   const makeCard = (game,index) => ({
     ...game, file:game.versions.find(v=>v.file===game.defaultFile)?.file || game.versions[0].file,
     genres:gameGenres(game),
@@ -285,7 +286,7 @@ window.addEventListener('storage', event => {
 });
 
 function refreshCatalog(next,data) {
-  updateGallery(data.gallery);
+
   const json = JSON.stringify(next);
   const newsChanged = JSON.stringify(data.news)!==JSON.stringify(content.news);
   const pollChanged = JSON.stringify(data.poll)!==JSON.stringify(content.poll);
@@ -420,15 +421,28 @@ function play(g, {inline=false, count=false}={}) {
   currentGame = g;
   playerFavLabel();
   formatted($("player-title"),g.title);
+  $('copy-game').textContent = 'Ссылка';
   const frame = $('player-frame');
   frame.sandbox = 'allow-scripts allow-pointer-lock allow-modals'+(embedded ? ' allow-same-origin' : '');
   frame.src = currentFile;
   $("player-bg").style.display = "block";
   document.body.style.overflow = "hidden";
-  try { history.replaceState(null, "", "#play=" + encodeURIComponent(g.id)); } catch (e) {}
+  try { history.replaceState(null,'',gameHash(g)); } catch (e) {}
   renderAll();
   $("player-close").focus();
 }
+function gameHash(game) {
+  const version = game.versions.find(v=>v.file===game.file);
+  return '#play='+encodeURIComponent(game.id)+(version?'&v='+encodeURIComponent(version.name):'');
+}
+$('copy-game').onclick = async function () {
+  if (!currentGame) return;
+  const url = location.href.split('#')[0]+gameHash(currentGame);
+  try {
+    await navigator.clipboard.writeText(url);
+    this.textContent = 'Скопировано!';
+  } catch { prompt('Ссылка на эту версию игры',url); }
+};
 function closePlayer() {
   if ($("player-bg").style.display !== "block") return;
   $("player-bg").style.display = "none";
@@ -516,6 +530,14 @@ function card(g) {
   counter.title = 'Общие запуски по кнопке «Играть» · один раз в 30 секунд с одного IP для каждой игры';
   category.append(counter);
   info.append(category);
+  const dates = el('div','cat');
+  for (const [label,value] of [['Создана',g.createdOn],['Обновлена',g.updatedOn]]) {
+    if (!value) continue;
+    const stamp = el('time','',value.split('-').reverse().join('.'));
+    stamp.dateTime = value;
+    dates.append((dates.childNodes.length?' · ':'')+label+' ',stamp);
+  }
+  if (dates.childNodes.length) info.append(dates);
   const tags = el('div','device-tags');
   for (const key of gameDevices(g)) tags.appendChild(el('span','device-'+key,deviceNames[key]));
   info.appendChild(tags);
@@ -590,7 +612,8 @@ function categoryPool() {
   return pool;
 }
 function filtered() {
-  var q = state.q.trim().toLowerCase();
+  const normalize = value=>value.toLowerCase().replaceAll('ё','е');
+  const terms = normalize(state.q.trim()).split(/\s+/).filter(Boolean);
   var list = categoryPool().filter(function (g) {
     if (selectedSubs.size && !g.genres.some(item=>{
       if (selectedGenres.size && !selectedGenres.has(item.name)) return false;
@@ -599,17 +622,21 @@ function filtered() {
     })) return false;
     if (!matchesDevice(g)) return false;
     if (state.onlyNew && !g.isNew) return false;
-    if (q && (g.plainTitle + " " + g.plainDesc + " " + g.cat).toLowerCase().indexOf(q) < 0) return false;
+    if (terms.length) {
+      const text = normalize([g.plainTitle,g.plainDesc,g.cat,...g.versions.map(v=>v.name)].join(' '));
+      if (!terms.every(term=>text.includes(term))) return false;
+    }
     return true;
   });
   list.sort(function (a, b) {
     switch (state.sort) {
       case "devices": return gameDevices(b).length - gameDevices(a).length || a.plainTitle.localeCompare(b.plainTitle,'ru');
-      case "old":  return a._i - b._i;
+      case "updated": return (b.updatedOn||'').localeCompare(a.updatedOn||'') || b._i-a._i;
+      case "old": return (a.createdOn||'').localeCompare(b.createdOn||'') || a._i-b._i;
       case "az":   return a.plainTitle.localeCompare(b.plainTitle, "ru");
       case "pop":  return (plays[b.id] || 0) - (plays[a.id] || 0);
       case "rate": return avgRating(b) - avgRating(a);
-      default:     return b._i - a._i;
+      default: return (b.createdOn||'').localeCompare(a.createdOn||'') || b._i-a._i;
     }
   });
   return list;
@@ -626,7 +653,11 @@ function renderList() {
   $("btn-view").textContent = "Вид: " + (state.view === "grid" ? "сетка" : "список");
   $("btn-new").className = "btn" + (state.onlyNew ? " on" : "");
   $("found").textContent = "Найдено игр: " + list.length;
-  if (!list.length) box.appendChild(el("p", "", "Ничего не найдено :-("));
+  if (!list.length) {
+    const reset = el('button','btn','Показать все игры');
+    reset.onclick = ()=>$('btn-reset').click();
+    box.append(el('p','','Ничего не найдено. Измените запрос или сбросьте фильтры.'),reset);
+  }
   list.slice(from, from + PER_PAGE).forEach(function (g) { box.appendChild(card(g)); });
 
   var pager = $("pager");
@@ -1062,6 +1093,86 @@ $("zodiac").onchange = horo; $("btn-horo").onclick = horo; horo();
 $('poll').append(voting.widget('poll'));
 if (!isPreview) voting.sync();
 
+// Пейджер работает в этой вкладке, без сетевых запросов.
+function showClubScore(){
+  const count = Object.keys(load('club2000',{})?.medals || {}).length;
+  $('club-stars').textContent = count ? 'Твои звёзды ★ '+count+'/7' : 'Собери 7 звёзд!';
+}
+showClubScore();
+window.addEventListener('pageshow',showClubScore);
+window.addEventListener('storage',event=>{ if (event.key==='club2000') showClubScore(); });
+const buddy = $('buddy'), chat = $('chatlog');
+let secretNumber = 0, guesses = 0;
+function writeMessage(text, user=false, game=null) {
+  const row = document.createElement('p');
+  const sender = document.createElement('b');
+  sender.textContent = (user?'Ты':'Пиксель')+' ['+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'] ';
+  row.append(sender,text);
+  if (user) row.className = 'mine';
+  if (game) {
+    const button = el('button','btn btn-s','► '+game.plainTitle);
+    button.onclick = ()=>{
+      const actual = getGame(game.id);
+      if (!actual) return writeMessage('Похоже, этой игры больше нет в каталоге.');
+      buddy.close();
+      play(actual,{count:true});
+    };
+    row.append(' ',button);
+  }
+  chat.append(row);
+  if (chat.children.length>50) chat.firstChild.remove();
+  chat.scrollTop=chat.scrollHeight;
+}
+function reply(text) {
+  const key = text.trim().toLowerCase();
+  if (!key) return;
+  writeMessage(text,true);
+  if (key==='угадай число') {
+    secretNumber = 1+rnd(100);
+    guesses=0;
+    return writeMessage('Загадал число от 1 до 100. Попробуй за семь попыток!');
+  }
+  if (secretNumber && /^\d+$/.test(key)) {
+    const n = Number(key);
+    if (n<1 || n>100) return writeMessage('Нужно число от 1 до 100.');
+    guesses++;
+    if (n===secretNumber) {
+      secretNumber=0;
+      return writeMessage('Точно! Попыток — '+guesses+'. За это тебе мегабайт удачи!');
+    }
+    if (guesses>=7) {
+      writeMessage('Это было число '+secretNumber+'. Сыграем ещё?');
+      secretNumber=0;
+      return;
+    }
+    return writeMessage((n<secretNumber?'Больше!':'Меньше!')+' Осталось '+(7-guesses)+'.');
+  }
+  if (/привет|здравств|куку|^ку$/.test(key)) return writeMessage('Привет! Модем на месте, чайник закипел. Сыграем?');
+  if (key==='кости') {
+    const a=1+rnd(6),b=1+rnd(6);
+    return writeMessage('У тебя '+a+', у меня '+b+'. '+(a===b?'Ничья!':a>b?'Ты победил!':'Моя взяла!'));
+  }
+  if (/анекдот|шутк/.test(key) && JOKES.length) return writeMessage(plainText(JOKES[rnd(JOKES.length)]));
+  if (key==='помощь') return writeMessage('Напиши название или жанр игры, «кости», «угадай число» или «анекдот». Клавиша / на главной открывает поиск.');
+  if (key==='пинг' || key==='ping') return writeMessage('Понг! До соседней вкладки и обратно.');
+  const random = /поиграть|случайная/.test(key);
+  const pool = GAMES.filter(g=>matchesDevice(g) && (random || (g.plainTitle+' '+g.cat).toLowerCase().includes(key)));
+  if (!pool.length) return writeMessage('Не нашёл. Попробуй другое название или смени устройство в каталоге.');
+  writeMessage('Как насчёт этой игры?',false,pool[rnd(pool.length)]);
+}
+$('buddy-open').onclick = ()=>{
+  buddy.showModal();
+  if (!chat.children.length) writeMessage('Привет! Я Пиксель, местный бот. Подскажу игру по названию или жанру.');
+  $('chat-line').focus();
+};
+$('buddy-close').onclick = ()=>buddy.close();
+$('chat-form').onsubmit = e=>{
+  e.preventDefault();
+  reply($('chat-line').value);
+  $('chat-line').value='';
+};
+for(const button of $('answers').children) button.onclick=()=>reply(button.textContent);
+
 /* ---------- кнопки закладок ---------- */
 $("btn-share").onclick = function (e) {
   e.preventDefault();
@@ -1135,10 +1246,16 @@ if (isPreview) {
 }
 /* ссылка на конкретную игру: index.html#play=game1.html */
 (function () {
-  var m = /^#play=(.+)$/.exec(location.hash);
+  var m = /^#play=([^&]+)(?:&v=(.*))?$/.exec(location.hash);
   if (!m) return;
   let id;
   try { id = decodeURIComponent(m[1]); } catch { return; }
+  const target = cards.find(game=>game.id===id);
+  if (target && m[2]) {
+    const name = new URLSearchParams(location.hash.slice(1)).get('v');
+    const version = target.versions.find(v=>v.name===name);
+    if (version) target.file = version.file;
+  }
   var g = getGame(id);
   if (g) play(g);
   else if (restricted.some(game=>game.id===id)) {

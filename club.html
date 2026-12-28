@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Клуб 2000 • Igri Onlain</title>
+<link rel="stylesheet" href="style.css?v=142">
+<link rel="stylesheet" href="club.css">
+<main id="wrap">
+<nav class="menu"><a href="./">← Главная</a> | <a href="./#games">Игры</a> | <a href="gallery.html">Галерея</a></nav>
+<header><div><b>Клуб <i>2000</i></b><br>Домашний компьютер • Igri Onlain</div><div class="seal">56K<br>ONLINE</div></header>
+<div class="strip"><label>Обои <select id="wall"><option>Морская волна</option><option>Космос</option><option>Закат</option><option>Матрица</option></select></label>
+<button id="sound" aria-pressed="false">Звук выкл.</button><button id="saver">Заставка</button><time id="clock"></time></div>
+<div class="desk">
+<nav id="icons" aria-label="Программы"></nav>
+<div class="window">
+<div class="caption"><strong id="caption"></strong><button id="minimize" title="Свернуть" aria-label="Свернуть программу">_</button></div>
+<section id="home">
+<h2>Привет, пользователь!</h2>
+<p>Щёлкни по значку на рабочем столе. Твои рекорды, рисунок и питомец остаются в этом браузере.</p>
+<div id="badges"></div>
+<p id="hint">Секретный код на клавиатуре начинается с ↑ ↑ …</p>
+</section>
+<section id="catcher" hidden>
+<p>Лови дискеты, обходи ошибки. Веди мышкой, пальцем или стрелками ← →. На всё 30 секунд!</p>
+<canvas id="fall" width="320" height="225" tabindex="0" aria-label="Поле игры"></canvas>
+<p id="score"></p><button id="start-fall">Начать</button> <button id="pause-fall" disabled>Пауза</button>
+</section>
+<section id="memory" hidden><p>Найди восемь пар одинаковых символов.</p><div id="pairs"></div><p id="moves"></p><button id="shuffle">Перемешать</button></section>
+<section id="reflex" hidden><p>Жми, когда кнопка станет зелёной. Только не раньше!</p><button id="signal">Начать тест</button><p id="speed" role="status"></p></section>
+<section id="draw" hidden>
+<p>Нарисуй значок 16 × 16. Правая кнопка мыши стирает.</p>
+<canvas width="16" height="16" id="pixels" aria-label="Редактор значка"></canvas>
+<div id="colors"></div><button id="rubber">Ластик</button> <button id="undo">Отменить</button> <button id="wipe">Очистить</button> <button id="png">Скачать PNG</button>
+</section>
+<section id="pet" hidden>
+<p><label>Имя <input maxlength="16" id="petname" value="Пиксель"></label></p>
+<canvas id="cat" width="48" height="32" aria-label="Пиксельный кот"></canvas>
+<p id="speech" role="status">Мяу! Я охраняю твой модем.</p>
+<div id="bars"></div>
+<button id="food">Покормить</button> <button id="playcat">Играть</button> <button id="nap">Спать</button>
+</section>
+<section id="oracle" hidden>
+<p>Спроси мудрый модем о чём угодно.</p>
+<form id="ask"><input id="question" placeholder="Сегодня мне повезёт?" aria-label="Вопрос" maxlength="90"> <button>Соединиться</button></form>
+<pre id="terminal" role="status">ATZ
+OK
+Жду вопроса…</pre>
+<button id="nick">Придумать ник</button> <button id="excuse">Отмазка дня</button>
+</section>
+<section id="banner" hidden>
+<p>Сделай свою кнопку для обмена ссылками в стиле 2003 года.</p>
+<canvas width="88" height="31" id="badge"></canvas>
+<p><label>Текст <input id="slogan" maxlength="15" value="Я тут играю!"></label></p>
+<label>Цвет <input type="color" id="ink" value="#003399"></label>
+<button id="stamp">Скачать 88 × 31</button>
+</section>
+<footer id="status" role="status">Готово</footer>
+</div></div>
+<div class="strip"><button id="start">▣ Пуск</button> <span id="task"></span><span id="awards"></span></div>
+</main>
+<dialog id="screen"><button id="exit">Выход · Esc</button><b id="bounce">IGRI ★</b></dialog>
+<script src="storage.js?v=141"></script><script src="club.js"></script></html>

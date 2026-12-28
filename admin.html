@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; frame-src 'self'; media-src 'self' blob:; connect-src https://api.github.com https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/portal-data https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/itch-player; base-uri 'none'; form-action 'none'">
 <title>Управление играми • Igri Onlain</title>
-<link rel="stylesheet" href="style.css?v=137">
+<link rel="stylesheet" href="style.css?v=142">
 <main class="admin">
 <a href="./">← Igri Onlain</a>
 <h1>Igri Onlain :: Админка</h1>
@@ -118,12 +118,23 @@
 <button type="button" id="restore-game">Восстановить</button>
 <button type="button" id="discard-game">Удалить черновик</button></div>
 
-<div class="ad-line"><label>Игра<select id="game"></select></label><button type="button" id="new-game">+ Игра</button></div>
+<fieldset id="game-picker"><legend>Выбрать игру</legend>
+<input type="search" id="game-search" placeholder="Поиск по названию или версии" aria-label="Поиск игры для редактирования">
+<div id="game-list" role="group" aria-label="Игры каталога"></div>
+<div class="ad-line"><label>Сейчас редактируется<select id="game"></select></label><button type="button" id="new-game">+ Игра</button></div>
+<div class="ad-line"><button type="button" id="go-files">Файлы выбранной игры</button><button type="button" id="add-build">+ Новая основная версия</button></div>
+<small>Чтобы обновить игру, выберите её выше и добавьте новую версию. Для отдельной игры нажмите «+ Игра».</small>
+</fieldset>
 <label>Версия по умолчанию<select id="primary" aria-describedby="primary-hint"></select></label>
 <small id="primary-hint">После публикации эта версия откроется у игроков. Выбор версии для редактирования её не меняет.</small>
 <div id="game-nav"><button type="button" data-page="card">Карточка</button><button type="button" data-page="files">Версии и файлы</button><button type="button" data-page="message">Уведомление</button></div>
 <section id="card"><img id="game-cover" alt="Обложка" hidden>
 <label>Название<input id="title" required maxlength="80"></label>
+<div class="ad-line">
+<label>Дата создания<input type="date" id="createdOn" required></label>
+<label>Последнее изменение<input type="date" id="updatedOn" required></label>
+<button type="button" id="today-game">Обновлено сегодня</button></div>
+<small>При загрузке файлов дата изменения обновится автоматически, если вы не выбрали другую дату.</small>
 <label><input id="isNew" type="checkbox"> Показывать значок NEW!</label>
 <fieldset id="game-genres"><legend>Жанры и поджанры</legend>
 <label><input type="checkbox" id="game-adult"> Только для взрослых (18+)</label>
@@ -165,6 +176,8 @@
 <small id="only-version" hidden>Это единственная версия. Удалить всю игру можно в «Карточке».</small>
 </section><section id="message" hidden>
 
+<label>Дата и время сообщения<input id="game-notice-time" type="datetime-local"></label>
+<small>Если оставить поле пустым, используем время публикации. Изменение даты не откладывает отправку.</small>
 <label>Текст уведомления<input id="gameMessage" maxlength="220" placeholder="Версия добавляется только при обновлении"></label>
 <small>Для игр 18+ сообщение автоматически попадёт только во входящие режима 18+.</small>
 <p id="lastAlert"></p>
@@ -172,4 +185,4 @@
 </section>
 <label><input id="notifyGame" type="checkbox"> Сообщить игрокам об обновлении</label>
 <div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button class="primary">Опубликовать игру</button></div></form>
-</main><script src="config.js?v=132"></script><script src="portal.js?v=132"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=138"></script><script src="manage.js?v=135"></script><script src="game-draft.js?v=132"></script></html>
+</main><script src="config.js?v=132"></script><script src="portal.js?v=132"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=139"></script><script src="manage.js?v=135"></script><script src="game-draft.js?v=133"></script></html>

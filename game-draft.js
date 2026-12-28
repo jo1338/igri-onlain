@@ -3,8 +3,8 @@
 // Один черновик новой игры в этом браузере. Поля входа в него не попадают.
 const draftKey = 'igri:admin:new-game';
 const draftPaths = new WeakMap();
-const draftFields = ['title','genre-data','game-adult','description','isNew',...deviceIds,'name','caption',
-  'by-link','link-site','link-url','link-window','entry','notifyGame','gameMessage'];
+const draftFields = ['title','createdOn','updatedOn','genre-data','game-adult','description','isNew',...deviceIds,'name','caption',
+  'by-link','link-site','link-url','link-window','entry','notifyGame','gameMessage','game-notice-time'];
 const draftUploads = ['html','folder','cover'];
 let draftDatabase, restoringDraft = false;
 
@@ -74,9 +74,10 @@ async function restoreGameDraft() {
     for (const id of draftFields) {
       const input = field(id);
       if (input.type==='checkbox') input.checked = draft.values[id];
-      else input.value = draft.values[id] || '';
+      else input.value = draft.values[id] ?? input.defaultValue;
     }
     for (const id of ['title','description','caption','gameMessage']) field(id).refreshFormat();
+    if (draft.values.updatedOn && draft.values.updatedOn!==today()) field('updatedOn').dataset.manual='1';
     if (draft.values['genre-data']) renderGenreRows(JSON.parse(draft.values['genre-data']));
     else {
       const legacy = {genre:draft.values.genre || ''};

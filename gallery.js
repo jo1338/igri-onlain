@@ -1,7 +1,7 @@
 'use strict';
 
-function setupGallery(content,preview) {
-  const album = document.getElementById('gallery');
+function setupGallery(content) {
+  const search = document.getElementById('album-search');
   const tabs = document.getElementById('album-tabs');
   const grid = document.getElementById('album-items');
   const viewer = document.getElementById('viewer');
@@ -31,7 +31,7 @@ function setupGallery(content,preview) {
     if (event.key==='ArrowRight') show(position+1);
   };
   function render() {
-    const all = content.gallery || [];
+    const all = (content.gallery || []).filter(item=>item.title.toLowerCase().includes(search.value.trim().toLowerCase()));
     grid.replaceChildren();
     tabs.replaceChildren();
     for (const [kind,title] of Object.entries(categories)) {
@@ -46,7 +46,7 @@ function setupGallery(content,preview) {
     }
     if (!items.length) {
       const empty = document.createElement('p');
-      empty.textContent = all.length ? 'В этой папке пока пусто.' : 'Здесь появятся фотографии, видео и скриншоты игроков.';
+      empty.textContent = search.value.trim() ? 'Ничего не найдено.' : all.length ? 'В этой папке пока пусто.' : 'Здесь появятся фотографии, видео и скриншоты игроков.';
       grid.append(empty);
     }
     items.forEach((item,index)=>{
@@ -66,13 +66,23 @@ function setupGallery(content,preview) {
       grid.append(tile);
     });
   }
-  album.ontoggle = ()=>{ if (album.open) render(); };
-  document.getElementById('gallery-link').onclick = ()=>{ album.open = true; };
-  album.open = location.hash==='#gallery' || (preview && content.previewGallery);
-  return next=>{
-    if (JSON.stringify(content.gallery)===JSON.stringify(next)) return;
-    viewer.close();
-    content.gallery = next;
-    if (album.open) render();
-  };
+  search.oninput = render;
+  render();
+}
+if (parent!==window && location.search==='?preview') {
+  function receive(event) {
+    if (event.origin!==location.origin || event.source!==parent || event.data?.type!=='io-preview') return;
+    window.removeEventListener('message',receive);
+    setupGallery(event.data.content);
+    parent.postMessage('io-rendered',location.origin);
+  }
+  window.addEventListener('message',receive);
+  parent.postMessage('io-ready',location.origin);
+} else {
+  fetch('content.json',{cache:'no-cache'}).then(r=>{
+    if (!r.ok) throw Error();
+    return r.json();
+  }).then(setupGallery).catch(()=>{
+    document.getElementById('album-items').textContent='Не удалось загрузить альбом. Обновите страницу.';
+  });
 }
