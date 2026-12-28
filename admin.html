@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; frame-src 'self'; media-src 'self' blob:; connect-src https://api.github.com https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/portal-data https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/itch-player; base-uri 'none'; form-action 'none'">
 <title>Управление играми • Igri Onlain</title>
-<link rel="stylesheet" href="style.css?v=142">
+<link rel="stylesheet" href="style.css?v=143">
 <main class="admin">
 <a href="./">← Igri Onlain</a>
 <h1>Igri Onlain :: Админка</h1>
@@ -119,8 +119,12 @@
 <button type="button" id="discard-game">Удалить черновик</button></div>
 
 <fieldset id="game-picker"><legend>Выбрать игру</legend>
-<input type="search" id="game-search" placeholder="Поиск по названию или версии" aria-label="Поиск игры для редактирования">
-<div id="game-list" role="group" aria-label="Игры каталога"></div>
+<details id="game-browser" open><summary>Поиск и список игр</summary>
+<input type="search" id="game-search" placeholder="Название, версия, жанр или поджанр" aria-label="Поиск игры для редактирования">
+<div class="ad-line"><label>Сортировка игр<select id="game-order"><option value="catalog">Как в каталоге</option><option value="title">По названию</option><option value="updated">Недавно обновлённые</option><option value="versions">Больше версий</option></select></label>
+<label>Показать<select id="game-filter"><option value="all">Все игры</option><option value="new">Со значком NEW!</option><option value="adult">Только 18+</option><option value="simple">Без поджанров</option><option value="cover">Без обложки</option></select></label></div>
+<small id="game-count" role="status"></small>
+<div id="game-list" role="group" aria-label="Игры каталога"></div></details>
 <div class="ad-line"><label>Сейчас редактируется<select id="game"></select></label><button type="button" id="new-game">+ Игра</button></div>
 <div class="ad-line"><button type="button" id="go-files">Файлы выбранной игры</button><button type="button" id="add-build">+ Новая основная версия</button></div>
 <small>Чтобы обновить игру, выберите её выше и добавьте новую версию. Для отдельной игры нажмите «+ Игра».</small>
@@ -141,12 +145,14 @@
 <small>Игра и её уведомления будут видны только в режиме 18+. Жанры можно менять независимо.</small>
 <div id="genre-rows"></div>
 <button type="button" id="add-genre">+ Ещё жанр</button>
+<small>Введите поджанр и нажмите Enter. Кнопка × снимает поджанр только у этой игры. Несколько названий можно вставить через запятую.</small>
 <input id="genre-data" type="text" hidden>
 </fieldset>
 <fieldset id="game-devices"><legend>На чём можно играть</legend></fieldset>
 
 <label>Описание<textarea id="description" rows="5" maxlength="1200" required></textarea></label>
 <label>Заменить обложку<input id="cover" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button type="button" id="undo-card">Отменить правки игры</button>
 <button type="button" class="danger" id="delete-game" hidden>Удалить игру целиком</button>
 </section>
 <section id="files" hidden><div class="ad-line"><label>Редактировать версию<select id="version"></select></label><button type="button" id="new-version">+ Версия</button></div>
@@ -183,6 +189,7 @@
 <p id="lastAlert"></p>
 <label id="removeAlertLabel"><input type="checkbox" id="removeAlert"> Убрать прошлое уведомление без отправки нового</label>
 </section>
+<div id="game-review" role="status"></div>
 <label><input id="notifyGame" type="checkbox"> Сообщить игрокам об обновлении</label>
 <div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button class="primary">Опубликовать игру</button></div></form>
-</main><script src="config.js?v=132"></script><script src="portal.js?v=132"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=139"></script><script src="manage.js?v=135"></script><script src="game-draft.js?v=133"></script></html>
+</main><script src="config.js?v=132"></script><script src="portal.js?v=132"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=140"></script><script src="manage.js?v=135"></script><script src="game-draft.js?v=133"></script></html>

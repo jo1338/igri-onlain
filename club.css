@@ -40,3 +40,17 @@ canvas{display:block;margin:auto;max-width:100%;image-rendering:pixelated;touch-
 #bounce{position:absolute;white-space:nowrap;font:bold italic 42px Arial;color:cyan}
 #exit{position:absolute;right:5px;top:5px;z-index:1}
 @media(max-width:650px){.desk{grid-template-columns:minmax(0,1fr);padding:6px;gap:7px}#icons{grid-template-columns:repeat(4,1fr);gap:1px}#icons button{font-size:12px;padding:3px}header{padding:8px}.seal{font-size:11px}section{min-height:260px}#task{display:none}}
+
+#lab{touch-action:none;max-width:100%}
+#arrows{margin-top:10px}#arrows button{font:bold 21px Tahoma;min-width:44px;min-height:40px}
+#switches,#collection{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px auto;max-width:300px}
+#switches button{aspect-ratio:1;font-size:22px;background:#1c2641;color:#bfcfee}
+#switches button[aria-pressed=true]{background:#ffe774;color:#795700}
+#switches button.tip{outline:3px solid #e00}
+#collection button{font:bold 12px Tahoma;padding:3px;aspect-ratio:1;overflow-wrap:anywhere;min-width:0}
+#collection span{display:block;font:26px Arial}
+#collection button:disabled{color:#696969;background:#ddd}
+.crt{background:#001a11;color:#84ff92;border:5px inset silver;padding:24px 8px;overflow-wrap:anywhere;font:16px monospace}
+#type-input{font-size:18px}
+#type-word{font-size:25px}
+@media(min-width:651px){.desk{grid-template-columns:210px minmax(0,1fr);padding-left:8px;gap:10px}#icons{grid-template-columns:repeat(2,minmax(0,1fr))}}

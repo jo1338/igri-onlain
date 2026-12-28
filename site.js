@@ -238,7 +238,8 @@ const playProject = document.querySelector('meta[name="vote-project"]').content;
 const playEndpoint = 'https://'+playProject+'.supabase.co/functions/v1/portal-data';
 const selectedGenres = new Set();
 const selectedSubs = new Map();
-let subsCollapsed = false;
+let subsCollapsed = !!prefs.subsCollapsed;
+let requireAllSubs = false;
 let subQuery = '';
 function playCount(id) {
   return plays[id] ?? (isPreview ? '—' : '…');
@@ -524,7 +525,28 @@ function card(g) {
   var title = el("div", "title", g.title + " ");
   if (g.isNew) title.appendChild(el("span", "new-tag", "NEW!"));
   info.appendChild(title);
-  const category = el('div','cat','['+g.cat+']  Запусков: ');
+  const category = el('div','cat');
+  if (isRestrictedGame(g)) category.append('18+ ');
+  for (const genre of g.genres) {
+    category.append(genre.name+' ');
+    for (const sub of genre.subgenres) {
+      const tag=el('button','sub-tag',sub);
+      tag.type='button';
+      tag.title='Выбрать поджанр «'+sub+'»';
+      tag.onclick=()=>{
+        selectedGenres.clear();
+        selectedSubs.clear();
+        selectedSubs.set(genre.name,new Set([sub]));
+        subQuery=state.q=$('search').value='';
+        state.onlyNew=false;
+        state.page=1;
+        renderAll();
+        $('subgenres').scrollIntoView({block:'start'});
+      };
+      category.append(tag,' ');
+    }
+  }
+  category.append(' · Запусков: ');
   const counter = el('span','',playCount(g.id));
   counter.dataset.plays = g.id;
   counter.title = 'Общие запуски по кнопке «Играть» · один раз в 30 секунд с одного IP для каждой игры';
@@ -615,11 +637,18 @@ function filtered() {
   const normalize = value=>value.toLowerCase().replaceAll('ё','е');
   const terms = normalize(state.q.trim()).split(/\s+/).filter(Boolean);
   var list = categoryPool().filter(function (g) {
-    if (selectedSubs.size && !g.genres.some(item=>{
-      if (selectedGenres.size && !selectedGenres.has(item.name)) return false;
-      const subs = selectedSubs.get(item.name);
-      return subs?.size && item.subgenres.some(name=>subs.has(name));
-    })) return false;
+    if (selectedSubs.size) {
+      const matches = item=>{
+        const subs = selectedSubs.get(item.name);
+        return subs ? item.subgenres.some(name=>subs.has(name)) : selectedGenres.has(item.name);
+      };
+      if (requireAllSubs) {
+        for (const [parent,subs] of selectedSubs) {
+          const genre = g.genres.find(item=>item.name===parent);
+          if (!genre || ![...subs].every(name=>genre.subgenres.includes(name))) return false;
+        }
+      } else if (!g.genres.some(matches)) return false;
+    }
     if (!matchesDevice(g)) return false;
     if (state.onlyNew && !g.isNew) return false;
     if (terms.length) {
@@ -709,17 +738,48 @@ function renderSubgenres() {
   grid.id = 'sub-options';
   toggle.setAttribute('aria-controls',grid.id);
   header.append(toggle,clear);
-  box.append(header,grid);
+  const chips=el('div','sub-chips');
+  const mode=el('button','sub-clear');
+  mode.type='button';
+  mode.onclick=()=>{
+    requireAllSubs=!requireAllSubs;
+    state.page=1;
+    updateHeader();
+    renderList();
+  };
+  header.insertBefore(mode,clear);
+  box.append(header,chips,grid);
   function updateHeader() {
     const chosen = [...selectedSubs.values()].flatMap(set=>[...set]);
-    clear.hidden = !chosen.length;
+    clear.hidden = chips.hidden = !chosen.length;
+    chips.replaceChildren();
+    mode.hidden=chosen.length<2;
+    if (mode.hidden) requireAllSubs=false;
+    mode.textContent=requireAllSubs?'Все сразу':'Любой из них';
+    mode.title='Переключить способ отбора игр';
+    mode.setAttribute('aria-pressed',String(requireAllSubs));
+    for (const [parent,names] of selectedSubs) for (const name of names) {
+      const chip=el('button','sub-tag',parent+' › '+name+' ×');
+      chip.type='button';
+      chip.setAttribute('aria-label','Убрать '+parent+' — '+name);
+      chip.onclick=()=>{
+        names.delete(name);
+        if (!names.size) selectedSubs.delete(parent);
+        state.page=1;
+        renderSubgenres();
+        renderList();
+        (box.querySelector('.sub-chips button')||box.querySelector('.sub-toggle')).focus({preventScroll:true});
+      };
+      chips.append(chip);
+    }
     grid.hidden = subsCollapsed;
     toggle.setAttribute('aria-expanded',String(!subsCollapsed));
     toggle.textContent = 'Поджанры'+(chosen.length ? ' ('+chosen.length+')' : '');
-    if (subsCollapsed && chosen.length) toggle.textContent += ' — '+chosen.join(', ');
+
   }
   toggle.onclick = () => {
     subsCollapsed = !subsCollapsed;
+    savePref('subsCollapsed',subsCollapsed);
     updateHeader();
   };
   updateHeader();
@@ -756,22 +816,35 @@ function renderSubgenres() {
     }
     grid.append(row);
   }
-  if (grid.querySelectorAll('label').length >= 8) {
+  if (grid.querySelectorAll('label').length > 1) {
     const search = el('input','sub-search');
     search.type = 'search';
     search.value = subQuery;
-    search.placeholder = 'Найти поджанр…';
+    search.placeholder = 'Найти жанр или поджанр…';
+    search.onkeydown = event=>{
+      if (event.key==='Enter') {
+        event.preventDefault();
+        grid.querySelector('.sub-row:not([hidden]) label:not([hidden]) input')?.click();
+      }
+      if (event.key==='Escape') {
+        event.preventDefault();
+        search.value='';
+        search.oninput();
+      }
+    };
     search.setAttribute('aria-label','Найти поджанр');
     const empty = el('div','sub-empty','Поджанры не найдены');
     empty.hidden = true;
     grid.prepend(search,empty);
     search.oninput = () => {
       subQuery = search.value;
-      const query = search.value.trim().toLowerCase();
+      const normalize = s=>s.toLowerCase().replaceAll('ё','е');
+      const terms = normalize(search.value.trim()).split(/\s+/);
       for (const row of grid.querySelectorAll('.sub-row')) {
-        const match = row.getAttribute('aria-label').toLowerCase().includes(query);
+        const parent = row.getAttribute('aria-label');
         for (const label of row.querySelectorAll('label')) {
-          label.hidden = !match && !label.querySelector('span').textContent.toLowerCase().includes(query);
+          const text=normalize(parent+' '+label.querySelector('span').textContent);
+          label.hidden=!terms.every(term=>text.includes(term));
         }
         row.hidden = !row.querySelector('label:not([hidden])');
       }
@@ -966,7 +1039,7 @@ function renderAll() { renderCats(); renderList(); renderGotd(); renderTop(); re
 $("search").oninput = function () { state.q = this.value; state.page = 1; renderList(); };
 $("sort").onchange = function () { state.sort = this.value; savePref("sort", state.sort); state.page = 1; renderList(); };
 function goHome() {
-  subsCollapsed = false;
+  requireAllSubs = false;
   state.onlyNew = false;
   state.q = $("search").value = "";
   setCat("Все");
@@ -1096,7 +1169,7 @@ if (!isPreview) voting.sync();
 // Пейджер работает в этой вкладке, без сетевых запросов.
 function showClubScore(){
   const count = Object.keys(load('club2000',{})?.medals || {}).length;
-  $('club-stars').textContent = count ? 'Твои звёзды ★ '+count+'/7' : 'Собери 7 звёзд!';
+  $('club-stars').textContent = count ? 'Твои звёзды ★ '+count+'/11' : 'Собери 11 звёзд!';
 }
 showClubScore();
 window.addEventListener('pageshow',showClubScore);

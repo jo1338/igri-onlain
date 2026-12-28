@@ -811,3 +811,21 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
 #chat-form{display:flex;gap:4px}
 #chat-line{min-width:0;flex:1;padding:6px}
 #buddy button{overflow-wrap:anywhere;max-width:100%}
+
+.sub-chips {display:flex;gap:4px;flex-wrap:wrap;background:#e7efff;padding:5px}
+.sub-tag {font:12px Tahoma,Arial,sans-serif;padding:3px 6px;background:#e4ebff;color:navy;cursor:pointer;overflow-wrap:anywhere;border:2px outset white}
+.sub-tag:hover,.sub-chips .sub-tag {background:#174693;color:#fff}
+.sub-chips .sub-tag:hover {background:#8b1010}
+.sub-clear[aria-pressed=true] {background:#ffde69;color:#191919;border-style:inset}
+.admin #game-list small {display:block;font:11px Tahoma,sans-serif;color:inherit;margin:3px 0}
+.admin .sub-controls input {min-width:80px;flex:1 1 150px;margin:0}
+.admin .sub-controls,.admin .genre-suggestions:not(:empty) {margin:7px 0}
+.admin .genre-suggestions button {max-width:100%;min-height:31px;margin:0}
+.admin .chosen-subs button {background:#174693;color:white}
+.admin .genre-row details summary {color:navy;cursor:pointer}
+@media(max-width:600px){.sub-tag {min-height:34px}.admin #game-list {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.admin :is(#game-browser,.genre-row details)>summary {color:white;background:linear-gradient(#2c6abb,#103c86);cursor:pointer;padding:6px}
+.admin #game-review {margin:12px 0 6px;padding:9px;line-height:1.55;background:#edf5ff;border:2px inset white;overflow-wrap:anywhere}
+.admin #game-review strong {color:navy}
+.admin #game-review.review-warning {background:#fff1bd;color:#722d00}

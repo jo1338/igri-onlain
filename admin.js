@@ -38,8 +38,38 @@ function refreshPrimary(choice=field('primary').value) {
   picker.replaceChildren(...list);
   picker.value = list.some(o=>o.value===choice) ? choice : defaultIndex(game);
   picker.disabled = list.length===1;
+  reviewGame();
 }
 field('name').addEventListener('input',()=>refreshPrimary());
+function reviewGame() {
+  if(!games || selectedGame===undefined) return;
+  const box=field('game-review');
+  const game=current();
+  const existing=game?.versions[selectedVersion];
+  const linked=field('by-link').checked;
+  const files=field('html').files.length+field('folder').files.length;
+  const version=field('name').value.trim()||'без названия';
+  const primary=field('primary').selectedOptions[0]?.text||'не выбрана';
+  const title=plainText(field('title').value.trim())||'Новая игра';
+  const heading=document.createElement('strong');
+  heading.textContent=title+' · '+version+(field('game-adult').checked?' · 18+':'');
+  const description=document.createElement('div');
+  const action=!game?'Новая игра':!existing?'Новая версия':files&&!linked?'Замена файлов текущей версии':'Изменение версии';
+  description.textContent=action+' · Основная версия — '+primary;
+  const hints=[];
+  if(linked) hints.push('Внешняя ссылка');
+  else if(files) hints.push(field('protect-game').checked?'Обфускация включена':'Внимание! Выбрана загрузка исходного кода без обфускации.');
+  else if(!existing || existing.link) hints.push('Выберите HTML, папку или ссылку.');
+  else hints.push('Файлы игры не меняются');
+  if(field('notifyGame').checked) hints.push('Будет отправлено уведомление');
+  if(field('removeAlert').checked) hints.push('Предыдущее сообщение будет удалено');
+  const dates={};
+  applyDates(dates);
+  if(dates.updatedOn<dates.createdOn) hints.push('Проверьте порядок дат');
+  box.classList.toggle('review-warning',!!(!linked && files && (existing || !field('protect-game').checked)));
+  box.replaceChildren(heading,description,hints.join(' · '));
+}
+for(const type of ['input','change','click']) field('editor').addEventListener(type,()=>queueMicrotask(reviewGame));
 function applyDefault(game,edited) {
   const choice = field('primary').value;
   const primary = choice==='new' ? edited : game.versions[choice];
@@ -59,6 +89,7 @@ function loadVersion() {
   field('caption').refreshFormat?.();
   field('version-path').textContent = version?.file || 'Новая версия получит отдельную папку в games/.';
   clearFiles();
+  field('protect-game').checked=true;
   field('by-link').defaultChecked = field('by-link').checked = !!version?.link;
   field('link-window').defaultChecked = field('link-window').checked = version?.link?.newWindow !== false;
   for (const key of ['site','url']) {
@@ -117,27 +148,68 @@ function addGenreRow(item={name:'',subgenres:[]}) {
   picker.value = fresh ? '__new__' : item.name;
   custom.value = fresh ? item.name : '';
   subs.value = item.raw ?? item.subgenres.join(', ');
-  const parts = () => subs.value.split(',').map(s=>s.trim()).filter(Boolean);
-  row.read = () => ({name:custom.parentElement.hidden ? picker.value : custom.value,
-    subgenres:parts(),raw:subs.value,custom:picker.value==='__new__'});
+  const key = s=>s.trim().replace(/\s+/g,' ').toLowerCase().replaceAll('ё','е');
+  const unique = values=>{
+    const names=new Map();
+    for(const s of values) if(key(s) && !names.has(key(s))) names.set(key(s),s.trim().replace(/\s+/g,' '));
+    return [...names.values()];
+  };
+  const parts = ()=>unique(subs.value.split(/[,;\n]/));
+  const suggestions=row.lastElementChild;
+  const tokens=document.createElement('div');
+  tokens.className='genre-suggestions chosen-subs';
+  const controls=document.createElement('div');
+  controls.className='ad-line sub-controls';
+  controls.innerHTML='<input type="search" aria-label="Новый поджанр" placeholder="Найти или добавить поджанр"><button type="button">+ Добавить</button>';
+  const [quick,add]=controls.children;
+  const bulk=document.createElement('details');
+  const summary=document.createElement('summary');
+  summary.textContent='Вставить список';
+  bulk.append(summary,subs.parentElement);
+  row.append(tokens,controls,suggestions,bulk);
+  quick.value=item.pending||'';
+  row.read=()=>({name:custom.parentElement.hidden?picker.value:custom.value,subgenres:parts(),
+    raw:subs.value,pending:quick.value,custom:picker.value==='__new__'});
+  function change(list) {
+    subs.value=unique(list).join(', ');
+    quick.value='';
+    update();
+    syncGenres();
+    quick.focus();
+  }
+  function insert() {
+    const known=[...(library.get(picker.value)||[])];
+    const values=quick.value.split(/[,;\n]/).map(s=>known.find(v=>key(v)===key(s))||s);
+    change([...parts(),...values]);
+  }
+  add.onclick=insert;
+  quick.oninput=()=>{update();syncGenres()};
+  quick.onkeydown=event=>{
+    if(event.key==='Enter'||event.key===','){event.preventDefault();insert()}
+    if(event.key==='Escape'){quick.value='';update();syncGenres()}
+  };
+  subs.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();change(parts())}};
   function update() {
     custom.parentElement.hidden = picker.value!=='__new__';
     rename.disabled = !library.has(picker.value);
-    const suggestions = row.lastElementChild;
+    tokens.replaceChildren();
     suggestions.replaceChildren();
-    for (const sub of library.get(picker.value) || []) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = sub;
-      button.setAttribute('aria-pressed',String(parts().includes(sub)));
-      button.onclick = () => {
-        const list = parts();
-        subs.value = (list.includes(sub) ? list.filter(s=>s!==sub) : [...list,sub]).join(', ');
-        update();
-        syncGenres();
-      };
-      suggestions.append(button);
+    add.disabled=!key(quick.value);
+    const chosen=parts();
+    function choice(parent,text,callback) {
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=text;
+      button.onclick=callback;
+      parent.append(button);
     }
+    for(const sub of chosen) choice(tokens,sub+' ×',()=>change(chosen.filter(name=>name!==sub)));
+    const available=[...(library.get(picker.value)||[])].filter(sub=>
+      !chosen.some(name=>key(name)===key(sub)) && key(sub).includes(key(quick.value)));
+    for(const sub of available.sort((a,b)=>a.localeCompare(b,'ru'))) {
+      choice(suggestions,'+ '+sub,()=>change([...chosen,sub]));
+    }
+    if(available.length>1) choice(suggestions,'Добавить все найденные',()=>change([...chosen,...available]));
   }
   picker.onchange = () => { update(); syncGenres(); if (!custom.parentElement.hidden) custom.focus(); };
   rename.onclick = event=>renameGenre(event,picker.value);
@@ -177,6 +249,10 @@ function applyGenres(game,validate) {
   const library = genreLibrary();
   const genres = [];
   for (const row of genreRows()) {
+    if(validate && row.pending.trim()) {
+      gamePage('card');
+      throw Error('В поиске поджанров остался текст. Нажмите «+ Добавить» или очистите поиск.');
+    }
     if (!row.name.trim() && !row.subgenres.length && !row.custom) continue;
     const text = validate ? genreName(row.name) : row.name.trim();
     const name = [...library.keys()].find(key=>key.toLowerCase()===text.toLowerCase()) || text;
@@ -215,24 +291,42 @@ function renderGamePicker() {
   const normalize = value=>value.toLowerCase().replaceAll('ё','е');
   const terms = normalize(field('game-search').value.trim()).split(/\s+/);
   list.replaceChildren();
-  games.forEach((game,index)=>{
+  const order=field('game-order').value;
+  const filter=field('game-filter').value;
+  const entries=games.map((game,index)=>({game,index}));
+  if(order==='title') entries.sort((a,b)=>plainText(a.game.title).localeCompare(plainText(b.game.title),'ru'));
+  if(order==='updated') entries.sort((a,b)=>(b.game.updatedOn||'').localeCompare(a.game.updatedOn||''));
+  if(order==='versions') entries.sort((a,b)=>b.game.versions.length-a.game.versions.length);
+  entries.forEach(({game,index})=>{
+    if(filter==='new' && !game.isNew || filter==='adult' && !isRestrictedGame(game) ||
+       filter==='simple' && gameGenres(game).some(g=>g.subgenres.length) ||
+       filter==='cover' && game.cover) return;
     const title = plainText(game.title);
-    const search = normalize([title,...game.versions.map(v=>v.name)].join(' '));
+    const search = normalize([title,game.folder,...game.versions.map(v=>v.name),...gameGenres(game).flatMap(g=>[g.name,...g.subgenres])].join(' '));
     if (!terms.every(term=>search.includes(term))) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = title + (isRestrictedGame(game)?' · 18+':'');
+    const meta=document.createElement('small');
+    meta.textContent=[game.versions[defaultIndex(game)]?.name,'версий '+game.versions.length,displayDate(game.updatedOn||'')].filter(Boolean).join(' · ');
+    button.append(meta);
+    button.title = title;
     button.setAttribute('aria-pressed',String(selectedGame===String(index)));
     button.onclick = ()=>{
       if (selectedGame===String(index)) return;
       field('game').value = index;
       field('game').dispatchEvent(new Event('change',{bubbles:true}));
-      if (selectedGame===String(index)) field('game').focus({preventScroll:true});
+      if (selectedGame===String(index)) {
+        if (matchMedia('(max-width:600px)').matches) field('game-browser').open=false;
+        field('game').focus({preventScroll:true});
+      }
     };
     list.append(button);
   });
+  field('game-count').textContent='Показано игр — '+list.children.length+' из '+games.length;
   if (!list.children.length) list.textContent = games.length ? 'Ничего не найдено. Измените запрос.' : 'Добавьте первую игру.';
 }
+field('game-order').onchange=field('game-filter').onchange=renderGamePicker;
 field('game-search').oninput = renderGamePicker;
 field('game-search').onkeydown = event=>{
   if (event.key==='Enter') {
@@ -262,6 +356,7 @@ function loadGame() {
   renderGamePicker();
   field('restore-game').hidden = selectedGame==='new';
   gameNotice(current());
+  field('undo-card').hidden=!current();
   field('add-build').hidden = !current();
   delete field('updatedOn').dataset.manual;
   for (const key of ['createdOn','updatedOn']) field(key).defaultValue = field(key).value = current()?.[key] || today();
@@ -308,6 +403,12 @@ function changeSelection(event) {
   }
   else loadVersion();
 }
+field('undo-card').onclick=()=>{
+  if (!current() || !confirm('Вернуть карточку, версии и файлы к последнему сохранению?')) return;
+  loadGame();
+  gamePage('card');
+  schedulePreview();
+};
 field('game').onchange = changeSelection;
 field('version').onchange = changeSelection;
 field('logout').onclick = () => location.reload();
