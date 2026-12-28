@@ -241,44 +241,5 @@
     ],
     "createdOn": "2026-12-23",
     "updatedOn": "2026-12-28"
-  },
-  {
-    "id": "e7be47bc-5787-4d4f-9d08-ba0da4d1ac84",
-    "versions": [
-      {
-        "name": "v1",
-        "caption": "",
-        "file": "games/%D0%A2%D0%B5%D1%81%D1%82_%D0%BC%D0%B0%D1%8F%D0%BA%D0%B0_393/v1/index.html"
-      }
-    ],
-    "devices": [
-      "pc",
-      "phone"
-    ],
-    "isNew": false,
-    "title": "Тест маяка 393",
-    "description": "Временная проверка публикации. Нажми на пять светящихся клеток.",
-    "createdOn": "2026-12-28",
-    "updatedOn": "2026-12-28",
-    "genres": [
-      {
-        "name": "Стратегия",
-        "subgenres": [
-          "Маяк 393",
-          "На двоих"
-        ]
-      },
-      {
-        "name": "Тактика",
-        "subgenres": [
-          "Сигналы 393",
-          "Реакция"
-        ]
-      }
-    ],
-    "adult": false,
-    "genre": "Стратегия",
-    "folder": "Тест_маяка_393",
-    "defaultFile": "games/%D0%A2%D0%B5%D1%81%D1%82_%D0%BC%D0%B0%D1%8F%D0%BA%D0%B0_393/v1/index.html"
   }
 ]
