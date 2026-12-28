@@ -638,16 +638,15 @@ function filtered() {
   const terms = normalize(state.q.trim()).split(/\s+/).filter(Boolean);
   var list = categoryPool().filter(function (g) {
     if (selectedSubs.size) {
-      const matches = item=>{
-        const subs = selectedSubs.get(item.name);
-        return subs ? item.subgenres.some(name=>subs.has(name)) : selectedGenres.has(item.name);
-      };
       if (requireAllSubs) {
         for (const [parent,subs] of selectedSubs) {
           const genre = g.genres.find(item=>item.name===parent);
           if (!genre || ![...subs].every(name=>genre.subgenres.includes(name))) return false;
         }
-      } else if (!g.genres.some(matches)) return false;
+      } else if (!g.genres.some(({name,subgenres})=>{
+        const chosen = selectedSubs.get(name);
+        return chosen && subgenres.some(sub=>chosen.has(sub));
+      })) return false;
     }
     if (!matchesDevice(g)) return false;
     if (state.onlyNew && !g.isNew) return false;
@@ -727,12 +726,13 @@ function renderSubgenres() {
   }
   box.hidden = !groups.size;
   if (!groups.size) {
+    requireAllSubs = false;
     subQuery = '';
     return;
   }
   const header = el('div','win sub-heading');
   const toggle = el('button','sub-toggle');
-  const clear = el('button','sub-clear','Сбросить');
+  const clear = el('button','sub-clear','Сбросить все');
   clear.setAttribute('aria-label','Сбросить поджанры');
   const grid = el('div','sub-grid');
   grid.id = 'sub-options';
@@ -749,13 +749,17 @@ function renderSubgenres() {
   };
   header.insertBefore(mode,clear);
   box.append(header,chips,grid);
+  const groupButtons = new Map();
   function updateHeader() {
+    for (const [parent,button] of groupButtons) {
+      button.hidden = !selectedSubs.has(parent);
+    }
     const chosen = [...selectedSubs.values()].flatMap(set=>[...set]);
     clear.hidden = chips.hidden = !chosen.length;
     chips.replaceChildren();
     mode.hidden=chosen.length<2;
     if (mode.hidden) requireAllSubs=false;
-    mode.textContent=requireAllSubs?'Все сразу':'Любой из них';
+    mode.textContent=requireAllSubs?'Совпадение: все':'Совпадение: любое';
     mode.title='Переключить способ отбора игр';
     mode.setAttribute('aria-pressed',String(requireAllSubs));
     for (const [parent,names] of selectedSubs) for (const name of names) {
@@ -795,8 +799,27 @@ function renderSubgenres() {
     const row = el('div','sub-row');
     row.setAttribute('role','group');
     row.setAttribute('aria-label',parent);
-    if (selectedGenres.size!==1) row.append(el('b','',parent));
     const selected = selectedSubs.get(parent) || new Set();
+    const heading = el('div','sub-group-heading');
+    heading.append(el('b','',parent));
+    if (groups.size>1) {
+      const reset = el('button','sub-group-reset','Снять');
+      reset.type='button';
+      reset.setAttribute('aria-label','Снять все поджанры жанра «'+parent+'»');
+      reset.hidden=!selected.size;
+      reset.onclick=()=>{
+        selected.clear();
+        selectedSubs.delete(parent);
+        for (const check of row.querySelectorAll('input')) check.checked=false;
+        state.page=1;
+        updateHeader();
+        renderList();
+        row.querySelector('label:not([hidden]) input')?.focus({preventScroll:true});
+      };
+      groupButtons.set(parent,reset);
+      heading.append(reset);
+    }
+    row.append(heading);
     for (const [name,count] of [...names].sort(([a],[b])=>a.localeCompare(b,'ru'))) {
       const label = el('label');
       const check = el('input');
@@ -950,10 +973,9 @@ function setCat(name) {
     selectedSubs.clear();
   } else {
     if (state.cat!=='Все') selectedSubs.clear();
+    // При переходе из общего списка сохраняем только поджанры выбранного жанра.
     if (!selectedGenres.size) {
-      for (const parent of selectedSubs.keys()) {
-        if (parent!==name) selectedGenres.add(parent);
-      }
+      for (const parent of selectedSubs.keys()) if (parent!==name) selectedSubs.delete(parent);
     }
     state.cat = 'Все';
     if (selectedGenres.has(name)) {

@@ -701,6 +701,12 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
 .sub-search,.sub-empty {grid-column:1/-1; margin:3px; padding:4px; min-width:0; font:12px Tahoma,Arial,sans-serif}
 .sub-search {border:2px inset silver}
 .sub-row b {display:block; color:navy; font:bold 12px Tahoma,Arial,sans-serif}
+.sub-group-heading {display:flex; align-items:center; justify-content:space-between; gap:4px; min-height:26px; border-bottom:1px solid #d6def1}
+.sub-group-reset {cursor:pointer; color:navy; background:transparent; border:0; font:12px Tahoma,Arial,sans-serif; text-decoration:underline; padding:4px}
+.sub-group-reset:hover {color:#8b1010}
+.sub-row label:focus-within {outline:2px dotted #3674c7; outline-offset:-2px}
+.sub-heading .sub-toggle {flex-basis:125px}
+.sub-chips .sub-tag {max-width:100%}
 .sub-row label {
   display:flex; align-items:center; gap:5px; padding:0 4px; cursor:pointer; min-height:27px;
   font:12px Tahoma,Arial,sans-serif;
@@ -711,7 +717,7 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
 .sub-row label:hover {background:#ffefab}
 .sub-row label:has(:checked) {background:navy; color:white}
 @media (pointer:coarse) {
-  #tabs .tab, .sub-row label, .sub-clear, .sub-toggle, .sub-search {min-height:38px}
+  #tabs .tab, .sub-row label, .sub-clear, .sub-toggle, .sub-search, .sub-group-reset {min-height:38px}
 }
 #game-genres .genre-row {margin:9px 0;padding:9px;border:1px solid #a3b7d3;background:#f1f6ff;min-width:0}
 #game-genres .genre-row>label {margin:8px 0 2px}

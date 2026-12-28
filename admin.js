@@ -113,6 +113,7 @@ const deviceIds = deviceInputs.map(input=>input.id);
 function selectedDevices() {
   return deviceInputs.filter(input=>input.checked).map(input=>input.value);
 }
+const genreKey = s=>s.trim().replace(/\s+/g,' ').toLowerCase().replaceAll('ё','е');
 function genreLibrary() {
   const library = new Map();
   for (const {name,subgenres} of games.flatMap(gameGenres)) {
@@ -148,7 +149,7 @@ function addGenreRow(item={name:'',subgenres:[]}) {
   picker.value = fresh ? '__new__' : item.name;
   custom.value = fresh ? item.name : '';
   subs.value = item.raw ?? item.subgenres.join(', ');
-  const key = s=>s.trim().replace(/\s+/g,' ').toLowerCase().replaceAll('ё','е');
+  const key = genreKey;
   const unique = values=>{
     const names=new Map();
     for(const s of values) if(key(s) && !names.has(key(s))) names.set(key(s),s.trim().replace(/\s+/g,' '));
@@ -170,9 +171,9 @@ function addGenreRow(item={name:'',subgenres:[]}) {
   quick.value=item.pending||'';
   row.read=()=>({name:custom.parentElement.hidden?picker.value:custom.value,subgenres:parts(),
     raw:subs.value,pending:quick.value,custom:picker.value==='__new__'});
-  function change(list) {
+  function change(list,keepQuery=false) {
     subs.value=unique(list).join(', ');
-    quick.value='';
+    if (!keepQuery) quick.value='';
     update();
     syncGenres();
     quick.focus();
@@ -183,6 +184,14 @@ function addGenreRow(item={name:'',subgenres:[]}) {
     change([...parts(),...values]);
   }
   add.onclick=insert;
+  quick.onpaste=event=>{
+    const text=event.clipboardData?.getData('text/plain');
+    if (!text || !/[\r\n]/.test(text)) return;
+    event.preventDefault();
+    quick.setRangeText(text.replace(/[\r\n]+/g,', '),quick.selectionStart,quick.selectionEnd,'end');
+    update();
+    syncGenres();
+  };
   quick.oninput=()=>{update();syncGenres()};
   quick.onkeydown=event=>{
     if(event.key==='Enter'||event.key===','){event.preventDefault();insert()}
@@ -203,7 +212,8 @@ function addGenreRow(item={name:'',subgenres:[]}) {
       button.onclick=callback;
       parent.append(button);
     }
-    for(const sub of chosen) choice(tokens,sub+' ×',()=>change(chosen.filter(name=>name!==sub)));
+    for(const sub of chosen) choice(tokens,sub+' ×',()=>change(chosen.filter(name=>name!==sub),true));
+    if (chosen.length>1) choice(tokens,'Снять все',()=>change([],true));
     const available=[...(library.get(picker.value)||[])].filter(sub=>
       !chosen.some(name=>key(name)===key(sub)) && key(sub).includes(key(quick.value)));
     for(const sub of available.sort((a,b)=>a.localeCompare(b,'ru'))) {
@@ -211,7 +221,19 @@ function addGenreRow(item={name:'',subgenres:[]}) {
     }
     if(available.length>1) choice(suggestions,'Добавить все найденные',()=>change([...chosen,...available]));
   }
-  picker.onchange = () => { update(); syncGenres(); if (!custom.parentElement.hidden) custom.focus(); };
+  let previous = picker.value;
+  picker.onchange = () => {
+    if (previous && previous!==picker.value && (parts().length || quick.value.trim())) {
+      if (!picker.value || !confirm('Перенести поджанры в другой жанр? Чтобы выбрать жанр без них, сначала снимите поджанры.')) {
+        picker.value=previous;
+        return;
+      }
+    }
+    previous=picker.value;
+    update();
+    syncGenres();
+    if (!custom.parentElement.hidden) custom.focus();
+  };
   rename.onclick = event=>renameGenre(event,picker.value);
   remove.onclick = () => {
     row.remove();
@@ -255,13 +277,13 @@ function applyGenres(game,validate) {
     }
     if (!row.name.trim() && !row.subgenres.length && !row.custom) continue;
     const text = validate ? genreName(row.name) : row.name.trim();
-    const name = [...library.keys()].find(key=>key.toLowerCase()===text.toLowerCase()) || text;
-    let item = genres.find(g=>g.name.toLowerCase()===name.toLowerCase());
+    const name = [...library.keys()].find(key=>genreKey(key)===genreKey(text)) || text;
+    let item = genres.find(g=>genreKey(g.name)===genreKey(name));
     if (!item) genres.push(item={name,subgenres:[]});
     for (const sub of row.subgenres) {
-      const key = sub.toLowerCase();
-      const known = [...(library.get(name)||[])].find(s=>s.toLowerCase()===key);
-      if (!item.subgenres.some(s=>s.toLowerCase()===key)) item.subgenres.push(known || sub);
+      const key = genreKey(sub);
+      const known = [...(library.get(name)||[])].find(s=>genreKey(s)===key);
+      if (!item.subgenres.some(s=>genreKey(s)===key)) item.subgenres.push(known || sub);
     }
   }
   const adult = field('game-adult').checked;
@@ -273,7 +295,7 @@ async function renameGenre(event,old) {
   if (!value || value.trim()===old) return;
   await submitChanges(event,async()=>{
     const name = genreName(value);
-    if ([...genreLibrary().keys()].some(key=>key!==old && key.toLowerCase()===name.toLowerCase())) throw Error('Такой жанр уже существует.');
+    if ([...genreLibrary().keys()].some(key=>key!==old && genreKey(key)===genreKey(name))) throw Error('Такой жанр уже существует.');
     const next = structuredClone(games);
     const affected = next.filter(game=>gameGenres(game).some(g=>g.name===old));
     if (!confirm('Переименовать «'+old+'» в «'+name+'» для игр: '+affected.length+'?')) throw Error('Переименование отменено.');
