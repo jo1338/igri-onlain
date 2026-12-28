@@ -1,0 +1,338 @@
+{
+  "audio/effects/bed_rustle": [
+    "audio/effects/bed_rustle/01.mp3",
+    "audio/effects/bed_rustle/02.mp3"
+  ],
+  "audio/effects/eating": [
+    "audio/effects/eating/01.mp3",
+    "audio/effects/eating/02.mp3",
+    "audio/effects/eating/03.mp3"
+  ],
+  "audio/effects/first_contact": [
+    "audio/effects/first_contact/01.mp3",
+    "audio/effects/first_contact/02.mp3",
+    "audio/effects/first_contact/03.mp3",
+    "audio/effects/first_contact/04.mp3",
+    "audio/effects/first_contact/05.mp3"
+  ],
+  "audio/effects/impact": [
+    "audio/effects/impact/01.mp3",
+    "audio/effects/impact/02.mp3",
+    "audio/effects/impact/03.mp3",
+    "audio/effects/impact/04.mp3",
+    "audio/effects/impact/05.mp3",
+    "audio/effects/impact/06.mp3",
+    "audio/effects/impact/07.mp3",
+    "audio/effects/impact/08.mp3",
+    "audio/effects/impact/09.mp3",
+    "audio/effects/impact/10.mp3",
+    "audio/effects/impact/11.mp3",
+    "audio/effects/impact/12.mp3",
+    "audio/effects/impact/13.mp3",
+    "audio/effects/impact/14.mp3",
+    "audio/effects/impact/15.mp3",
+    "audio/effects/impact/16.mp3",
+    "audio/effects/impact/17.mp3",
+    "audio/effects/impact/18.mp3",
+    "audio/effects/impact/19.mp3",
+    "audio/effects/impact/20.mp3",
+    "audio/effects/impact/21.mp3",
+    "audio/effects/impact/22.mp3",
+    "audio/effects/impact/23.mp3",
+    "audio/effects/impact/24.mp3",
+    "audio/effects/impact/25.mp3",
+    "audio/effects/impact/26.mp3",
+    "audio/effects/impact/27.mp3",
+    "audio/effects/impact/28.mp3",
+    "audio/effects/impact/29.mp3",
+    "audio/effects/impact/30.mp3",
+    "audio/effects/impact/31.mp3",
+    "audio/effects/impact/32.mp3",
+    "audio/effects/impact/33.mp3",
+    "audio/effects/impact/34.mp3",
+    "audio/effects/impact/35.mp3",
+    "audio/effects/impact/36.mp3"
+  ],
+  "audio/effects/jump": [
+    "audio/effects/jump/01.mp3"
+  ],
+  "audio/effects/level_up": [
+    "audio/effects/level_up/01.mp3"
+  ],
+  "audio/effects/outfit_change": [
+    "audio/effects/outfit_change/flap0.ogg",
+    "audio/effects/outfit_change/flap1.ogg",
+    "audio/effects/outfit_change/flap2.ogg",
+    "audio/effects/outfit_change/flap3.ogg"
+  ],
+  "audio/effects/outfit_fallback": [
+    "audio/effects/outfit_fallback/01.mp3",
+    "audio/effects/outfit_fallback/02.mp3",
+    "audio/effects/outfit_fallback/03.mp3",
+    "audio/effects/outfit_fallback/04.mp3",
+    "audio/effects/outfit_fallback/05.mp3",
+    "audio/effects/outfit_fallback/06.mp3",
+    "audio/effects/outfit_fallback/07.mp3"
+  ],
+  "audio/effects/release": [
+    "audio/effects/release/01.mp3"
+  ],
+  "audio/effects/slap": [
+    "audio/effects/slap/01.mp3",
+    "audio/effects/slap/02.mp3"
+  ],
+  "audio/effects/touch": [
+    "audio/effects/touch/01.mp3",
+    "audio/effects/touch/02.mp3"
+  ],
+  "audio/effects/ui_click": [
+    "audio/effects/ui_click/01.mp3"
+  ],
+  "audio/voices/allie/breathing/heavy_breathing": [
+    "audio/voices/allie/breathing/heavy_breathing/heavybreathing0.ogg",
+    "audio/voices/allie/breathing/heavy_breathing/heavybreathing1.ogg",
+    "audio/voices/allie/breathing/heavy_breathing/heavybreathing2.ogg",
+    "audio/voices/allie/breathing/heavy_breathing/heavybreathing3.ogg",
+    "audio/voices/allie/breathing/heavy_breathing/heavybreathing4.ogg",
+    "audio/voices/allie/breathing/heavy_breathing/heavybreathing5.ogg",
+    "audio/voices/allie/breathing/heavy_breathing/heavybreathing6.ogg",
+    "audio/voices/allie/breathing/heavy_breathing/heavybreathing7.ogg"
+  ],
+  "audio/voices/allie/breathing/light_breathing": [
+    "audio/voices/allie/breathing/light_breathing/lightbreathing0.ogg",
+    "audio/voices/allie/breathing/light_breathing/lightbreathing1.ogg",
+    "audio/voices/allie/breathing/light_breathing/lightbreathing10.ogg",
+    "audio/voices/allie/breathing/light_breathing/lightbreathing2.ogg",
+    "audio/voices/allie/breathing/light_breathing/lightbreathing3.ogg",
+    "audio/voices/allie/breathing/light_breathing/lightbreathing4.ogg",
+    "audio/voices/allie/breathing/light_breathing/lightbreathing5.ogg",
+    "audio/voices/allie/breathing/light_breathing/lightbreathing6.ogg",
+    "audio/voices/allie/breathing/light_breathing/lightbreathing7.ogg",
+    "audio/voices/allie/breathing/light_breathing/lightbreathing8.ogg",
+    "audio/voices/allie/breathing/light_breathing/lightbreathing9.ogg"
+  ],
+  "audio/voices/allie/dialogue/giggle": [
+    "audio/voices/allie/dialogue/giggle/giggle0.ogg",
+    "audio/voices/allie/dialogue/giggle/giggle1.ogg",
+    "audio/voices/allie/dialogue/giggle/giggle2.ogg",
+    "audio/voices/allie/dialogue/giggle/giggle3.ogg",
+    "audio/voices/allie/dialogue/giggle/giggle4.ogg"
+  ],
+  "audio/voices/allie/dialogue/happy_oh": [
+    "audio/voices/allie/dialogue/happy_oh/happyoh0.ogg",
+    "audio/voices/allie/dialogue/happy_oh/happyoh1.ogg",
+    "audio/voices/allie/dialogue/happy_oh/happyoh2.ogg"
+  ],
+  "audio/voices/allie/dialogue/hmph": [
+    "audio/voices/allie/dialogue/hmph/hmph0.ogg",
+    "audio/voices/allie/dialogue/hmph/hmph1.ogg",
+    "audio/voices/allie/dialogue/hmph/hmph2.ogg",
+    "audio/voices/allie/dialogue/hmph/hmph3.ogg",
+    "audio/voices/allie/dialogue/hmph/hmph4.ogg"
+  ],
+  "audio/voices/allie/dialogue/huh": [
+    "audio/voices/allie/dialogue/huh/huh0.ogg",
+    "audio/voices/allie/dialogue/huh/huh1.ogg"
+  ],
+  "audio/voices/allie/dialogue/sad_oh": [
+    "audio/voices/allie/dialogue/sad_oh/sadoh0.ogg",
+    "audio/voices/allie/dialogue/sad_oh/sadoh1.ogg"
+  ],
+  "audio/voices/allie/dialogue/sigh": [
+    "audio/voices/allie/dialogue/sigh/sigh0.ogg",
+    "audio/voices/allie/dialogue/sigh/sigh1.ogg"
+  ],
+  "audio/voices/allie/scenes/after_session_moan": [
+    "audio/voices/allie/scenes/after_session_moan/aftersessionmoan0.ogg",
+    "audio/voices/allie/scenes/after_session_moan/aftersessionmoan1.ogg",
+    "audio/voices/allie/scenes/after_session_moan/aftersessionmoan2.ogg",
+    "audio/voices/allie/scenes/after_session_moan/aftersessionmoan3.ogg"
+  ],
+  "audio/voices/allie/scenes/lower_body_lip_sound": [
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound0.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound1.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound10.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound11.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound12.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound13.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound2.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound3.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound4.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound5.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound6.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound7.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound8.ogg",
+    "audio/voices/allie/scenes/lower_body_lip_sound/lipsound9.ogg"
+  ],
+  "audio/voices/allie/scenes/mouth_moan": [
+    "audio/voices/allie/scenes/mouth_moan/bjmoan0.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan1.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan10.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan11.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan12.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan13.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan2.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan3.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan4.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan5.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan6.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan7.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan8.ogg",
+    "audio/voices/allie/scenes/mouth_moan/bjmoan9.ogg"
+  ],
+  "audio/voices/allie/scenes/session_moan": [
+    "audio/voices/allie/scenes/session_moan/moan0.ogg",
+    "audio/voices/allie/scenes/session_moan/moan1.ogg",
+    "audio/voices/allie/scenes/session_moan/moan2.ogg",
+    "audio/voices/allie/scenes/session_moan/moan3.ogg",
+    "audio/voices/allie/scenes/session_moan/moan4.ogg",
+    "audio/voices/allie/scenes/session_moan/moan5.ogg",
+    "audio/voices/allie/scenes/session_moan/moan6.ogg",
+    "audio/voices/allie/scenes/session_moan/moan7.ogg"
+  ],
+  "audio/voices/allie/scenes/session_moan_aah": [
+    "audio/voices/allie/scenes/session_moan_aah/ahh0.ogg",
+    "audio/voices/allie/scenes/session_moan_aah/ahh1.ogg",
+    "audio/voices/allie/scenes/session_moan_aah/ahh2.ogg",
+    "audio/voices/allie/scenes/session_moan_aah/ahh3.ogg",
+    "audio/voices/allie/scenes/session_moan_aah/ahh4.ogg",
+    "audio/voices/allie/scenes/session_moan_aah/ahh5.ogg",
+    "audio/voices/allie/scenes/session_moan_aah/ahh6.ogg",
+    "audio/voices/allie/scenes/session_moan_aah/ahh7.ogg",
+    "audio/voices/allie/scenes/session_moan_aah/ahh8.ogg",
+    "audio/voices/allie/scenes/session_moan_aah/ahh9.ogg"
+  ],
+  "audio/voices/allie/scenes/session_moan_mmm": [
+    "audio/voices/allie/scenes/session_moan_mmm/mmm0.ogg",
+    "audio/voices/allie/scenes/session_moan_mmm/mmm1.ogg",
+    "audio/voices/allie/scenes/session_moan_mmm/mmm2.ogg",
+    "audio/voices/allie/scenes/session_moan_mmm/mmm3.ogg",
+    "audio/voices/allie/scenes/session_moan_mmm/mmm4.ogg",
+    "audio/voices/allie/scenes/session_moan_mmm/mmm5.ogg",
+    "audio/voices/allie/scenes/session_moan_mmm/mmm6.ogg",
+    "audio/voices/allie/scenes/session_moan_mmm/mmm7.ogg",
+    "audio/voices/allie/scenes/session_moan_mmm/mmm8.ogg",
+    "audio/voices/allie/scenes/session_moan_mmm/mmm9.ogg"
+  ],
+  "audio/voices/jenny/breathing/heavy_breathing": [
+    "audio/voices/jenny/breathing/heavy_breathing/01.mp3",
+    "audio/voices/jenny/breathing/heavy_breathing/02.mp3",
+    "audio/voices/jenny/breathing/heavy_breathing/03.mp3",
+    "audio/voices/jenny/breathing/heavy_breathing/04.mp3",
+    "audio/voices/jenny/breathing/heavy_breathing/05.mp3",
+    "audio/voices/jenny/breathing/heavy_breathing/06.mp3",
+    "audio/voices/jenny/breathing/heavy_breathing/07.mp3",
+    "audio/voices/jenny/breathing/heavy_breathing/08.mp3"
+  ],
+  "audio/voices/jenny/breathing/light_breathing": [
+    "audio/voices/jenny/breathing/light_breathing/01.mp3",
+    "audio/voices/jenny/breathing/light_breathing/02.mp3",
+    "audio/voices/jenny/breathing/light_breathing/03.mp3",
+    "audio/voices/jenny/breathing/light_breathing/04.mp3",
+    "audio/voices/jenny/breathing/light_breathing/05.mp3",
+    "audio/voices/jenny/breathing/light_breathing/06.mp3",
+    "audio/voices/jenny/breathing/light_breathing/07.mp3",
+    "audio/voices/jenny/breathing/light_breathing/08.mp3",
+    "audio/voices/jenny/breathing/light_breathing/09.mp3",
+    "audio/voices/jenny/breathing/light_breathing/10.mp3",
+    "audio/voices/jenny/breathing/light_breathing/11.mp3",
+    "audio/voices/jenny/breathing/light_breathing/12.mp3"
+  ],
+  "audio/voices/jenny/dialogue/giggle": [
+    "audio/voices/jenny/dialogue/giggle/01.mp3",
+    "audio/voices/jenny/dialogue/giggle/02.mp3",
+    "audio/voices/jenny/dialogue/giggle/03.mp3",
+    "audio/voices/jenny/dialogue/giggle/04.mp3",
+    "audio/voices/jenny/dialogue/giggle/05.mp3"
+  ],
+  "audio/voices/jenny/dialogue/happy_oh": [
+    "audio/voices/jenny/dialogue/happy_oh/01.mp3",
+    "audio/voices/jenny/dialogue/happy_oh/02.mp3",
+    "audio/voices/jenny/dialogue/happy_oh/03.mp3"
+  ],
+  "audio/voices/jenny/dialogue/hmph": [
+    "audio/voices/jenny/dialogue/hmph/01.mp3",
+    "audio/voices/jenny/dialogue/hmph/02.mp3",
+    "audio/voices/jenny/dialogue/hmph/03.mp3",
+    "audio/voices/jenny/dialogue/hmph/04.mp3"
+  ],
+  "audio/voices/jenny/dialogue/huh": [
+    "audio/voices/jenny/dialogue/huh/01.mp3",
+    "audio/voices/jenny/dialogue/huh/02.mp3"
+  ],
+  "audio/voices/jenny/dialogue/sad_oh": [
+    "audio/voices/jenny/dialogue/sad_oh/01.mp3",
+    "audio/voices/jenny/dialogue/sad_oh/02.mp3"
+  ],
+  "audio/voices/jenny/dialogue/sigh": [
+    "audio/voices/jenny/dialogue/sigh/01.mp3",
+    "audio/voices/jenny/dialogue/sigh/02.mp3"
+  ],
+  "audio/voices/jenny/scenes/after_session_moan": [
+    "audio/voices/jenny/scenes/after_session_moan/01.mp3",
+    "audio/voices/jenny/scenes/after_session_moan/02.mp3",
+    "audio/voices/jenny/scenes/after_session_moan/03.mp3",
+    "audio/voices/jenny/scenes/after_session_moan/04.mp3",
+    "audio/voices/jenny/scenes/after_session_moan/05.mp3"
+  ],
+  "audio/voices/jenny/scenes/lower_body_lip_sound": [
+    "audio/voices/jenny/scenes/lower_body_lip_sound/01.mp3",
+    "audio/voices/jenny/scenes/lower_body_lip_sound/02.mp3",
+    "audio/voices/jenny/scenes/lower_body_lip_sound/03.mp3",
+    "audio/voices/jenny/scenes/lower_body_lip_sound/04.mp3",
+    "audio/voices/jenny/scenes/lower_body_lip_sound/05.mp3",
+    "audio/voices/jenny/scenes/lower_body_lip_sound/06.mp3",
+    "audio/voices/jenny/scenes/lower_body_lip_sound/07.mp3",
+    "audio/voices/jenny/scenes/lower_body_lip_sound/08.mp3",
+    "audio/voices/jenny/scenes/lower_body_lip_sound/09.mp3",
+    "audio/voices/jenny/scenes/lower_body_lip_sound/10.mp3"
+  ],
+  "audio/voices/jenny/scenes/mouth_moan": [
+    "audio/voices/jenny/scenes/mouth_moan/01.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/02.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/03.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/04.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/05.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/06.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/07.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/08.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/09.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/10.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/11.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/12.mp3",
+    "audio/voices/jenny/scenes/mouth_moan/13.mp3"
+  ],
+  "audio/voices/jenny/scenes/session_moan": [
+    "audio/voices/jenny/scenes/session_moan/01.mp3",
+    "audio/voices/jenny/scenes/session_moan/02.mp3",
+    "audio/voices/jenny/scenes/session_moan/03.mp3",
+    "audio/voices/jenny/scenes/session_moan/04.mp3",
+    "audio/voices/jenny/scenes/session_moan/05.mp3",
+    "audio/voices/jenny/scenes/session_moan/06.mp3",
+    "audio/voices/jenny/scenes/session_moan/07.mp3",
+    "audio/voices/jenny/scenes/session_moan/08.mp3"
+  ],
+  "audio/voices/jenny/scenes/session_moan_aah": [
+    "audio/voices/jenny/scenes/session_moan_aah/01.mp3",
+    "audio/voices/jenny/scenes/session_moan_aah/02.mp3",
+    "audio/voices/jenny/scenes/session_moan_aah/03.mp3",
+    "audio/voices/jenny/scenes/session_moan_aah/04.mp3",
+    "audio/voices/jenny/scenes/session_moan_aah/05.mp3",
+    "audio/voices/jenny/scenes/session_moan_aah/06.mp3",
+    "audio/voices/jenny/scenes/session_moan_aah/07.mp3",
+    "audio/voices/jenny/scenes/session_moan_aah/08.mp3",
+    "audio/voices/jenny/scenes/session_moan_aah/09.mp3",
+    "audio/voices/jenny/scenes/session_moan_aah/10.mp3"
+  ],
+  "audio/voices/jenny/scenes/session_moan_mmm": [
+    "audio/voices/jenny/scenes/session_moan_mmm/01.mp3",
+    "audio/voices/jenny/scenes/session_moan_mmm/02.mp3",
+    "audio/voices/jenny/scenes/session_moan_mmm/03.mp3",
+    "audio/voices/jenny/scenes/session_moan_mmm/04.mp3",
+    "audio/voices/jenny/scenes/session_moan_mmm/05.mp3",
+    "audio/voices/jenny/scenes/session_moan_mmm/06.mp3",
+    "audio/voices/jenny/scenes/session_moan_mmm/07.mp3",
+    "audio/voices/jenny/scenes/session_moan_mmm/08.mp3",
+    "audio/voices/jenny/scenes/session_moan_mmm/09.mp3"
+  ]
+}

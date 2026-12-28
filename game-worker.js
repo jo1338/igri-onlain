@@ -1,11 +1,24 @@
 'use strict';
 importScripts('vendor/parser.js','vendor/index.browser.js');
 
+// location относится к URL документа даже в sandbox без allow-same-origin.
+function checkGameSite() {
+  const {hostname, protocol, pathname} = globalThis.location;
+  if (protocol === 'https:' && hostname === 'jo13337.github.io' &&
+      pathname.startsWith('/igri-onlain/')) return;
+  if ((protocol === 'http:' || protocol === 'https:') &&
+      ['localhost','127.0.0.1','[::1]'].includes(hostname)) return;
+  throw new Error('Откройте игру на https://jo13337.github.io/igri-onlain/');
+}
+
 function protect(source, prefix) {
+  // Сохраняем директивы, в том числе "use strict", в начале программы.
+  const head = /^(?:#![^\n]*\n)?(?:(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(?:"[\w -]+"|'[\w -]+')[ \t]*(?:;|\r?\n))*/.exec(source)[0];
+  source = head+'\n('+checkGameSite.toString()+')();\n'+source.slice(head.length);
   return JavaScriptObfuscator.obfuscate(source,{
     compact:true, renameGlobals:false, identifiersPrefix:prefix,
     controlFlowFlattening:false, simplify:false, ignoreImports:true,
-    stringArrayThreshold:0.8, stringArrayRotate:false, sourceMap:false,
+    stringArrayThreshold:1, stringArrayRotate:false, sourceMap:false,
     reservedStrings:['^data:', '^https?:', '^.{4096,}$']
   }).getObfuscatedCode();
 }
@@ -17,7 +30,9 @@ function page(source, prefix) {
     if (node.nodeName === 'script') {
       const attrs = Object.fromEntries(node.attrs.map(a=>[a.name,a.value]));
       const type = (attrs.type || '').split(';')[0].trim().toLowerCase();
-      if ('src' in attrs || !['','module','text/javascript','application/javascript','text/ecmascript','application/ecmascript'].includes(type)) return;
+      if ('src' in attrs || !(type==='' || type==='module' ||
+          /^(?:text|application)\/(?:x-)?(?:java|ecma)script(?:1\.[0-5])?$/.test(type) ||
+          ['text/jscript','text/livescript'].includes(type))) return;
       if (!location?.endTag) throw Error('Нет закрывающего тега script');
       const start = location.startTag.endOffset, end = location.endTag.startOffset;
       const code = source.slice(start,end);

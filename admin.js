@@ -132,7 +132,7 @@ function reviewGame() {
   const pending=genreRows().filter(row=>row.pending.trim());
   if (pending.length) hints.push('Не добавлены поджанры — '+pending.map(row=>row.pending).join(', '));
   if(linked) hints.push('Внешняя ссылка');
-  else if(files) hints.push(field('protect-game').checked?'Обфускация включена':'Внимание! Выбрана загрузка исходного кода без обфускации.');
+  else if(files) hints.push('Обфускация и привязка к сайту включены');
   else if(!existing || existing.link) hints.push('Выберите HTML, папку или ссылку.');
   else hints.push('Файлы игры не меняются');
   if(field('notifyGame').checked) hints.push('Будет отправлено уведомление');
@@ -141,7 +141,7 @@ function reviewGame() {
   applyDates(dates);
   if(dates.updatedOn<dates.createdOn) hints.push('Проверьте порядок дат');
   box.classList.toggle('review-warning',!!(pending.length || (!card.adult && !card.genres.length) ||
-    (!linked && files && (existing || !field('protect-game').checked))));
+    (!linked && files && existing)));
   box.replaceChildren(heading,description,categories,hints.join(' · '));
 }
 for(const type of ['input','change','click']) field('editor').addEventListener(type,()=>queueMicrotask(reviewGame));
@@ -171,7 +171,6 @@ function loadVersion() {
   }
   field('version-path').textContent = displayPath || 'Новая версия получит отдельную папку в games/.';
   clearFiles();
-  field('protect-game').checked=true;
   field('by-link').defaultChecked = field('by-link').checked = !!version?.link;
   field('link-window').defaultChecked = field('link-window').checked = version?.link?.newWindow !== false;
   for (const key of ['site','url']) {
@@ -728,9 +727,11 @@ function folderName(text) {
   return text.normalize('NFC').replace(/[^\p{L}\p{N}._-]+/gu,'_').replace(/^[._-]+|[._-]+$/g,'').slice(0,80);
 }
 async function prepareGameFiles(files) {
-  const selected = files.filter(({path})=>!/\.(map|ts|tsx|jsx|py|bak)$/i.test(path) && !/(^|\/)node_modules\//i.test(path));
-  if (!selected.length || !field('protect-game').checked) return selected;
-  const worker = new Worker('game-worker.js?v=103');
+  const selected = files.filter(({path})=>!/\.(map|[cm]?ts|tsx|jsx|py|bak|orig|pem|key|p12|pfx)$/i.test(path) && !/(^|\/)(?:node_modules|\.svn|\.hg|\.idea|\.vscode)\//i.test(path));
+  if (!selected.length) throw Error('В папке нет файлов для публикации.');
+  const archive = selected.find(({path})=>/\.(zip|rar|7z|tar|tgz)$/i.test(path));
+  if (archive) throw Error('Уберите архив из публичной папки игры — '+archive.path);
+  const worker = new Worker('game-worker.js?v=104');
   try {
     for (const [index,item] of selected.entries()) {
       if (!/\.(html?|[cm]?js)$/i.test(item.path)) continue;
