@@ -8,7 +8,7 @@ const draftFields = ['title','createdOn','updatedOn','genre-data','game-adult','
 const draftUploads = ['html','folder','cover'];
 let draftDatabase, restoringDraft = false;
 
-function draftFiles(action,files) {
+function draftFiles(action,files,key='game') {
   draftDatabase ||= new Promise((resolve,reject)=>{
     const request = indexedDB.open(draftKey,1);
     request.onupgradeneeded = () => request.result.createObjectStore('attachments');
@@ -18,7 +18,7 @@ function draftFiles(action,files) {
   return draftDatabase.then(db=>new Promise((resolve,reject)=>{
     const transaction = db.transaction('attachments',action==='get'?'readonly':'readwrite');
     const store = transaction.objectStore('attachments');
-    const request = action==='put' ? store.put(files,'game') : store[action]('game');
+    const request = action==='put' ? store.put(files,key) : store[action](key);
     transaction.oncomplete = () => resolve(request.result);
     transaction.onabort = () => reject(transaction.error);
   }));

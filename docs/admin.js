@@ -572,8 +572,11 @@ field('login').onsubmit = async event => {
     field('login').hidden = true;
     field('showGames').click();
     notice('');
-    await restoreGameDraft();
-    publishQueue.start();
+    document.querySelector('main').inert = true;
+    try {
+      await restoreGameDraft();
+      await publishQueue.start();
+    } finally { document.querySelector('main').inert = false; }
     field('tasks').hidden = false;
     loadTasks();
   } catch (error) {
@@ -1291,6 +1294,22 @@ function renderAds(only) {
       return box;
     }
     (ad.variants || [ad]).forEach(append);
+    row.restoreVariants = state=>{
+      releaseMedia(list);
+      list.replaceChildren();
+      state.variants.forEach(item=>{
+        const box = append(item);
+        const type = box.querySelector('select');
+        type.value = item.type;
+        type.onchange();
+        restoreQueueFile(box.querySelector('input[type=file]'),item.file);
+      });
+      enabled.checked = state.enabled;
+      rotate.checked = state.rotate;
+      fixed = state.fixed;
+      active = state.active;
+      draw();
+    };
     draw();
     row.saved = adSnapshot(row);
   }

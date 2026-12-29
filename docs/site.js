@@ -185,33 +185,7 @@ if (Object.prototype.hasOwnProperty.call(prefs,'lastGame')) {
   save('io_prefs',prefs);
 }
 var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ginger=$('ginger'), note=$('ginger-note');
-let catTimer, pats=0;
-function hideCatNote() {
-  clearTimeout(catTimer);
-  note.hidden=true;
-  ginger.classList.remove('golden');
-  ginger.setAttribute('aria-expanded','false');
-}
-ginger.onpointerleave=event=>{
-  if (event.pointerType==='mouse' || event.pointerType==='pen') hideCatNote();
-};
-ginger.onblur=hideCatNote;
-ginger.onclick=event=>{
-  const lines=['Мур! Я Рыжик. Ты меня нашёл!', 'Я тут за мышкой слежу.', 'Ещё одну игру и спать. Мур-р!', '★ Достижение «Кот поглажен»',
-    'Клавиатура тёплая. Я остаюсь.', 'Нашёл баг. Он под диваном.', 'Я не сплю. Я сохраняюсь.', '★ Семь поглаживаний и одно запасное!'];
-  ginger.setAttribute('aria-expanded','true');
-  note.hidden=false;
-  pats++;
-  const golden=pats%9===0;
-  ginger.classList.toggle('golden',golden);
-  note.textContent=golden?'★ Девять жизней! Золотой Рыжик найден.':lines[(pats-1)%9];
-  clearTimeout(catTimer);
-  if (!event.detail || event.pointerType==='touch' || !ginger.matches(':hover')) catTimer=setTimeout(hideCatNote,3500);
-};
-ginger.onkeydown=e=>{
-  if(e.key==='Escape'){e.stopPropagation();hideCatNote();}
-};
+const updateBackdrop = initBackdrop();
 function savePref(k, v) { prefs[k] = v; save("io_prefs", prefs); }
 function applyQuiet() {
   const quiet = !!prefs.quiet;
@@ -428,7 +402,7 @@ $('clear-recent').onclick = () => {
 };
 refreshHistory();
 var tips = ["Разогнали мышку до 120 км/ч.", "Лишние пиксели удалены.", "Скачано 2 кг оперативной памяти.", "Дальше только с горки."];
-tips.push('Протёрли экран изнутри.', 'Пинг ушёл за хлебом. Ждём.', 'Рыжик сел на ускоритель.', 'Видеокарта попросила выходной.', 'Дисковод принял печенье за дискету.');
+tips.push('Протёрли экран изнутри.', 'Пинг ушёл за хлебом. Ждём.', 'Модем поймал сигнал с крыши.', 'Видеокарта попросила выходной.', 'Дисковод принял печенье за дискету.');
 var step = 0;
 $("turbo").onclick = function () {
   $("support").textContent = tips[step++ % tips.length];
@@ -1399,6 +1373,7 @@ if (!isPreview && adSlots.length) {
 var DAYS = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
 function tick() {
   var d = new Date();
+  updateBackdrop(d);
   if (dayNumber(d)!==lastDay) renderGotd();
   $("clock").textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
   $("date").textContent = pad2(d.getDate()) + "." + pad2(d.getMonth() + 1) + "." + d.getFullYear() + ", " + DAYS[d.getDay()];
@@ -1501,9 +1476,8 @@ function reply(text) {
     return writeMessage('У тебя '+a+', у меня '+b+'. '+(a===b?'Ничья!':a>b?'Ты победил!':'Моя взяла!'));
   }
   if (/анекдот|шутк/.test(key) && JOKES.length) return writeMessage(plainText(nextJoke(JOKES)));
-  if (/^(рыжик|мяу|кот)$/.test(key)) return writeMessage('Рыжик шепчет: «Погладь меня девять раз. Только не говори мышке!»');
   if (key==='монетка') return writeMessage(rnd(2)?'Орёл!':'Решка!');
-  if (key==='помощь') return writeMessage('Напиши название или жанр игры, «кости», «монетка», «угадай число», «кот» или «анекдот». Клавиша / открывает поиск. Enter запускает единственную найденную игру.');
+  if (key==='помощь') return writeMessage('Напиши название или жанр игры, «кости», «монетка», «угадай число» или «анекдот». Клавиша / открывает поиск. Enter запускает единственную найденную игру.');
   if (key==='пинг' || key==='ping') return writeMessage('Понг! До соседней вкладки и обратно.');
   const random = /поиграть|случайная/.test(key);
   const pool = GAMES.filter(g=>matchesDevice(g) && (random || (g.plainTitle+' '+g.cat).toLowerCase().includes(key)));

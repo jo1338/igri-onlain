@@ -38,6 +38,7 @@ const publishQueue = (() => {
   function captureGame() {
     const game = games[selectedGame], key = gameKey(game);
     const old = jobs.get(key);
+    if (old?.conflict) return;
     const versions = new Map(old?.versions);
     const edit = changes(['name','caption',...sourceFields]);
     if (edit.folder) edit.entry = field('entry').value;
@@ -95,7 +96,7 @@ const publishQueue = (() => {
       field('game').value = index;
       loadGame();
       const job = jobs.get(gameKey(current()));
-      if (!job) return;
+      if (!job || job.conflict) return;
       fill(job.values);
       if (job.manual) field('updatedOn').dataset.manual='1';
       if (job.genres) {
@@ -243,6 +244,7 @@ const publishQueue = (() => {
   }
   let rendered;
   function draw(message,error=false) {
+    if (ready && !busy && !message && (jobs.size || rendered && field('queue-count').textContent!=='0')) queueStore.save(jobs);
     // Потеря фокуса вызывает change до click. Не пересоздаём кнопку под курсором.
     const snapshot = JSON.stringify([busy,...Array.from(jobs,([key,item])=>[key,item.label])]);
     if (snapshot===rendered && !message) return;
@@ -255,7 +257,7 @@ const publishQueue = (() => {
     for (const [key,job] of jobs) {
       const li=document.createElement('li'), row=document.createElement('div'), text=document.createElement('span');
       row.className='queue-row';
-      text.textContent=job.label;
+      text.textContent=job.label+(job.conflict?' — версии изменились на сервере. Отмените устаревшую правку и выберите версию заново.':'');
       if (job.kind==='delete') text.className='removal';
       row.append(text);
       function button(label,fn) {
@@ -281,6 +283,7 @@ const publishQueue = (() => {
     if (!field(id).checkValidity()) throw Error('Проверьте обязательные поля и формат значений.');
   }
   async function execute(job) {
+    if (job.conflict) throw Error('На сервере изменился список версий игры. Проверьте правку.');
     if (job.kind==='rename') {
       await publishGenre(job.old,job.name);
       for (const item of jobs.values()) {
@@ -311,6 +314,10 @@ const publishQueue = (() => {
   }
   async function publishAll() {
     if (busy || !jobs.size) return;
+    if ([...jobs.values()].some(job=>job.review)) {
+      if (!confirm('После сохранения очереди репозиторий обновился. Проверьте список. Опубликовать правки поверх текущих данных?')) return;
+      for (const item of jobs.values()) delete item.review;
+    }
     busy=true;
     const main=document.querySelector('main');
     notice('');
@@ -331,6 +338,7 @@ const publishQueue = (() => {
           if (completed || head!==before) {
             jobs.delete(key);
             done++;
+            await queueStore.save(jobs);
           }
         }
       }
@@ -348,10 +356,16 @@ const publishQueue = (() => {
       schedulePreview();
     }
   }
-  function start() {
-    ready=true;
+  async function start() {
+    const savedHead = await queueStore.load(jobs);
+    if (savedHead && savedHead!==head) for (const item of jobs.values()) item.review=true;
+    const currentJob = jobs.get(gameKey(current()));
+    if (currentJob && !currentJob.conflict) showGame(currentJob.id);
+    else if (!current() && !currentJob) captureGame();
     field('publish-queue').hidden=false;
-    capture('editor');
+    draw(savedHead && jobs.size ? 'Восстановлено изменений — '+jobs.size+'. Проверьте список перед публикацией.' : '');
+    ready=true;
+    if (!savedHead && jobs.size) queueStore.save(jobs);
   }
   for (const id of ['editor','content','ad-editor']) {
     const form = field(id);
@@ -369,7 +383,7 @@ const publishQueue = (() => {
   };
   send.onclick=publishAll;
   window.addEventListener('beforeunload',event=>{
-    if (jobs.size) { event.preventDefault(); event.returnValue=''; }
+    if (busy || queueStore.unsaved()) { event.preventDefault(); event.returnValue=''; }
   });
   function forgetGame(game) {
     jobs.delete(gameKey(game));

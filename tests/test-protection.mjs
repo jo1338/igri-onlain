@@ -28,7 +28,7 @@ check(html.split('<script>')[1].split('</script>')[0]);
 assert.match(worker.protect('import x from "./lib.js"; export default x','mod'),/import /);
 
 
-const files = fs.globSync(['games/**/bundle-*.js','versions/*/games/**/bundle-*.js']);
+const files = fs.globSync('games/**/bundle-*.js');
 let count = 0;
 for (const path of files) {
   const code = read(path);

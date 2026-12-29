@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; frame-src 'self'; media-src 'self' blob:; connect-src https://api.github.com https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/portal-data https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/itch-player; base-uri 'none'; form-action 'none'">
 <title>Управление играми • Igri Onlain</title>
-<link rel="stylesheet" href="style.css?v=150">
+<link rel="stylesheet" href="style.css?v=151">
 <main class="admin">
 <a href="./">← Igri Onlain</a>
 <h1>Igri Onlain :: Админка</h1>
@@ -32,7 +32,8 @@
 </div>
 <p id="queue-status" role="status">Изменения появятся здесь автоматически.</p>
 <ol id="queue-list"></ol>
-<small>Правки одной игры или раздела объединяются. Публикация идёт сверху вниз. До публикации очередь хранится в этой вкладке.</small>
+<small>Правки одной игры или раздела объединяются. Публикация идёт сверху вниз. После входа очередь восстановится в этом браузере.</small>
+<div id="queue-storage" role="status"></div>
 </section>
 <details id="tasks" hidden><summary>✓ Список дел <span id="task-count"></span></summary>
 <form id="task-form" class="ad-line"><label>Заметка<input id="task-text" maxlength="300" required placeholder="Что сделать?"></label><button>+ Добавить</button></form>
@@ -209,4 +210,4 @@
 <div id="game-review" role="status"></div>
 <label><input id="notifyGame" type="checkbox"> Сообщить игрокам об обновлении</label>
 <div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button type="button" class="queue-jump">К очереди публикации ↑</button></div></form>
-</main><script src="config.js?v=143"></script><script src="portal.js?v=149"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=150"></script><script src="manage.js?v=150"></script><script src="game-draft.js?v=150"></script><script src="admin-queue.js?v=150"></script></html>
+</main><script src="config.js?v=143"></script><script src="portal.js?v=149"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=151"></script><script src="manage.js?v=151"></script><script src="game-draft.js?v=151"></script><script src="queue-store.js?v=151"></script><script src="admin-queue.js?v=151"></script></html>

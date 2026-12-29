@@ -19,7 +19,8 @@ async function github(route,pathname) {
   if (pathname==='/git/ref/heads/main') return ok({object:{sha:head}});
   if (pathname.startsWith('/contents/docs/')) {
     const file = pathname.slice('/contents/docs/'.length);
-    return ok({content:fs.readFileSync(path.join(root,file)).toString('base64')});
+    const saved = commits.slice().reverse().flatMap(c=>c.tree).find(item=>item.path==='docs/'+file);
+    return ok({content:(saved?Buffer.from(saved.content):fs.readFileSync(path.join(root,file))).toString('base64')});
   }
   if (pathname==='/git/trees/'+head) return ok({tree:[]});
   if (pathname==='/git/commits/'+head) return ok({tree:{sha:'base'}});
@@ -47,11 +48,14 @@ async function github(route,pathname) {
 }
 const snapshot = (i,file='catalog')=>JSON.parse(commits[i].tree.find(item=>item.path==='docs/'+file+'.json').content);
 async function test(browser) {
-  const p = await browser.newPage();
-  p.setDefaultTimeout(6000);
-  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
-  p.on('dialog',d=>d.accept(d.type()==='prompt'?'Спорт':undefined));
-  await p.route('**/*',route=>{
+  const ctx = await browser.newContext();
+  ctx.setDefaultTimeout(7000);
+  ctx.on('page',page=>{
+    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
+    page.on('dialog',d=>d.accept(d.type()==='prompt'?'Спорт':undefined));
+  });
+  let p = await ctx.newPage();
+  await ctx.route('**/*',route=>{
     const url = new URL(route.request().url());
     if (url.href.startsWith(repo)) return github(route,url.pathname.slice(new URL(repo).pathname.length));
     if (url.hostname.endsWith('.supabase.co')) return route.fulfill({json:{items:[],revision:1}});
@@ -69,10 +73,20 @@ async function test(browser) {
     await p.waitForSelector('main:not([inert])');
     console.log(await p.textContent('#queue-status'));
   };
-  await p.goto(base+'admin.html');
-  await p.fill('#token','github_pat_mock');
-  await p.click('#login button[type=submit]');
-  await p.waitForSelector('#publish-queue');
+  async function login() {
+    await p.goto(base+'admin.html');
+    await p.fill('#token','github_pat_mock');
+    await p.click('#login button[type=submit]');
+    await p.waitForSelector('#publish-queue');
+  }
+  async function reopen(close=true) {
+    await p.waitForFunction(()=>!document.querySelector('#queue-storage').textContent.includes('Сохраняем'));
+    assert.equal(await p.locator('#queue-storage.error').count(),0);
+    if (close) { await p.close(); p=await ctx.newPage(); }
+    else await p.reload();
+    await login();
+  }
+  await login();
   await count(0);
   await p.fill('#title','Название');
   await count(1);
@@ -95,10 +109,16 @@ async function test(browser) {
   await p.selectOption('#area','daily');
   await p.selectOption('#daily','chess');
   await count(4);
+  await reopen(false);
+  await count(4);
+  assert.equal(await p.inputValue('#ticker'),'Тест');
+  assert.equal(await p.inputValue('#name'),'v9');
   assert.equal(commits.length,0);
   await send();
   await count(3);
   assert.equal(commits.length,1);
+  await reopen();
+  await count(3);
   assert.equal(snapshot(0)[0].versions[0].name,'v9');
   assert.equal(snapshot(0)[0].genres[0].name,'Стратегия');
   await send();
@@ -139,6 +159,8 @@ async function test(browser) {
   await p.click('#showAds');
   await p.locator('#ads section:visible input[type=checkbox]').first().click();
   await count(1);
+  await reopen();
+  await count(1);
   await send();
   await count(0);
   assert.equal(commits.length,7);
@@ -158,6 +180,8 @@ async function test(browser) {
   await p.selectOption('#area','ticker');
   await p.fill('#ticker','В начало');
   await p.locator('#queue-list button').filter({hasText:'Выше'}).click();
+  await reopen();
+  await count(2);
   await send();
   await count(0);
   assert.equal(snapshot(7,'content').ticker,'В начало');
@@ -196,8 +220,31 @@ async function test(browser) {
   assert.equal(commits.length,11);
   assert.equal(snapshot(10).at(-1).title,'Тестовая игра');
   assert.equal(snapshot(10).at(-1).versions[0].link.url,'https://example.com/one');
+  await reopen();
+  await count(1);
   await p.locator('#queue-list button').filter({hasText:'Отменить'}).click();
   await count(0);
+  await reopen();
+  await count(0);
+  await p.click('#showGallery');
+  await p.click('#addGallery');
+  await p.fill('#gallery input:not([type=file])','Проверка фото');
+  await p.setInputFiles('#gallery input[type=file]',{name:'one.png',mimeType:'image/png',
+    buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')});
+  await p.click('#showAds');
+  await p.locator('#ads section:visible').getByText('+ Вариант').click();
+  const creative = '#ads .creative:visible';
+  await p.locator(creative+' select').first().selectOption('html');
+  await p.fill(creative+' textarea','<b>Тест</b>');
+  await reopen();
+  await count(2);
+  assert.equal(await p.inputValue('#gallery input:not([type=file])'),'Проверка фото');
+  assert.equal(await p.locator('#gallery input[type=file]').evaluate(el=>el.files[0].name),'one.png');
+  await p.click('#showAds');
+  assert.equal(await p.inputValue(creative+' textarea'),'<b>Тест</b>');
+  await send();
+  await count(0);
+  assert.equal(snapshot(11,'content').gallery[0].title,'Проверка фото');
   assert.deepEqual(errors,[]);
   console.log('OK: очередь, версии, жанры, отмена, разделы, реклама, повтор после ошибки');
 }

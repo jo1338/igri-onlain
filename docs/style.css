@@ -269,14 +269,6 @@ body {
 .logo {position:relative}
 #ginger {position:absolute;bottom:0;right:3px;background:none;border:0;padding:3px 0 0;cursor:pointer;line-height:0;z-index:2}
 #ginger:focus-visible {outline:2px dotted gold}
-#ginger.golden svg {filter:sepia(1) saturate(5) brightness(1.25) drop-shadow(0 0 4px gold)}
-#ginger.golden + #ginger-note {background:#ffe964;border-color:gold}
-#ginger-note {position:absolute;bottom:4px;right:46px;left:4px;z-index:2;color:navy;background:#fff9bf;border:2px outset #fff6a4;text-shadow:none;font:bold 12px/1.35 Tahoma,Arial,sans-serif;padding:5px;pointer-events:none}
-#ginger[aria-expanded=true] .eyes {transform:scaleY(.33);transform-origin:center 15px}
-@media(prefers-reduced-motion:no-preference) {
-  body:not(.quiet) #ginger svg {transition:transform .18s}
-  body:not(.quiet) #ginger:is(:hover,[aria-expanded=true]) svg {transform:translateY(-4px) rotate(-7deg)}
-}
 .logo1,.logo2{display:inline-block;font:bold italic 39px Arial;letter-spacing:-3px;transform:rotate(-5deg);text-shadow:2px 2px navy,4px 4px #f0a,6px 6px #000}
 .logo1{color:#00ffff}
 .slogan{margin-top:7px}
@@ -916,3 +908,51 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
 .admin .queue-row button {margin:0;min-height:32px}
 .admin #queue-list .removal {color:#991616}
 .admin .queue-jump {margin-left:auto}
+
+/* Ночной эфир */
+.admin #queue-storage {margin-top:6px;color:#145c34;font-weight:bold}
+.admin #queue-storage.error {color:#991616}
+.portal-home {background:#0a0e36;isolation:isolate}
+#skyline,#station {pointer-events:none;image-rendering:pixelated;inset:0;width:100%;height:100%;z-index:-1}
+#skyline {position:fixed}
+#station {position:absolute}
+.portal-home #wrap {box-shadow:4px 5px #090a2c,0 0 26px #17073290}
+.portal-home .header {background:#091a56}
+.portal-home .logo {isolation:isolate;padding:14px 4px 22px;overflow:hidden}
+.portal-home .logo1,.portal-home .logo2 {font-size:38px;line-height:1.13;letter-spacing:-2.5px;text-shadow:2px 2px #131439,3px 3px #131439,4px 4px #ff4fa9,5px 5px #360956}
+.portal-home .slogan {margin:7px 38px 3px;font:italic bold 10px/1.3 Tahoma,Arial;text-shadow:1px 1px 0 navy}
+.portal-home .slogan .blink {color:#fff08a;animation:none}
+.portal-home .total {color:#fff5b8;text-shadow:1px 1px #100744;font:bold 11px Tahoma}
+.portal-home .logo::after {content:"";pointer-events:none;position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,#0002 3px 4px)}
+.portal-home .header td[align] {background:repeating-linear-gradient(#0d1b53 0 2px,#10133d 2px 4px)}
+#lamps {position:absolute;display:flex;gap:2px;left:7px;bottom:4px;padding:3px;background:#07091b;border:1px inset #34395b}
+#lamps i {width:8px;height:4px;background:#344362}
+#lamps i.lit {background:#ffc544;box-shadow:0 0 4px orange}
+#ginger {touch-action:pan-y;user-select:none;cursor:grab;bottom:1px;right:2px}
+#ginger:active {cursor:grabbing}
+#ginger .sleepy,#ginger.petted .eyes {display:none}
+#ginger.petted .sleepy {display:inline}
+#ginger svg {filter:drop-shadow(1px 2px 0 #060716)}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.quiet) #ginger svg {transform-origin:center bottom;transition:transform .2s}
+  body:not(.quiet) #ginger:hover svg {transform:translateY(-2px)}
+  body:not(.quiet) #ginger.petted svg {transform:translateY(2px) rotate(-8deg) scale(1.04,.96)}
+}
+.webring {display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:3px auto 10px}
+.webring a {box-sizing:border-box;display:block;width:88px;height:31px;background:#090722;color:white;letter-spacing:1px;font:bold 12px/13px 'Courier New',monospace;text-decoration:none;text-align:center}
+.webring .club88,.webring .art88 {padding-top:1px;border:2px outset #ddd}
+.webring .club88 {background:repeating-linear-gradient(#180f65 0 1px,#372898 1px 3px);color:#94ffff}
+.webring .art88 {background:repeating-linear-gradient(-45deg,#ae1162 0 2px,#810b67 2px 4px);color:#fff6be}
+.webring a:hover {outline:1px dotted white;outline-offset:2px}
+.webring a span {float:left;margin-left:4px;font:23px/24px Arial;color:#fff565}
+.portal-home .game {border-color:#e2ecff #8a9ec2 #8a9ec2 #e2ecff}
+.portal-home .game .thumb {box-shadow:1px 1px 0 white,0 0 0 1px #6a7896}
+.portal-home .gotd {padding:4px;background:repeating-linear-gradient(-45deg,#281038 0 6px,#ffac28 6px 12px);border-color:#40133b}
+.portal-home .gotd-title {background:linear-gradient(#ad152b,#6e082e);padding:5px;color:#fff580;text-shadow:1px 1px #4d0214}
+.portal-home .gotd .game {background:linear-gradient(white,#fff3cc)}
+.portal-home .gotd .game:hover {background:#fff3b2}
+@media(max-width:560px) {
+  .portal-home .logo {padding:8px 3px 15px}
+  .portal-home .slogan {margin:7px 48px 2px}
+  .portal-home .logo1,.portal-home .logo2 {font-size:34px}
+}
