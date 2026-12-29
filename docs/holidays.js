@@ -111,7 +111,8 @@
         party.className = summer ? 'june' : 'january';
         party.querySelector('strong').textContent = summer ? 'С ПЕРВЫМ ДНЕМ ЛЕТА!!!' : 'С НОВЫМ ГОДОМ!!!';
         party.querySelector('span').textContent = summer ? '🌴 ☀ 🌊 🍉 🌴' : '❄ 🎄 '+now.getFullYear()+' 🎄 ❄';
-        document.getElementById('popup-bg').style.display = 'none';
+        const popup = document.getElementById('popup-bg');
+        if (popup) popup.style.display = 'none';
         party.hidden = false;
         fireworks(summer,+event);
       }

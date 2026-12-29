@@ -133,13 +133,16 @@ function setupInbox(catalog, content, load, save, preview=false, refreshCatalog,
     for (const item of messages) {
       const row = document.createElement('div');
       const link = document.createElement('a');
-      link.href = item.game ? './?update=' + encodeURIComponent(item.id) + '#play=' + encodeURIComponent(item.game) : './?update=' + encodeURIComponent(item.id);
+      link.href = './?update=' + encodeURIComponent(item.id);
+      if (item.game) {
+        link.hash = 'play='+encodeURIComponent(item.game)+(item.versionName ? '&v='+encodeURIComponent(item.versionName) : '');
+      }
       formatted(link,(item.adult ? '🔞 ' : '') + item.text);
       link.onclick = event => {
         event.preventDefault();
         if (preview) return;
         markRead([item.id]);
-        if (item.game && !openGame(item.game)) location.assign(link.href);
+        if (item.game && !openGame(item.game,item.versionFile)) location.assign(link.href);
       };
       row.className = read.has(item.id) ? '' : 'unread';
       row.append(new Date(item.at).toLocaleDateString('ru-RU') + ' » ',link);
@@ -168,7 +171,9 @@ function setupInbox(catalog, content, load, save, preview=false, refreshCatalog,
     const next = [];
     function add(item,game=item.game) {
       const adult = item.adult === true || restricted.has(game);
-      if (!adult || adultMode) next.push({...item,game,adult});
+      if (adult && !adultMode) return;
+      const versionName = item.versionFile && games.find(g=>g.id===game)?.versions.find(v=>v.file===item.versionFile)?.name;
+      next.push({...item,game,adult,versionName});
     }
     for (const item of data.alerts || []) add(item);
     for (const game of games) {
@@ -226,7 +231,7 @@ function setupInbox(catalog, content, load, save, preview=false, refreshCatalog,
     return;
   }
   window.addEventListener('storage',event => {
-    if (event.key === 'io_read' || event.key === 'io_notify') render();
+    if (!event.key || event.key === 'io_read' || event.key === 'io_notify') render();
   });
   update(catalog,content,true);
   setInterval(check,60000);

@@ -42,10 +42,11 @@ async function start() {
     }
   }
   const voting = sharedVoting(catalog,content,()=>{ if (state.sort === 'rate') renderList(); });
-  const setAdultInbox = setupInbox(catalog,content,load,save,isPreview,refreshCatalog,id=>{
+  const setAdultInbox = setupInbox(catalog,content,load,save,isPreview,refreshCatalog,(id,versionFile)=>{
     const game = getGame(id) || restricted.find(g=>g.id===id);
     if (!game) return false;
     if (isRestrictedGame(game) && !rememberAdult && state.cat!==adult) return false;
+    if (game.versions.some(v=>v.file===versionFile)) game.file = versionFile;
     $('mail-toggle').click();
     play(game);
     return true;
@@ -303,6 +304,7 @@ function savedFavorites() {
 }
 var favs = savedFavorites();
 window.addEventListener('storage', event => {
+  if (!event.key || ['io_last','io_recent','io_recent_files'].includes(event.key)) refreshHistory();
   if (!isPreview && (!event.key || event.key==='io_adult')) {
     if (!load('io_adult',false)) hideAdult();
     else { rememberAdult = true; setAdultInbox(true); renderAll(); }
@@ -354,11 +356,7 @@ function refreshCatalog(next,data) {
   }
   applyDeviceDefault(state.cat===adult ? restricted : GAMES);
   favs = savedFavorites();
-  $('again').hidden = true;
-  $('again').onclick = null;
-  $('again').textContent = '';
-  lastPlayed(getGame(load('io_last','')));
-  recentGames();
+  refreshHistory();
   voting.updateGames(next);
   syncPlays();
   renderAll();
@@ -395,14 +393,22 @@ function replay(g) {
   play(g);
 }
 function lastPlayed(g) {
-  if (!g) return;
+  if (!g) {
+    $('again').hidden = true;
+    $('again').onclick = null;
+    $('again').textContent = '';
+    return;
+  }
   $("again").hidden = false;
   formatted($('again'),'► '+SITE.again);
   $('again').append(': ',formatted(el('span'),g.title));
   if (g.versions.length>1) $('again').append(' · '+recentVersion(g).name);
   $("again").onclick = function () { replay(g); };
 }
-lastPlayed(getGame(load('io_last','')));
+function refreshHistory() {
+  lastPlayed(getGame(load('io_last','')));
+  recentGames();
+}
 function recentGames() {
   const games = load('io_recent',[]).map(getGame).filter(Boolean);
   $('history').hidden = !games.length;
@@ -418,10 +424,9 @@ $('clear-recent').onclick = () => {
   save('io_recent',[]);
   save('io_recent_files',{});
   save('io_last','');
-  $('again').hidden = true;
-  recentGames();
+  refreshHistory();
 };
-recentGames();
+refreshHistory();
 var tips = ["Разогнали мышку до 120 км/ч.", "Лишние пиксели удалены.", "Скачано 2 кг оперативной памяти.", "Дальше только с горки."];
 tips.push('Протёрли экран изнутри.', 'Пинг ушёл за хлебом. Ждём.', 'Рыжик сел на ускоритель.', 'Видеокарта попросила выходной.', 'Дисковод принял печенье за дискету.');
 var step = 0;
@@ -453,8 +458,7 @@ function play(g, {inline=false, count=false}={}) {
     const files=load('io_recent_files',{});
     save('io_recent',recent);
     save('io_recent_files',Object.fromEntries(recent.map(id=>[id,id===g.id?g.file:files[id]])));
-    recentGames();
-    lastPlayed(g);
+    refreshHistory();
   }
 
   if (link && link.newWindow !== false && !inline && openGameWindow(link.url)) {
@@ -572,7 +576,7 @@ function card(g) {
   var thumb = el("div", "thumb");
   if (g.thumb) thumb.style.backgroundImage = 'url("' + new URL(g.thumb,document.baseURI).href + '")';
   else {
-    var icons = {"Phantom_Fists_3D.html":"🥊", "jojo-chess.html":"♞", "night_guard.html":"🌙", "odyssey9.html":"🪐"};
+    var icons = {arena:"🥊", chess:"♞", guard:"🌙", odyssey:"🪐"};
     thumb.textContent = icons[g.id] || g.plainTitle.charAt(0).toUpperCase();
     thumb.classList.add("sprite", "color" + g._i % 4);
   }
@@ -601,6 +605,10 @@ function card(g) {
       tag.type='button';
       tag.title='Выбрать поджанр «'+sub+'»';
       tag.onclick=()=>{
+        if (!categoryPool().includes(g)) {
+          state.cat='Все';
+          setAdultInbox?.(rememberAdult);
+        }
         selectedGenres.clear();
         selectedSubs.clear();
         selectedSubs.set(genre.name,new Set([sub]));
@@ -754,7 +762,12 @@ function renderList() {
   $("found").textContent = "Найдено игр: " + list.length;
   if (!list.length) {
     const reset = el('button','btn','Показать все игры');
-    reset.onclick = resetFilters;
+    reset.onclick = () => {
+      automaticDevice = false;
+      devicePicker.value = '';
+      save('io_device','');
+      goHome();
+    };
     box.append(el('p','','Ничего не найдено. Измените запрос или сбросьте фильтры.'),reset);
   }
   list.slice(from, from + PER_PAGE).forEach(function (g) { box.appendChild(card(g)); });

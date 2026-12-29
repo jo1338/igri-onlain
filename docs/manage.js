@@ -20,12 +20,14 @@ function gameDeletion(gameIndex,versionIndex,whole,listing) {
     game.versions.splice(versionIndex,1);
     if (game.defaultFile===version.file) game.defaultFile = game.versions[0].file;
     if (game.alert?.versionFile===version.file) delete game.alert;
+    if (game.alertHistory) game.alertHistory = game.alertHistory.filter(item=>item.versionFile!==version.file);
     if (cover.startsWith(prefix)) delete game.cover;
   }
   if (next.some(g=>g.versions.some(v=>decodeURIComponent(v.file).startsWith(prefix)))) {
     throw Error('Эта папка используется другой версией. Удаление отменено.');
   }
   const used = new Set([...next.map(g=>g.cover),...content.news.map(a=>a.image),
+    ...(content.gallery || []).map(item=>item.src),
     ...Object.values(content.ads).flatMap(group=>(group.variants || [group]).map(ad=>ad.img))]
     .filter(Boolean).map(path=>decodeURIComponent(path)));
   const removed = listing.tree.filter(item=>item.type==='blob' && !used.has(item.path) &&
@@ -64,10 +66,10 @@ async function deleteSelection(whole) {
       if (selected) select.onchange();
     }
   }
-  if (whole || !games[selectedGame].alert) {
+  if (whole || game.alert?.versionFile===version.file || game.alertHistory?.some(item=>item.versionFile===version.file)) {
     const list = field('alerts');
     for (const row of [...list.children]) {
-      if (row.dataset.game===game.id && (whole || !row.dataset.history)) row.remove();
+      if (row.dataset.game===game.id && (whole || row.original.versionFile===version.file)) row.remove();
     }
     refreshList('alerts',0);
     if (!field('area').querySelector('option[value=alerts]').text.startsWith('✎')) markSections('alerts');

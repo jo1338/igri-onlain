@@ -850,11 +850,17 @@ async function publish() {
   applyGenres(game,true);
   if (game.alert && (isRestrictedGame(game) || isRestrictedGame(current() || {}))) game.alert.adult = true;
   const version = game.versions[field('version').value] || {};
-  applyVersionText(game,version,true);
   if (!game.versions.includes(version)) game.versions.push(version);
+  applyVersionText(game,version,true);
   const cover = field('cover').files[0];
   const tree = [];
+  const oldFile = version.file;
   await uploadGame(tree,version,game,next);
+  if (oldFile && oldFile!==version.file) {
+    for (const message of [game.alert,...(game.alertHistory || [])]) {
+      if (message?.versionFile===oldFile) message.versionFile = version.file;
+    }
+  }
   if (cover) {
     const ext = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[cover.type];
     if (!ext) throw Error('Нужна картинка PNG, JPEG или WebP.');
@@ -871,6 +877,7 @@ async function publish() {
   // Обновление карточки не должно стирать несохранённый текст во входящих.
   for (const row of field('alerts').children) {
     if (row.dataset.game!==game.id) continue;
+    if (oldFile && row.original.versionFile===oldFile) row.original.versionFile = version.file;
     const audience = row.querySelector('input[type=checkbox]');
     audience.disabled = isRestrictedGame(game);
     if (audience.disabled) audience.checked = true;

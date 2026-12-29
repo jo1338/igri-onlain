@@ -1,0 +1,169 @@
+// Запуск из корня проекта с установленными Playwright и Chromium.
+// Для системного Edge задайте BROWSER_CHANNEL=msedge.
+const {chromium} = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+const base = 'http://localhost/igri-onlain/';
+const root = path.resolve(__dirname,'../docs');
+const catalog = require('../docs/catalog.json');
+const content = require('../docs/content.json');
+const chess = catalog.find(g=>g.id==='chess');
+const original = chess.versions[0];
+const alternate = {name:'Тест + 1',file:'games/test/index.html'};
+chess.versions.push(alternate);
+chess.alert = {id:'test',text:'Тестовая версия',at:'2026-01-01T00:00:00Z',versionFile:alternate.file};
+content.daily = chess.id;
+content.design.SHOW.popup = false;
+content.gallery = [{kind:'photo',title:'Доска',src:chess.cover},
+  {kind:'screen',title:'Арена',src:catalog.find(g=>g.id==='arena').cover}];
+
+async function run(browser) {
+  const ctx = await browser.newContext({timezoneId:'UTC',reducedMotion:'reduce'});
+  const errors = [], plays = [];
+  const scores = {'game:chess':{counts:[0,0,0,0,0],mine:0}};
+  ctx.on('page',page=>page.on('pageerror',error=>errors.push(error.stack)));
+  await ctx.route('**/*',async route=>{
+    const req = route.request(), url = new URL(req.url());
+    if (url.hostname.endsWith('.supabase.co')) {
+      const body = req.postDataJSON() || {};
+      if (body.action==='plays' && body.game) plays.push(body.game);
+      if (body.key==='game:chess') {
+        const score = scores[body.key];
+        score.mine = body.value;
+        score.counts = score.counts.map((_,i)=>Number(i+1===body.value));
+      }
+      return route.fulfill({json:body.action==='plays' ? {} : {scores}});
+    }
+    if (!url.href.startsWith(base)) return route.abort();
+    const name = decodeURIComponent(url.pathname.slice('/igri-onlain/'.length)) || 'index.html';
+    if (name==='catalog.json') return route.fulfill({json:catalog});
+    if (name==='content.json') return route.fulfill({json:content});
+    if (name===alternate.file) return route.fulfill({contentType:'text/html',body:'Test'});
+    const file = path.resolve(root,name);
+    if (!file.startsWith(root+path.sep) || !fs.existsSync(file)) {
+      errors.push(name);
+      return route.fulfill({status:404,body:''});
+    }
+    return route.fulfill({path:file});
+  });
+  const page = await ctx.newPage();
+  ctx.setDefaultTimeout(6000);
+  for (const file of ['admin.html','gallery.html','club.html','contacts.html']) {
+    await page.goto(base+file);
+    assert.ok(await page.title());
+    if (file==='admin.html') {
+      await checkDeletion(page);
+      await checkVersionNames(page);
+    }
+    if (file==='gallery.html') {
+      await page.locator('#album-items button').first().click();
+      await page.click('#viewer-prev');
+      assert.equal(await page.textContent('#viewer-title'),'Арена');
+      await page.click('#viewer-close');
+      await page.fill('#album-search','доска');
+      assert.equal(await page.locator('#album-items button').count(),1);
+    }
+  }
+  await page.goto(base);
+  await page.waitForSelector('#games .play');
+  assert.deepEqual(errors,[]);
+  const total = catalog.filter(g=>!g.adult).length;
+  await page.selectOption('#device','phone');
+  await page.fill('#search','нет такой игры');
+  await page.click('#games button');
+  assert.equal(await page.inputValue('#device'),'');
+  assert.equal(await page.locator('#games .game').count(),total);
+
+  await page.locator('#tabs button').filter({hasText:'Избранное'}).click();
+  await page.locator('#gotd .sub-tag').first().click();
+  assert.equal(await page.locator('#games [data-plays="chess"]').count(),1);
+  await page.locator('#games .vote-stars button').last().click();
+  await page.waitForSelector('#gotd .vote-stars [aria-pressed="true"]');
+  assert.equal(scores['game:chess'].mine,5);
+  await page.locator('#games [aria-label="Снять голос с этого IP"]').click();
+  await page.waitForSelector('#gotd .vote-stars [aria-pressed="true"]',{state:'detached'});
+  assert.equal(scores['game:chess'].mine,0);
+  await page.locator('#games .fav').first().click();
+  assert.equal(await page.locator('#favlist a').count(),1);
+  await page.click('#games .play');
+  assert.equal(await page.getAttribute('#player-frame','src'),original.file);
+  await page.frameLocator('#player-frame').locator('body').waitFor();
+  await page.click('#player-close');
+  assert.deepEqual(plays,['chess']);
+
+  const second = await ctx.newPage();
+  await second.goto(base);
+  await second.waitForSelector('#again');
+  await page.click('#mail-toggle');
+  const message = page.locator('#mail-items a').filter({hasText:chess.alert.text});
+  const href = await message.getAttribute('href');
+  assert.equal(new URLSearchParams(new URL(href,base).hash.slice(1)).get('v'),alternate.name);
+  await message.click();
+  assert.equal(await page.getAttribute('#player-frame','src'),alternate.file);
+  await page.click('#player-close');
+  await second.locator('#again').filter({hasText:alternate.name}).waitFor();
+  await second.click('#again');
+  assert.equal(await second.getAttribute('#player-frame','src'),alternate.file);
+  await second.click('#player-close');
+  await second.click('#history summary');
+  await second.click('#clear-recent');
+  await page.locator('#again').waitFor({state:'hidden'});
+  assert.equal(await page.locator('#recent button').count(),0);
+  await second.close();
+
+  await page.setViewportSize({width:375,height:812});
+  await page.click('#btn-reset');
+  await page.selectOption('#device','phone');
+  assert.equal(await page.locator('#games .game').count(),catalog.filter(g=>!g.adult && g.devices.includes('phone')).length);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+
+  await page.clock.install({time:new Date('2026-12-31T23:59:55Z')});
+  await page.goto(base);
+  await page.waitForSelector('#games .play');
+  await page.clock.fastForward(6000);
+  assert.ok(await page.isVisible('#celebration'));
+  await page.clock.fastForward(60000);
+  assert.ok(await page.isHidden('#celebration'));
+  assert.deepEqual(errors,[]);
+  console.log('OK: админка, страницы, фильтры, избранное, шахматы, уведомления, история в двух вкладках, мобильный вид, Новый год');
+}
+
+async function checkVersionNames(page) {
+  const error = await page.evaluate(async game=>{
+    games = [game];
+    options('game',games,'title','＋ Добавить игру');
+    field('game').value = '0';
+    loadGame();
+    field('version').value = 'new';
+    loadVersion();
+    versionEdits.set('0',{name:'v2',caption:''});
+    field('name').value = 'v2';
+    try { await publish(); } catch (e) { return e.message; }
+  },catalog.find(g=>g.id==='arena'));
+  assert.match(error,/Повторяется название версии/);
+}
+
+async function checkDeletion(page) {
+  // Только расчёт изменений на вымышленном каталоге, без записи в GitHub.
+  const result = await page.evaluate(()=>{
+    const old = 'games/demo/v1/index.html', current = 'games/demo/v2/index.html';
+    const shared = 'games/demo/v1/photo.jpg';
+    games = [{id:'demo',folder:'demo',versions:[{file:old},{file:current}],defaultFile:old,
+      alert:{versionFile:current},alertHistory:[{versionFile:old}]}];
+    content = {daily:'demo',news:[],gallery:[{src:shared}],ads:{}};
+    const listing = {tree:[old,current,shared].map(path=>({type:'blob',path}))};
+    const partial = gameDeletion(0,0,false,listing);
+    const whole = gameDeletion(0,0,true,listing);
+    const game = partial.next[0];
+    return [game.alertHistory.length,game.alert.versionFile===current,game.defaultFile===current,
+      partial.removed.map(item=>item.path),whole.removed.length,whole.data.daily,games[0].versions.length];
+  });
+  assert.deepEqual(result,[0,true,true,['games/demo/v1/index.html'],2,'',2]);
+}
+
+(async()=>{
+  const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL || undefined});
+  try { await run(browser); } finally { await browser.close(); }
+})();
