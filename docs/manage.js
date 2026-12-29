@@ -47,10 +47,6 @@ async function deleteSelection(whole) {
   const game = current();
   const version = game?.versions[selectedVersion];
   if (!game || !whole && (!version || game.versions.length<2)) return;
-  const title = whole ? 'игру «'+game.title+'»' : 'версию «'+version.name+'» игры «'+game.title+'»';
-  const effects = whole ? 'Будут удалены файлы всех версий, голосование и сообщение об игре.' :
-    'Файлы этой версии будут удалены. Общий рейтинг игры сохранится.';
-  if (!confirm('Удалить '+title+'?\n'+effects+'\nНесохранённые правки этой игры будут потеряны.')) return;
   const listing = await siteListing();
   const {next,data,tree,removed} = gameDeletion(selectedGame,selectedVersion,whole,listing);
   await commitChanges(tree,'Удаление '+(whole?'игры':'версии игры'));
@@ -83,21 +79,7 @@ async function deleteSelection(whole) {
   return true;
 }
 for (const id of ['delete-game','delete-version']) {
-  field(id).onclick = async event=>{
-    const whole = id==='delete-game';
-    const main = document.querySelector('main');
-    if (main.inert) return;
-    main.inert = true;
-    try {
-      if (!await deleteSelection(whole)) return;
-      schedulePreview();
-      notice(whole ? 'Игра удалена. Голосование исчезнет после обновления каталога.' : 'Версия удалена.');
-      window.scrollTo(0,0);
-    } catch (error) {
-      notice(error.message);
-      window.scrollTo(0,0);
-    } finally { main.inert = false; }
-  };
+  field(id).onclick = () => publishQueue.removeGame(id==='delete-game');
 }
 
 const taskKey = 'igri:admin:tasks';

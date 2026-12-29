@@ -101,7 +101,7 @@ function refreshPrimary(choice=field('primary').value) {
   const game = current();
   const picker = field('primary');
   const list = (game?.versions || []).map((v,i)=>new Option((versionEdits.get(String(i)) || v).name.trim() || 'Без названия',i));
-  if (selectedVersion==='new') list.push(new Option('Новая версия','new'));
+  if (selectedVersion==='new' || publishQueue.hasNewVersion()) list.push(new Option('Новая версия','new'));
   const edited = list.find(option=>option.value===selectedVersion);
   const swap = list.find(option=>option!==edited && option.text===field('name').value.trim());
   if (swap && game?.versions[selectedVersion] && !versionEdits.has(swap.value)) swap.text = game.versions[selectedVersion].name;
@@ -401,23 +401,28 @@ function applyGenres(game,validate) {
   }
   storeGenres(game,genres,adult);
 }
-async function renameGenre(event,old) {
+function renameGenre(event,old) {
+  event.preventDefault();
   const value = prompt('Новое название жанра «'+old+'» для всех игр',old);
   if (!value || value.trim()===old) return;
-  await submitChanges(event,async()=>{
+  try {
     const name = genreName(value);
     if ([...genreLibrary().keys()].some(key=>key!==old && genreKey(key)===genreKey(name))) throw Error('Такой жанр уже существует.');
-    const next = clonePortalData(games);
-    const affected = next.filter(game=>gameGenres(game).some(g=>g.name===old));
-    if (!confirm('Переименовать «'+old+'» в «'+name+'» для игр: '+affected.length+'?')) throw Error('Переименование отменено.');
-    const rename = list => list.map(g=>g.name===old ? {...g,name} : g);
-    for (const game of affected) storeGenres(game,rename(gameGenres(game)),isRestrictedGame(game));
-    await commitChanges([{path:'catalog.json',mode:'100644',type:'blob',content:JSON.stringify(next,null,2)+'\n'}],'Переименовать жанр '+old);
-    games = next;
-    const data = field('genre-data');
-    data.defaultValue = JSON.stringify(rename(JSON.parse(data.defaultValue)));
-    renderGenreRows(rename(genreRows()));
-  });
+    const count = games.filter(game=>gameGenres(game).some(g=>g.name===old)).length;
+    if (confirm('Добавить в очередь переименование «'+old+'» в «'+name+'» для игр: '+count+'?')) publishQueue.rename(old,name);
+  } catch (error) { notice(error.message); }
+}
+async function publishGenre(old,name) {
+  const next = clonePortalData(games);
+  if ([...genreLibrary().keys()].some(key=>key!==old && genreKey(key)===genreKey(name))) throw Error('Такой жанр уже существует.');
+  for (const game of next) {
+    const genres = gameGenres(game);
+    if (!genres.some(g=>g.name===old)) continue;
+    for (const genre of genres) if (genre.name===old) genre.name=name;
+    storeGenres(game,genres,isRestrictedGame(game));
+  }
+  await commitChanges([{path:'catalog.json',mode:'100644',type:'blob',content:JSON.stringify(next,null,2)+'\n'}],'Переименовать жанр '+old);
+  games = next;
 }
 function renderGamePicker() {
   const list = field('game-list');
@@ -522,25 +527,11 @@ function hasEdits(ids) {
   });
 }
 function changeSelection(event) {
-  const select = event.target;
-  const switchingGame = select.id === 'game';
-  const inputs = ['html','folder','by-link','link-site','link-url','link-window'];
-  if (switchingGame || selectedVersion==='new') inputs.push('name','caption');
-  if (switchingGame || field('primary').value==='new') inputs.push('primary');
-  if (switchingGame) inputs.push('createdOn','updatedOn','title','description','genre-data','game-adult',...deviceIds,'cover','isNew','gameMessage','game-notice-time','notifyGame','removeAlert');
-  if (selectedGame!=='new' && (hasEdits(inputs) || (switchingGame && versionEdits.size)) &&
-      !confirm(switchingGame?'Отменить несохранённые изменения и переключиться?':'Сбросить выбранные файлы, правки ссылки или новой версии и переключиться?')) {
-    select.value = switchingGame ? selectedGame : selectedVersion;
-    return;
-  }
-  if (switchingGame) {
-    loadGame();
-    if (!current()) { gamePage('card'); restoreGameDraft(); }
-  }
-  else loadVersion();
+  publishQueue.switchSelection(event.target.id);
 }
 field('undo-card').onclick=()=>{
   if (!current() || !confirm('Вернуть карточку, версии и файлы к последнему сохранению?')) return;
+  publishQueue.forgetGame(current());
   loadGame();
   gamePage('card');
   schedulePreview();
@@ -582,6 +573,7 @@ field('login').onsubmit = async event => {
     field('showGames').click();
     notice('');
     await restoreGameDraft();
+    publishQueue.start();
     field('tasks').hidden = false;
     loadTasks();
   } catch (error) {
@@ -764,8 +756,8 @@ async function uploadGame(tree,version,game,all) {
   if (version.link && field('by-link').checked && game.title===current()?.title &&
       !hasEdits(['link-site','link-url','link-window'])) return;
   const link = field('by-link').checked ? await gameLink() : null;
-  const files = link ? [] : await prepareGameFiles(gameFiles());
-  if (!link && !files.length) {
+  const selected = link ? [] : gameFiles();
+  if (!link && !selected.length) {
     if (version.link) {
       gamePage('files');
       throw Error('Выберите файлы для замены ссылки или включите «Игра по ссылке».');
@@ -773,6 +765,7 @@ async function uploadGame(tree,version,game,all) {
     if (!version.file) { gamePage('files'); throw Error('Для новой версии выберите HTML или папку с игрой.'); }
     return;
   }
+  const files = link ? [] : await prepareGameFiles(selected);
   if (!game.folder) {
     const slug = folderName(plainText(game.title)) || 'game';
     game.folder = slug;
@@ -782,7 +775,7 @@ async function uploadGame(tree,version,game,all) {
   if (!directory) throw Error('Добавьте в имя версии буквы или цифры.');
   const base = 'games/'+game.folder+'/'+directory;
   const address = base.split('/').map(encodeURIComponent).join('/')+'/';
-  if (game.versions.some(other=>other!==version && other.file.toLowerCase().startsWith(address.toLowerCase()))) {
+  if (game.versions.some(other=>other!==version && other.file?.toLowerCase().startsWith(address.toLowerCase()))) {
     throw Error('Такая папка уже занята. Измените название версии.');
   }
   if (link) {
@@ -820,7 +813,7 @@ function applyGameAlert(game,version,isNewGame) {
     if (isRestrictedGame(game)) game.alert.adult = true;
   } else if (field('removeAlert').checked) delete game.alert;
 }
-async function publish() {
+async function publish(job) {
   const next = clonePortalData(games);
   const game = next[field('game').value] || {id:newPortalId(),versions:[]};
   const isNewGame = !next.includes(game);
@@ -843,6 +836,7 @@ async function publish() {
     if (!game[key]) { gamePage('card'); throw Error('Заполните название и описание.'); }
   }
   applyDates(game);
+  if (job && !field('updatedOn').dataset.manual && [...job.versions.values()].some(v=>v.html || v.folder)) game.updatedOn=today();
   if (!game.createdOn || !game.updatedOn || game.updatedOn<game.createdOn) {
     gamePage('card');
     throw Error('Проверьте даты игры. Изменение не может быть раньше создания.');
@@ -854,12 +848,16 @@ async function publish() {
   applyVersionText(game,version,true);
   const cover = field('cover').files[0];
   const tree = [];
-  const oldFile = version.file;
-  await uploadGame(tree,version,game,next);
-  if (oldFile && oldFile!==version.file) {
-    for (const message of [game.alert,...(game.alertHistory || [])]) {
-      if (message?.versionFile===oldFile) message.versionFile = version.file;
-    }
+  const moved = new Map();
+  const uploadVersion = async target=>{
+    const oldFile = target.file;
+    await uploadGame(tree,target,game,next);
+    if (oldFile && oldFile!==target.file) moved.set(oldFile,target.file);
+  };
+  if (job) await publishQueue.uploadOthers(job,game,uploadVersion);
+  await uploadVersion(version);
+  for (const message of [game.alert,...(game.alertHistory || [])]) {
+    if (message && moved.has(message.versionFile)) message.versionFile = moved.get(message.versionFile);
   }
   if (cover) {
     const ext = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[cover.type];
@@ -877,7 +875,7 @@ async function publish() {
   // Обновление карточки не должно стирать несохранённый текст во входящих.
   for (const row of field('alerts').children) {
     if (row.dataset.game!==game.id) continue;
-    if (oldFile && row.original.versionFile===oldFile) row.original.versionFile = version.file;
+    if (moved.has(row.original.versionFile)) row.original.versionFile = moved.get(row.original.versionFile);
     const audience = row.querySelector('input[type=checkbox]');
     audience.disabled = isRestrictedGame(game);
     if (audience.disabled) audience.checked = true;
@@ -907,32 +905,6 @@ field('editor').addEventListener('keydown',event=>{
     event.preventDefault();
   }
 });
-field('editor').onsubmit = event => submitChanges(event,publish);
-async function submitChanges(event,saveChanges) {
-  event.preventDefault();
-  const form = document.querySelector('main');
-  if (form.inert) return;
-  form.inert = true;
-  let invalidControl;
-  window.scrollTo(0,0);
-  notice('Сохранение на GitHub…');
-  try {
-    await saveChanges();
-    schedulePreview();
-    const votingChanged = saveChanges===publish || (saveChanges===saveContent && ['news','poll'].includes(field('area').value));
-    notice(votingChanged ? 'Сохранено. Голосование подключится автоматически после публикации на GitHub Pages.' :
-      'Сохранено. Изменения появятся после публикации на GitHub Pages.');
-  } catch (error) {
-    notice(error.message);
-    invalidControl=error.control;
-    if (invalidControl) field('genre-error').textContent=error.message;
-  } finally {
-    form.inert = false;
-    if (invalidControl) invalidControl.focus();
-    else window.scrollTo(0,0);
-  }
-};
-
 async function commitChanges(tree,message,adding=false) {
   // Не перезаписываем изменения, опубликованные из другой вкладки.
   const latest = (await api('/git/ref/heads/main')).object.sha;
@@ -1150,7 +1122,7 @@ function updateAdOverview() {
   }
   field('ad-summary').textContent = 'Включено '+visible+' из '+adPlaces.size;
   field('ad-changes').textContent = changed.length ? 'Не опубликовано — '+changed.join(', ') : 'Нет изменений';
-  field('ad-editor').querySelector('.primary').disabled = !changed.length;
+
 }
 function selectSlot(slot) {
   slotPicker.value = slot;
@@ -1394,7 +1366,7 @@ async function saveAds() {
   }
   renderAds();
 }
-field('ad-editor').onsubmit = event => submitChanges(event,saveAds);
+
 async function saveContent(preview=false) {
   const next = clonePortalData(content);
   const area = field('area').value;
@@ -1478,7 +1450,7 @@ async function saveContent(preview=false) {
   }
   markSections(area);
 }
-field('content').onsubmit = event => submitChanges(event,saveContent);
+
 
 function imagePicker(row,currentPath,emptyLabel,ad=false) {
   const select = control(row,ad?'Файл из GitHub':'Картинка из GitHub','','select');
@@ -2040,7 +2012,7 @@ function showArea() {
   }
   field('resetStyle').hidden = !Object.prototype.hasOwnProperty.call(designFields,id);
   field('format-help').hidden = !['news','ticker','SITE','sidebar','headings','alerts','menu','poll'].includes(id);
-  field('content').querySelector('.primary').textContent = 'Опубликовать раздел «'+field('area').selectedOptions[0].dataset.title+'»';
+
 }
 function setupSections() {
   const groups = field('content').querySelectorAll('[data-section]');
@@ -2074,7 +2046,6 @@ function setupSections() {
     };
   }
   markSections('*');
-  for (const event of ['input','change','click']) field('content').addEventListener(event,()=>markSections());
 }
 for (const id of ['content','editor']) {
   const form = field(id);
@@ -2107,6 +2078,7 @@ function markSections(saved) {
     const snapshot = JSON.stringify(values);
     if (saved==='*' || saved===key) savedSections.set(key,snapshot);
     const changed = snapshot!==savedSections.get(key);
+    option.toggleAttribute('data-changed',changed);
     if (changed) dirty.push(option.dataset.title);
     const label = (changed?'✎ ':'')+option.dataset.title;
     if (option.text!==label) option.text = label;

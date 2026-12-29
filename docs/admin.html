@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; frame-src 'self'; media-src 'self' blob:; connect-src https://api.github.com https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/portal-data https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/itch-player; base-uri 'none'; form-action 'none'">
 <title>Управление играми • Igri Onlain</title>
-<link rel="stylesheet" href="style.css?v=148">
+<link rel="stylesheet" href="style.css?v=150">
 <main class="admin">
 <a href="./">← Igri Onlain</a>
 <h1>Igri Onlain :: Админка</h1>
@@ -25,6 +25,15 @@
 <button type="button" id="showAds">Реклама</button>
 <button type="button" id="logout">Выйти</button>
 </div>
+<section id="publish-queue" class="panel" hidden aria-labelledby="queue-title">
+<div class="queue-bar">
+<strong id="queue-title">Очередь публикации <span id="queue-count">0</span></strong>
+<button type="button" id="publish-all" class="primary" disabled>Опубликовать всё</button>
+</div>
+<p id="queue-status" role="status">Изменения появятся здесь автоматически.</p>
+<ol id="queue-list"></ol>
+<small>Правки одной игры или раздела объединяются. Публикация идёт сверху вниз. До публикации очередь хранится в этой вкладке.</small>
+</section>
 <details id="tasks" hidden><summary>✓ Список дел <span id="task-count"></span></summary>
 <form id="task-form" class="ad-line"><label>Заметка<input id="task-text" maxlength="300" required placeholder="Что сделать?"></label><button>+ Добавить</button></form>
 <div id="task-list"></div><small id="task-status" role="status">Общий список администратора</small> <button type="button" id="reload-tasks">Обновить</button> <button type="button" hidden id="import-tasks">Импортировать местные заметки</button></details>
@@ -95,7 +104,7 @@
 <fieldset data-section="BUTTONS" data-title="Видимость кнопок" hidden disabled>
 <div id="buttons" class="settings-grid"></div>
 </fieldset>
-<div class="publish-actions"><button class="primary">Опубликовать раздел</button> <button type="button" id="resetStyle">Стандартные значения раздела</button></div>
+<div class="publish-actions"><button type="button" class="queue-jump">К очереди публикации ↑</button> <button type="button" id="resetStyle">Стандартные значения раздела</button></div>
 </form>
 <form id="ad-editor" class="panel" hidden>
 <div class="ad-heading"><strong>Рекламные места</strong><span id="ad-summary" role="status"></span></div>
@@ -112,7 +121,7 @@
 <button type="button" id="undo-slot" disabled>Отменить правки блока</button>
 </div>
 </div></div>
-<div class="publish-actions"><span id="ad-changes" role="status"></span><button class="primary">Опубликовать рекламу</button></div>
+<div class="publish-actions"><span id="ad-changes" role="status"></span><button type="button" class="queue-jump">К очереди публикации ↑</button></div>
 </form>
 <form id="editor" class="panel" hidden>
 <div id="game-draft" class="ad-line" hidden><span id="draft-status" role="status"></span>
@@ -160,12 +169,12 @@
 <section id="files" hidden>
 <fieldset id="version-browser"><legend>Версии игры</legend>
 <div id="version-list" role="group" aria-label="Выбрать версию для правки"></div>
-<small>Можно менять названия и подписи у нескольких версий подряд. Изменения остаются в форме до нажатия «Опубликовать игру». Файлы и ссылка относятся только к открытой версии.</small>
+<small>Можно менять названия и подписи у нескольких версий подряд. Файлы и ссылки сохраняются в очереди отдельно для каждой версии.</small>
 </fieldset>
 <div class="ad-line"><label>Редактировать версию<select id="version"></select></label><button type="button" id="new-version">+ Версия</button></div>
 <div class="ad-line"><button id="make-primary" type="button">Сделать основной</button><button id="undo-version" type="button">Вернуть название и подпись</button></div>
 <label>Название версии<input id="name" required maxlength="50" placeholder="v1, 0.2, online или offline"></label>
-<small id="rename-hint" hidden>Измените название и нажмите «Опубликовать игру». Файлы останутся на месте. Если имя занято, можно обменять названия двух версий.</small>
+<small id="rename-hint" hidden>Измените название и нажмите «Опубликовать всё». Файлы останутся на месте. Если имя занято, можно обменять названия двух версий.</small>
 <label>Подпись версии<input id="caption" maxlength="80" placeholder="Например, Классическая версия"></label>
 <small id="version-path"></small>
 <label><input id="by-link" type="checkbox"> Игра по ссылке</label>
@@ -199,5 +208,5 @@
 </section>
 <div id="game-review" role="status"></div>
 <label><input id="notifyGame" type="checkbox"> Сообщить игрокам об обновлении</label>
-<div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button class="primary">Опубликовать игру</button></div></form>
-</main><script src="config.js?v=143"></script><script src="portal.js?v=149"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=149"></script><script src="manage.js?v=149"></script><script src="game-draft.js?v=134"></script></html>
+<div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button type="button" class="queue-jump">К очереди публикации ↑</button></div></form>
+</main><script src="config.js?v=143"></script><script src="portal.js?v=149"></script><script src="game-template.js?v=2"></script><script src="admin.js?v=150"></script><script src="manage.js?v=150"></script><script src="game-draft.js?v=150"></script><script src="admin-queue.js?v=150"></script></html>

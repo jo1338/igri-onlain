@@ -899,3 +899,20 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
   #games.grid .gbtns .fav:nth-child(3):last-child {grid-column:1/-1}
 }
 .admin #genre-error:not(:empty) {padding:7px; margin:6px 0; background:#fff1bd; color:#722d00; overflow-wrap:anywhere}
+
+/* Очередь публикации */
+.admin #publish-queue {margin:12px 0;background:#eef5ff;border:2px outset #fff;padding:12px;color:#102654}
+.admin .queue-bar,.admin .queue-row {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin .queue-bar {justify-content:space-between;font-size:16px}
+.admin #queue-count {display:inline-block;background:#123e88;color:white;padding:2px 8px}
+.admin #publish-all {min-height:38px;padding:6px 15px}
+.admin #publish-all:disabled {background:#ddd;color:#555;cursor:default}
+.admin #queue-status {margin:6px 0;font-weight:bold}
+.admin #queue-status.error {color:#991616}
+.admin #queue-list {margin:6px 0;padding-left:26px;max-height:330px;overflow:auto}
+.admin #queue-list li {border-top:1px solid #b6c7df;padding:6px 0}
+.admin #queue-list li::marker {color:#17498c;font-weight:bold}
+.admin .queue-row span {flex:1 1 220px;overflow-wrap:anywhere;white-space:pre-line}
+.admin .queue-row button {margin:0;min-height:32px}
+.admin #queue-list .removal {color:#991616}
+.admin .queue-jump {margin-left:auto}

@@ -117,6 +117,7 @@ field('reset-files').addEventListener('click',()=>saveGameDraft(true));
 field('restore-game').onclick = () => field('new-game').click();
 field('discard-game').onclick = () => {
   if (!confirm('Удалить черновик новой игры из этого браузера?')) return;
+  publishQueue.forgetGame();
   clearGameDraft();
   if (!current()) { loadGame(); gamePage('card'); }
 };
