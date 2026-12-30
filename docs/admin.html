@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; frame-src 'self'; media-src 'self' blob:; connect-src https://api.github.com https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/portal-data https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/itch-player; base-uri 'none'; form-action 'none'">
 <title>Управление играми • Igri Onlain</title>
-<link rel="stylesheet" href="style.css?v=151">
+<link rel="stylesheet" href="style.css?v=156">
 <main class="admin">
 <a href="./">← Igri Onlain</a>
 <h1>Igri Onlain :: Админка</h1>
@@ -133,10 +133,10 @@
 <details id="game-browser" open><summary>Поиск и список игр</summary>
 <input type="search" id="game-search" placeholder="Название, версия, жанр или поджанр" aria-label="Поиск игры для редактирования">
 <div class="ad-line"><label>Сортировка игр<select id="game-order"><option value="catalog">Как в каталоге</option><option value="title">По названию</option><option value="updated">Недавно обновлённые</option><option value="versions">Больше версий</option></select></label>
-<label>Показать<select id="game-filter"><option value="all">Все игры</option><option value="new">Со значком NEW!</option><option value="adult">Только 18+</option><option value="simple">Без поджанров</option><option value="cover">Без обложки</option></select></label></div>
+<label>Показать<select id="game-filter"><option value="all">Все игры</option><option value="vr">Для VR-шлема</option><option value="new">Со значком NEW!</option><option value="adult">Только 18+</option><option value="simple">Без поджанров</option><option value="cover">Без обложки</option></select></label></div>
 <small id="game-count" role="status"></small>
 <div id="game-list" role="group" aria-label="Игры каталога"></div></details>
-<div class="ad-line"><label>Сейчас редактируется<select id="game"></select></label><button type="button" id="new-game">+ Игра</button></div>
+<div class="ad-line"><label>Сейчас редактируется<select id="game"></select></label><button type="button" id="new-game">+ Игра</button><button type="button" id="new-vr">+ VR-игра</button></div>
 <div class="ad-line"><button type="button" id="go-files">Файлы выбранной игры</button><button type="button" id="add-build">+ Новая основная версия</button></div>
 <small>Чтобы обновить игру, выберите её выше и добавьте новую версию. Для отдельной игры нажмите «+ Игра».</small>
 </fieldset>
@@ -161,6 +161,11 @@
 <input id="genre-data" type="text" hidden>
 </fieldset>
 <fieldset id="game-devices"><legend>На чём можно играть</legend></fieldset>
+<div id="vr-help" hidden>
+<strong>Запуск в шлеме</strong>
+<p>Загрузи игру с поддержкой WebXR. Шлем откроет её на отдельной странице. Если есть режим для экрана, отметь и другие устройства.</p>
+<button type="button" id="vr-files">Выбрать файлы или ссылку</button>
+</div>
 
 <label>Описание<textarea id="description" rows="5" maxlength="1200" required></textarea></label>
 <label>Заменить обложку<input id="cover" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -196,6 +201,17 @@
 <small>Перед отправкой в GitHub браузер запутывает код JS и скрипты в HTML и привязывает их к адресу сайта. Сборку можно скачать. Храните оригиналы отдельно.</small>
 <p>Выбирайте только файлы игры в UTF-8 с относительными путями. Ресурсы будут публичными.</p>
 </fieldset>
+<fieldset id="vr-source" hidden>
+<legend>Запуск в VR-шлеме</legend>
+<label id="vr-entry-label" hidden>Стартовая страница для шлема<select id="vr-entry"></select></label>
+<label id="vr-url-label" hidden>Отдельная ссылка для шлема (необязательно)<input id="vr-url" type="text" inputmode="url" placeholder="https://…"></label>
+<small id="vr-destination" role="status"></small>
+<div id="vr-published" hidden>
+<a id="vr-launch" target="_blank" rel="noopener noreferrer">Открыть опубликованную игру ↗</a>
+<button type="button" id="vr-copy">Скопировать ссылку для шлема</button>
+</div>
+<small>Кнопка «В VR» откроет игру напрямую. Запрос на вход в VR должна показывать сама игра.</small>
+</fieldset>
 <button type="button" class="danger" id="delete-version" hidden>Удалить выбранную версию</button>
 <small id="only-version" hidden>Это единственная версия. Удалить всю игру можно в «Карточке».</small>
 </section><section id="message" hidden>
@@ -210,4 +226,4 @@
 <div id="game-review" role="status"></div>
 <label><input id="notifyGame" type="checkbox"> Сообщить игрокам об обновлении</label>
 <div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button type="button" class="queue-jump">К очереди публикации ↑</button></div></form>
-</main><script src="config.js?v=143"></script><script src="portal.js?v=149"></script><script src="game-template.js?v=3"></script><script src="admin.js?v=155"></script><script src="manage.js?v=151"></script><script src="game-draft.js?v=151"></script><script src="queue-store.js?v=151"></script><script src="admin-queue.js?v=151"></script></html>
+</main><script src="config.js?v=143"></script><script src="portal.js?v=156"></script><script src="game-template.js?v=3"></script><script src="admin.js?v=156"></script><script src="manage.js?v=151"></script><script src="game-draft.js?v=156"></script><script src="queue-store.js?v=151"></script><script src="admin-queue.js?v=156"></script></html>

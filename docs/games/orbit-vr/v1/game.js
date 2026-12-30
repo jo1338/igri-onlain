@@ -5,6 +5,7 @@
   const $=id=>document.getElementById(id);
   const canvas=document.querySelector('canvas'), menu=document.querySelector('main');
   const start=$('start'),vr=$('vr'),note=$('note'),pause=$('pause');
+  const originalTitle=$('title').cloneNode(true);
   const embedded=window.self!==window.top;
   if(embedded)$('home').hidden=true;
   let renderer;
@@ -233,7 +234,7 @@
     session=space=stage=layer=null;previous=null;
     vr.disabled=false;
     resize();lobby('ready');
-    $('title').textContent='Пульс орбиты VR';
+    $('title').replaceWith(originalTitle.cloneNode(true));
     $('rules').textContent='Собери как можно больше кристаллов за '+seconds+' секунд.';
     start.textContent='Играть на экране';
     cancelAnimationFrame(flatFrame);

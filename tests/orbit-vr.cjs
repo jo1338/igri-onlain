@@ -84,6 +84,8 @@ function headset(){
     assert.equal(await p.inputValue('#device'),'');
     await p.locator('#games .vr-launch').click();
     await p.waitForURL(game);
+    assert.equal(await p.textContent('#title'),'Пульс орбиты');
+    assert.equal(await p.title(),'Пульс орбиты · IgriOnlain');
     assert.equal(await p.locator('#vr').isVisible(),false);
     await p.click('#start');await p.mouse.click(480,300);
     assert.match(await p.textContent('#score'),/Счёт\s+1/);
@@ -134,6 +136,7 @@ function headset(){
     assert.match(result.finished,/Ещё раунд/);
     assert.match(result.gaze,/Счёт\s+1\s+\//);
     assert.equal(result.error,0);
+    assert.equal(await p.textContent('#title'),'Пульс орбиты');
     await p.click('#start');
     assert.deepEqual(errors,[]);
     console.log('OK: portal, desktop, mobile, headset entry, denial, stereo, ray, pause, gaze, exit');

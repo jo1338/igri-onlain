@@ -144,6 +144,7 @@ function reviewGame() {
   else if(files) hints.push('Обфускация и привязка к сайту включены');
   else if(!existing || existing.link) hints.push('Выберите HTML, папку или ссылку.');
   else hints.push('Файлы игры не меняются');
+  if(field('device-vr').checked) hints.push('VR-шлем · прямой запуск');
   if(field('notifyGame').checked) hints.push('Будет отправлено уведомление');
   if(field('removeAlert').checked) hints.push('Предыдущее сообщение будет удалено');
   const dates={};
@@ -179,6 +180,7 @@ function loadVersion() {
     try { displayPath=decodeURIComponent(displayPath); } catch {}
   }
   field('version-path').textContent = displayPath || 'Новая версия получит отдельную папку в games/.';
+  field('vr-url').defaultValue = field('vr-url').value = version?.vrUrl || '';
   clearFiles();
   field('by-link').defaultChecked = field('by-link').checked = !!version?.link;
   field('link-window').defaultChecked = field('link-window').checked = version?.link?.newWindow !== false;
@@ -202,6 +204,44 @@ const deviceInputs = Object.entries(deviceNames).map(([key,name]) => {
 const deviceIds = deviceInputs.map(input=>input.id);
 function selectedDevices() {
   return deviceInputs.filter(input=>input.checked).map(input=>input.value);
+}
+function showVRSource() {
+  const enabled=field('device-vr').checked;
+  const linked=field('by-link').checked;
+  field('vr-help').hidden=field('vr-source').hidden=!enabled;
+  field('vr-url-label').hidden=!linked;
+  field('vr-entry-label').hidden=linked || !field('folder').files.length || field('vr-entry').options.length<3;
+  if (!enabled) return;
+  const existing=current()?.versions[selectedVersion];
+  const published=headsetAddress(existing);
+  const pending=hasEdits(['by-link','html','folder','link-url','vr-url']);
+  field('vr-published').hidden=!published || pending;
+  field('vr-copy').textContent='Скопировать ссылку для шлема';
+  if (published && !pending) field('vr-launch').href=new URL(published,'https://jo13337.github.io/igri-onlain/').href;
+  else field('vr-launch').removeAttribute('href');
+  let label;
+  if (linked) {
+    label=field('vr-url').value.trim() || 'Основная ссылка игры. Для шлема нужен прямой адрес по HTTPS.';
+  } else if (field('folder').files.length) {
+    label=field('vr-entry').value || field('entry').value || 'Выберите стартовую страницу.';
+  } else if (field('html').files.length) label=field('html').files[0].name;
+  else if (existing && !existing.link) {
+    label=headsetAddress(existing);
+    try { label=decodeURIComponent(label); } catch {}
+  } else label='Выберите HTML или папку с готовой WebXR-игрой.';
+  field('vr-destination').textContent='В шлеме → '+label;
+}
+field('vr-copy').onclick=async()=>{
+  const url=field('vr-launch').href;
+  if(!url)return;
+  try {
+    await navigator.clipboard.writeText(url);
+    if (field('vr-launch').href===url) field('vr-copy').textContent='Ссылка скопирована';
+  }catch { prompt('Скопируйте ссылку для шлема',url); }
+};
+for(const id of ['device-vr','vr-entry','entry','vr-url','link-url']){
+  field(id).addEventListener('input',showVRSource);
+  field(id).addEventListener('change',showVRSource);
 }
 function genreLibrary() {
   const library = new Map();
@@ -437,16 +477,17 @@ function renderGamePicker() {
   if(order==='versions') entries.sort((a,b)=>b.game.versions.length-a.game.versions.length);
   entries.forEach(({game,index})=>{
     if(filter==='new' && !game.isNew || filter==='adult' && !isRestrictedGame(game) ||
+       filter==='vr' && !gameDevices(game).includes('vr') ||
        filter==='simple' && gameGenres(game).some(g=>g.subgenres.length) ||
        filter==='cover' && game.cover) return;
     const title = plainText(game.title);
-    const search = normalize([title,game.folder,...game.versions.map(v=>v.name),...gameGenres(game).flatMap(g=>[g.name,...g.subgenres])].join(' '));
+    const search = normalize([title,game.folder,...gameDevices(game).map(k=>deviceNames[k]),...game.versions.map(v=>v.name),...gameGenres(game).flatMap(g=>[g.name,...g.subgenres])].join(' '));
     if (!terms.every(term=>search.includes(term))) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = title + (isRestrictedGame(game)?' · 18+':'');
     const meta=document.createElement('small');
-    meta.textContent=[game.versions[defaultIndex(game)]?.name,'версий '+game.versions.length,displayDate(game.updatedOn||'')].filter(Boolean).join(' · ');
+    meta.textContent=[game.versions[defaultIndex(game)]?.name,'версий '+game.versions.length,gameDevices(game).includes('vr')?'VR-шлем':'',displayDate(game.updatedOn||'')].filter(Boolean).join(' · ');
     button.append(meta);
     button.title = title;
     button.setAttribute('aria-pressed',String(selectedGame===String(index)));
@@ -605,6 +646,7 @@ function showGameSource() {
   field('link-source').hidden = !linked;
   field('file-source').hidden = linked;
   field('link-url').required = linked;
+  showVRSource();
 }
 field('by-link').onchange = showGameSource;
 
@@ -673,6 +715,8 @@ function clearFiles() {
   field('html').value = '';
   field('folder').value = '';
   field('entry').replaceChildren();
+  field('vr-entry').replaceChildren();
+  showVRSource();
   field('entry-label').hidden = true;
   field('file-info').textContent = selectedVersion === 'new'
     ? 'Выберите HTML или папку.' : 'Оставьте оба поля пустыми, чтобы сохранить текущие файлы.';
@@ -704,6 +748,8 @@ function chooseFiles(event) {
   const folder = event.target.id === 'folder';
   if (event.target.files.length) field(folder ? 'html' : 'folder').value = '';
   const entry = field('entry');
+  const headset=field('vr-entry');
+  headset.replaceChildren(new Option('Как на экране',''));
   entry.replaceChildren();
   field('entry-label').hidden = true;
   try {
@@ -720,11 +766,17 @@ function chooseFiles(event) {
     const preferred = pages.find(item=>/^index\.html?$/i.test(item.path)) ||
       pages.find(item=>/\/index\.html?$/i.test(item.path)) || pages[0];
     for (const item of pages) entry.add(new Option(item.path,item.path));
+    const old=current()?.versions[selectedVersion]?.vrFile;
+    for (const item of pages) {
+      const encoded=item.path.split('/').map(encodeURIComponent).join('/');
+      headset.add(new Option(item.path,item.path,false,old?.split('/').slice(3).join('/')===encoded));
+    }
     entry.value = preferred.path;
     field('entry-label').hidden = !field('folder').files.length;
     const size = files.reduce((sum,item)=>sum+item.file.size,0);
     field('file-info').textContent = 'К публикации: '+files.length+' файл(ов), '+(size/1048576).toFixed(2)+' МБ.';
   } catch (error) { field('file-info').textContent = error.message; }
+  finally { showVRSource(); }
 }
 field('reset-files').onclick = clearFiles;
 field('html').onchange = chooseFiles;
@@ -756,6 +808,18 @@ async function prepareGameFiles(files) {
   }
 }
 async function uploadGame(tree,version,game,all) {
+  const vr=game.devices.includes('vr');
+  if (field('by-link').checked) {
+    const url=field('vr-url').value.trim();
+    if (vr && url && !headsetAddress({link:{},vrUrl:url})) {
+      gamePage('files');
+      field('vr-url').focus();
+      throw Error('Для VR укажите прямую ссылку https:// без логина и пароля.');
+    }
+    if (vr && url) version.vrUrl=url;
+    else delete version.vrUrl;
+    delete version.vrFile;
+  }
   if (version.link && field('by-link').checked && game.title===current()?.title &&
       !hasEdits(['link-site','link-url','link-window'])) return;
   const link = field('by-link').checked ? await gameLink() : null;
@@ -788,6 +852,8 @@ async function uploadGame(tree,version,game,all) {
     return;
   }
   delete version.link;
+  delete version.vrUrl;
+  delete version.vrFile;
   if (field('html').files.length) {
     version.file = address+'index.html';
     tree.push(await upload(files[0].file,base+'/index.html',true));
@@ -795,6 +861,11 @@ async function uploadGame(tree,version,game,all) {
   }
   const entry = field('entry').value;
   if (!files.some(item=>item.path===entry && isPage(item))) throw Error('Выберите стартовую страницу.');
+  const vrEntry=field('vr-entry').value;
+  if (vr && vrEntry && vrEntry!==entry) {
+    if (!files.some(item=>item.path===vrEntry && isPage(item))) throw Error('Выберите стартовую страницу для шлема.');
+    version.vrFile=address+vrEntry.split('/').map(encodeURIComponent).join('/');
+  }
   const cover = files.find(item=>/^cover\.(png|jpe?g|webp)$/i.test(item.path));
   if (!game.cover && cover) game.cover = address+encodeURIComponent(cover.path);
   version.file = address+entry.split('/').map(encodeURIComponent).join('/');
@@ -859,6 +930,13 @@ async function publish(job) {
   };
   if (job) await publishQueue.uploadOthers(job,game,uploadVersion);
   await uploadVersion(version);
+  if (game.devices.includes('vr')) {
+    const invalid=game.versions.find(v=>!headsetAddress(v));
+    if (invalid) {
+      gamePage('files');
+      throw Error('Для VR в версии «'+invalid.name+'» нужна страница игры или ссылка https://.');
+    }
+  }
   for (const message of [game.alert,...(game.alertHistory || [])]) {
     if (message && moved.has(message.versionFile)) message.versionFile = moved.get(message.versionFile);
   }
@@ -1960,7 +2038,7 @@ function gamePage(id) {
   field('next-files').hidden = id!=='card';
 }
 for (const button of field('game-nav').children) button.onclick = () => gamePage(button.dataset.page);
-field('go-files').onclick = field('next-files').onclick = ()=>{
+field('vr-files').onclick = field('go-files').onclick = field('next-files').onclick = ()=>{
   gamePage('files');
   field('version').focus();
 };
@@ -1983,6 +2061,17 @@ for (const id of ['game','version']) {
     if (input.value==='new') field(id==='game'?'title':'name').focus();
   };
 }
+field('new-vr').onclick=()=>{
+  field('new-game').click();
+  if (selectedGame!=='new') return;
+  gamePage('card');
+  if (!field('device-vr').checked) {
+    const fresh=!field('title').value && !field('description').value && !field('name').value;
+    if (fresh) field('device-pc').checked=false;
+    field('device-vr').click();
+  }
+  field('title').focus();
+};
 let coverUrl;
 function showCover() {
   if (coverUrl) URL.revokeObjectURL(coverUrl);

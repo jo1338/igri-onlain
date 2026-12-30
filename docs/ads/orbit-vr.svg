@@ -12,6 +12,5 @@
   <path fill="#ec3944" d="M106 96L120 160L169 84Z"/>
   <path stroke="#7cffff" stroke-width="7" fill="none" d="M76 83C-22 138 92 145 184 90Q233 58 151 63"/>
   <path fill="#fff" d="M47 24L50 37L61 40L50 43L47 56L44 43L33 40L44 37ZM194 97L197 108L209 111L197 114L194 125L191 114L180 111L191 108Z"/>
-  <rect x="147" y="9" width="72" height="40" rx="9" fill="#65ffff"/>
-  <text x="183" y="40" font-family="Arial,sans-serif" font-size="32" font-weight="900" text-anchor="middle" fill="#1a0844">VR</text>
+  <path fill="#77ffff" d="M180 17L184 31L198 35L184 39L180 53L176 39L162 35L176 31Z"/>
 </svg>

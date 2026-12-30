@@ -551,6 +551,14 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
 .device-tags .device-phone {background:#e5f9dc;border-color:#71a763;color:#205519}
 .device-tags .device-vr {background:#f3e5ff;border-color:#ad82cb;color:#602584}
 #game-devices label {display:inline-block;margin:4px 14px 4px 0}
+.admin #new-vr,.admin #vr-files {background:linear-gradient(#7049bd,#321c7d);border:2px outset #b59ce6;color:white;padding:6px 12px;font-weight:bold}
+.admin #vr-help,.admin #vr-source {background:linear-gradient(115deg,#f4f0ff,#e1f4ff);border:1px solid #9b91d7;border-left:4px solid #5438aa;padding:10px;color:#211753;overflow-wrap:anywhere}
+.admin #vr-help p {margin:5px 0}
+.admin #vr-source label {margin:5px 0}
+.admin #vr-source small {display:block;line-height:1.45;margin:4px 0}
+.admin #vr-destination {font-weight:bold;color:#36288a}
+.admin #vr-published {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.admin #vr-published button {margin:0}
 
 /* Каталог и панели действий */
 .toolbar,.btnrow {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}

@@ -9,7 +9,7 @@ const publishQueue = (() => {
   const gameKey = game=>'game:'+(game?.id ?? '+');
   const cardFields = ['title','description','createdOn','updatedOn','isNew','game-adult',
     ...deviceIds,'cover','notifyGame','removeAlert','gameMessage','game-notice-time'];
-  const sourceFields = ['by-link','link-site','link-url','link-window','html','folder'];
+  const sourceFields = ['by-link','link-site','link-url','link-window','vr-url','html','folder'];
   const names = {title:'название',description:'описание',createdOn:'дата создания',updatedOn:'дата обновления',
     isNew:'NEW!', 'game-adult':'18+',cover:'обложка',notifyGame:'уведомление',removeAlert:'удаление уведомления',
     gameMessage:'текст уведомления','game-notice-time':'дата уведомления'};
@@ -41,13 +41,17 @@ const publishQueue = (() => {
     if (old?.conflict) return;
     const versions = new Map(old?.versions);
     const edit = changes(['name','caption',...sourceFields]);
-    if (edit.folder) edit.entry = field('entry').value;
+    if (edit.folder) {
+      edit.entry = field('entry').value;
+      edit['vr-entry'] = field('vr-entry').value;
+    }
     if (Object.keys(edit).length) versions.set(selectedVersion,edit);
     else versions.delete(selectedVersion);
     const values = changes(cardFields);
     const genres = hasEdits(['genre-data']) ? genreRows() : null;
     const primary = field('primary').value;
     const details = new Set(Object.keys(values).map(id=>names[id] || 'устройства'));
+    if ('device-vr' in values) details.add(values['device-vr']?'VR включён':'VR выключен');
     if (game && 'title' in values) {
       details.delete('название');
       details.add('название → '+plainText(values.title));
@@ -57,7 +61,8 @@ const publishQueue = (() => {
     for (const [id,v] of versions) {
       const label = game?.versions[id]?.name || 'новая';
       const parts = [v.name!==undefined?'→ '+v.name:'',v.caption!==undefined?'подпись':'',
-        v.html || v.folder?'файлы':'',Object.keys(v).some(k=>k.includes('link'))?'ссылка':''];
+        v.html || v.folder?'файлы':'',Object.keys(v).some(k=>k.includes('link'))?'ссылка':'',
+        v['vr-entry']?'VR → '+v['vr-entry']:'vr-url' in v?'ссылка VR':''];
       details.add('версия '+label+' '+parts.filter(Boolean).join(', '));
     }
     if (!details.size) { jobs.delete(key); return; }
@@ -78,11 +83,12 @@ const publishQueue = (() => {
     loadVersion();
     const values = job?.versions.get(id);
     if (values) {
-      const {entry,...rest} = values;
+      const {entry,'vr-entry':vrEntry,...rest} = values;
       fill(rest);
       if (values.folder || values.html) {
         chooseFiles({target:field(values.folder?'folder':'html')});
         if (entry) field('entry').value = entry;
+        if (vrEntry!==undefined) field('vr-entry').value = vrEntry;
       }
       showGameSource();
     }

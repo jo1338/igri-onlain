@@ -4,7 +4,7 @@
 const draftKey = 'igri:admin:new-game';
 const draftPaths = new WeakMap();
 const draftFields = ['title','createdOn','updatedOn','genre-data','game-adult','description','isNew',...deviceIds,'name','caption',
-  'by-link','link-site','link-url','link-window','entry','notifyGame','gameMessage','game-notice-time'];
+  'by-link','link-site','link-url','link-window','entry','vr-entry','vr-url','notifyGame','gameMessage','game-notice-time'];
 const draftUploads = ['html','folder','cover'];
 let draftDatabase, restoringDraft = false;
 
@@ -101,6 +101,8 @@ async function restoreGameDraft() {
       const source = field('folder').files.length ? field('folder') : field('html');
       if (source.files.length) chooseFiles({target:source});
       if (draft.values.entry) field('entry').value = draft.values.entry;
+      if (draft.values['vr-entry']!==undefined) field('vr-entry').value=draft.values['vr-entry'];
+      showVRSource();
       showCover();
     }
     draftStatus('✎ Восстановлен черновик новой игры. Проверьте его перед публикацией.');

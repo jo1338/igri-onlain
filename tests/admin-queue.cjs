@@ -8,6 +8,7 @@ const catalog = require('../docs/catalog.json');
 const base = 'http://localhost/igri-onlain/';
 const repo = 'https://api.github.com/repos/jo13337/igri-onlain';
 const commits = [], errors = [];
+const uploads=[];
 let head = 'start', tree, pending, failAt = 2;
 
 async function github(route,pathname) {
@@ -15,7 +16,10 @@ async function github(route,pathname) {
   const data = req.postDataJSON();
   const ok = json=>route.fulfill({json});
   if (!pathname) return ok({permissions:{admin:true,push:true}});
-  if (pathname==='/git/blobs') return ok({sha:'blob'});
+  if (pathname==='/git/blobs') {
+    if (data.encoding==='base64') uploads.push(Buffer.from(data.content,'base64').toString());
+    return ok({sha:'blob'});
+  }
   if (pathname==='/git/ref/heads/main') return ok({object:{sha:head}});
   if (pathname.startsWith('/contents/docs/')) {
     const file = pathname.slice('/contents/docs/'.length);
@@ -245,6 +249,77 @@ async function test(browser) {
   await send();
   await count(0);
   assert.equal(snapshot(11,'content').gallery[0].title,'Проверка фото');
+  await p.click('#showGames');
+  await p.click('#new-vr');
+  assert.ok(await p.isChecked('#device-vr'));
+  assert.equal(await p.isChecked('#device-pc'),false);
+  await p.check('#device-pc');
+  await p.fill('#title','Aurora');
+  await p.fill('#description','Игра для шлема');
+  await p.selectOption('#genre-rows select','Аркада');
+  await p.click('#vr-files');
+  await p.locator('#folder').evaluate(node=>{
+    const data=new DataTransfer();
+    for (const [file,html] of [['index.html','<title>Screen</title>'],['vr/Мой мир.html',
+        '<button id="start">Start</button><script>document.querySelector("#start").onclick=()=>navigator.xr.requestSession("immersive-vr")</script>']]) {
+      const item=new File([html],file.split('/').pop(),{type:'text/html'});
+      Object.defineProperty(item,'webkitRelativePath',{value:'Aurora/'+file});
+      data.items.add(item);
+    }
+    node.files=data.files;
+    node.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  await p.selectOption('#vr-entry','vr/Мой мир.html');
+  assert.match(await p.textContent('#queue-list'),/Мой мир/);
+  await reopen();
+  await p.selectOption('#game','new');
+  await p.click('#go-files');
+  assert.equal(await p.inputValue('#vr-entry'),'vr/Мой мир.html');
+  assert.equal(await p.inputValue('#entry'),'index.html');
+  await send();
+  await count(0);
+  const custom=snapshot(13).at(-1);
+  assert.deepEqual(custom.devices,['pc','vr']);
+  const build=custom.versions[0];
+  assert.equal(build.file,'games/Aurora/v1/index.html');
+  assert.equal(decodeURIComponent(build.vrFile),'games/Aurora/v1/vr/Мой мир.html');
+  assert.equal(await p.getAttribute('#vr-launch','href'),'https://jo13337.github.io/igri-onlain/'+build.vrFile);
+  const vrPage=uploads.find(text=>text.includes('<button id="start">Start</button>'));
+  assert.ok(vrPage);
+  const headset=await ctx.newPage();
+  await headset.addInitScript(()=>{
+    Object.defineProperty(navigator,'userAgent',{value:'OculusBrowser Quest 3'});
+    Object.defineProperty(navigator,'xr',{value:{requestSession:mode=>window.xrMode=mode}});
+  });
+  await headset.route(base+'catalog.json*',route=>route.fulfill({json:[custom]}));
+  await headset.route(base+build.vrFile,route=>route.fulfill({contentType:'text/html',body:vrPage}));
+  await headset.goto(base+'index.html');
+  await headset.click('#games .play');
+  await headset.waitForURL(base+build.vrFile);
+  await headset.click('#start');
+  assert.equal(await headset.evaluate(()=>window.xrMode),'immersive-vr');
+  await headset.close();
+  await p.click('#new-vr');
+  await p.fill('#title','Satellite');
+  await p.fill('#description','Ссылка на WebXR');
+  await p.selectOption('#genre-rows select','Аркада');
+  await p.click('#vr-files');
+  await p.fill('#name','v1');
+  await p.check('#by-link');
+  await p.fill('#link-url','https://example.com/game');
+  await p.fill('#vr-url','http://example.com/vr');
+  await send();
+  await count(1);
+  assert.match(await p.textContent('#queue-status'),/https:/);
+  await p.fill('#vr-url','https://example.com/vr');
+  await reopen();
+  await send();
+  await count(0);
+  const linked=snapshot(14).at(-1);
+  assert.equal(linked.versions[0].vrUrl,'https://example.com/vr');
+  assert.equal(await p.getAttribute('#vr-launch','href'),'https://example.com/vr');
+  assert.equal(linked.versions[0].link.url,'https://example.com/game');
+  assert.deepEqual(linked.devices,['vr']);
   assert.deepEqual(errors,[]);
   console.log('OK: очередь, версии, жанры, отмена, разделы, реклама, повтор после ошибки');
 }

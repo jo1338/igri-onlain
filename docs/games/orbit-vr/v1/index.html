@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Пульс орбиты VR · IgriOnlain</title>
+<title>Пульс орбиты · IgriOnlain</title>
 <link rel="icon" href="../../../ads/orbit-vr.svg">
 <style>
 *{box-sizing:border-box}
@@ -19,7 +19,6 @@ header strong{color:#ffdb80}
 main{text-align:center;align-self:center;justify-self:center;width:min(96%,640px);text-shadow:0 2px 5px #000}
 h1{font:italic 1000 clamp(28px,7vmin,68px)/.98 Arial,sans-serif;margin:0;letter-spacing:-.045em;text-transform:uppercase;text-shadow:0 3px #844dea,0 5px #341474,0 8px 24px #050322}
 h1 span{color:#80ffff}
-h1 b{font-size:.46em;vertical-align:top;color:#ffcd58;letter-spacing:0}
 p{margin:16px auto;font-weight:600;text-wrap:balance}
 button{font:bold 16px system-ui;border-radius:8px;border:1px solid white;background:#222048;box-shadow:0 3px 0 #522d9d;padding:11px 19px;cursor:pointer}
 button:hover,button:focus-visible{outline:3px solid white;outline-offset:3px}
@@ -39,13 +38,13 @@ footer{grid-row:3;color:#dcdeff;font-size:12px;background:linear-gradient(transp
 <canvas aria-label="Игровое поле с кристаллами"></canvas>
 <header><a href="../../../#games" id="home">‹ IgriOnlain</a><strong id="score">ОРБИТА / 01</strong><button id="pause" hidden>Пауза</button></header>
 <main>
-<h1 id="title">Пульс <span>орбиты</span> <b>VR</b></h1>
+<h1 id="title">Пульс <span>орбиты</span></h1>
 <p id="rules">Собери как можно больше кристаллов за 45 секунд.</p>
 <nav><button id="vr">Войти в VR</button><button id="start">Играть на экране</button></nav>
 <div id="note" role="status">Проверяем подключение шлема…</div>
 </main>
 <footer><span id="help">Клик или касание по кристаллу</span><span id="best"></span></footer>
 <script src="scene.js"></script>
-<script src="game.js"></script>
+<script src="game.js?v=156"></script>
 </body>
 </html>

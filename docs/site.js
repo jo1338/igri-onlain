@@ -350,9 +350,7 @@ let returnHash='', returnControl;
 // WebXR запускается в отдельном документе. Для обычных игр сохраняем изоляцию iframe.
 function vrURL(game) {
   if (!gameDevices(game).includes('vr') || game.file==='about:blank' || isPreview) return '';
-  const link=gameLinkFor(game);
-  if (link) return link.page && safeLink(link.page) ? link.page : link.url;
-  return /^games\//.test(game.file) ? game.file : '';
+  return headsetAddress(game.versions.find(v=>v.file===game.file));
 }
 // Изолированный плеер получает только данные конкретной встроенной игры.
 const chessKeys = new Set([
@@ -459,7 +457,7 @@ function play(g, {inline=false, count=false, headset=false}={}) {
   }
 
   const immersive=vrURL(g);
-  if (immersive && (headset || (onHeadset && !inline))) {
+  if (immersive && (headset || gameDevices(g).length===1 || (onHeadset && !inline))) {
     if (location.hash.startsWith('#play=')) location.replace(immersive);
     else location.assign(immersive);
     return;
@@ -723,9 +721,10 @@ function card(g) {
   if (g.file === "about:blank") pb.textContent = "После публикации";
   if (BUTTONS.cardNewWindow !== false && g.file !== "about:blank") {
     const link = gameLinkFor(g);
-    const opensWindow = link && link.newWindow !== false;
+    const directVR = immersive && (onHeadset || gameDevices(g).length===1);
+    const opensWindow = !directVR && link && link.newWindow !== false;
     var nb = el("a", "fav", opensWindow ? "На сайте" : "↗ в окне");
-    nb.href = link?.page && safeLink(link.page) ? link.page : link?.url || g.file;
+    nb.href = directVR ? immersive : link?.page && safeLink(link.page) ? link.page : link?.url || g.file;
     if (opensWindow) {
       nb.onclick = e => { e.preventDefault(); play(g,{inline:true}); };
     } else {

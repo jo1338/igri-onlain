@@ -5,6 +5,21 @@ function gameDevices(game) {
   return Object.keys(deviceNames).filter(key => (game?.devices || ['pc']).includes(key));
 }
 
+// Отдельный вход в шлеме относится к выбранной версии, а не ко всей игре.
+function headsetAddress(version) {
+  if (!version) return '';
+  if (version.link) {
+    const url=version.vrUrl || version.link.page || version.link.url;
+    return /^https:\/\//i.test(url) && safeLink(url) ? url : '';
+  }
+  const file=version.vrFile || version.file;
+  if (!/^games\//.test(file)) return '';
+  try {
+    const root=new URL('games/',document.baseURI);
+    return new URL(file,document.baseURI).href.startsWith(root.href) ? file : '';
+  } catch { return ''; }
+}
+
 // Только эти маркеры создают элементы. HTML пользователя остаётся текстом.
 const textFormats = [
   ['Ж','Жирный','**','b'], ['К','Курсив','[i]','i'],
