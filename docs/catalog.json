@@ -223,5 +223,32 @@
     ],
     "createdOn": "2026-12-23",
     "updatedOn": "2026-12-28"
+  },
+  {
+    "id": "orbit-vr",
+    "title": "Пульс орбиты VR",
+    "genre": "Аркада",
+    "description": "Собирай кристаллы над неоновым городом. В шлеме целься контроллером или взглядом, на экране нажимай на кристаллы. Раунд длится 45 секунд.",
+    "versions": [
+      {
+        "name": "v1",
+        "file": "games/orbit-vr/v1/index.html",
+        "caption": ""
+      }
+    ],
+    "cover": "ads/orbit-vr.svg",
+    "isNew": true,
+    "folder": "orbit-vr",
+    "defaultFile": "games/orbit-vr/v1/index.html",
+    "devices": ["pc", "phone", "vr"],
+    "adult": false,
+    "genres": [
+      {
+        "name": "Аркада",
+        "subgenres": ["На реакцию", "WebXR"]
+      }
+    ],
+    "createdOn": "2026-12-30",
+    "updatedOn": "2026-12-30"
   }
 ]

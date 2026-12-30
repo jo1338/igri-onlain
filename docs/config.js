@@ -53,7 +53,7 @@ const BUTTONS = {
 const SETTINGS = {
   width: 1000,               /* ширина сайта, px */
   perPage: 12,               /* игр на странице */
-  defaultSort: "new",        /* new | old | az | pop | rate */
+  defaultSort: "new",        /* new | updated | old | az | pop | devices | rate | recent | favorites */
   defaultView: "list",       /* list | grid */
   top10Count: 10,
   favMax: 15,                /* сколько избранных показывать справа */

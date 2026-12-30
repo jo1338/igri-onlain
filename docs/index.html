@@ -10,7 +10,7 @@
 <meta property="og:title" content="igriOnlain - Лучшие мини игры онлайн БЕСПЛАТНО!!!">
 <meta property="og:description" content="IgriOnlain - бесплатные мини-игры прямо в браузере. Без регистрации и СМС.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=152">
+<link rel="stylesheet" href="style.css?v=155">
 </head>
 <body class="portal-home">
 <canvas id="skyline" aria-hidden="true"></canvas>
@@ -19,7 +19,7 @@
 <div id="weather-fx" aria-hidden="true"></div>
 
 <div id="wrap">
-  <div class="win">▣ &nbsp; <b id="window-title">IgriOnlain.exe — Домашняя страничка</b> v1.0.4 <span>_ ▣ ×</span></div>
+  <div class="win">▣ &nbsp; <b id="window-title">IgriOnlain.exe — Домашняя страничка</b> v1.0.5 <span>_ ▣ ×</span></div>
 
   <!-- ВЕРХНЯЯ ПОЛОСКА -->
   <div class="topbar" data-block="topbar">
@@ -170,6 +170,8 @@
             <option value="pop">По запускам</option>
             <option value="devices">Больше устройств</option>
             <option value="rate">По общей оценке</option>
+            <option value="recent">Недавние сверху</option>
+            <option value="favorites">Избранное сверху</option>
           </select>
         </div>
         <div class="btnrow">
@@ -192,7 +194,10 @@
         </dialog>
         <div class="tabs" id="tabs" data-block="tabs"></div>
         <div id="subgenres" data-block="tabs" aria-label="Поджанры" hidden></div>
-        <div id="found" aria-live="polite" class="found"></div>
+        <div class="result-bar">
+          <div id="found" aria-live="polite" class="found"></div>
+          <button type="button" id="clear-filters" hidden>Снять фильтры ×</button>
+        </div>
 
         <div id="games"><i>Загрузка игр...</i></div>
         <div id="pager" class="pager"></div>
@@ -308,10 +313,10 @@
   <form id="chat-form"><input aria-label="Сообщение боту" id="chat-line" maxlength="90" autocomplete="off" placeholder="Напиши боту…"><button class="btn">Отправить</button></form>
   <small>Локальный бот. Сообщения остаются на этой вкладке.</small>
 </dialog>
-<div id="player-bg">
+<div id="player-bg" role="dialog" aria-modal="true" aria-labelledby="player-title">
   <div id="player">
     <div class="popup-bar">
-      <span><span id="player-title">Игра</span> <button id="copy-game" type="button">Ссылка</button></span>
+      <span><span id="player-title">Игра</span> <button id="copy-game" type="button">Ссылка</button> <a id="player-vr" class="vr-launch" hidden>В VR</a></span>
       <span class="pbtns">
         <button class="btn btn-s" id="player-fav" data-btn="playerFav">☆ В избранное</button>
         <button class="btn btn-s" id="player-reload" data-btn="playerReload">↻ Заново</button>
@@ -349,6 +354,6 @@
 <script src="seasons.js?v=115"></script>
 
 <script src="backdrop.js?v=154"></script>
-<script src="site.js?v=152"></script>
+<script src="site.js?v=155"></script>
 </body>
 </html>

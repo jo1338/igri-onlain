@@ -234,6 +234,7 @@ var state = {
   sort: prefs.sort || SETTINGS.defaultSort,
   view: prefs.view || SETTINGS.defaultView
 };
+if ($('sort').options && ![...$('sort').options].some(o=>o.value===state.sort)) state.sort=SETTINGS.defaultSort;
 $("sort").value = state.sort;
 const plays = Object.create(null);
 const playProject = document.querySelector('meta[name="vote-project"]').content;
@@ -245,10 +246,10 @@ let subsCollapsed = !!prefs.subsCollapsed;
 let requireAllSubs = false;
 let subQuery = '';
 function playCount(id) {
-  return plays[id] ?? (isPreview ? '—' : '…');
+  return plays[id] ?? (isPreview || !playProject ? '—' : '…');
 }
 async function syncPlays(game) {
-  if (isPreview) return;
+  if (isPreview || !playProject) return;
   try {
     const response = await fetch(playEndpoint,{
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'plays',game}),
@@ -278,7 +279,10 @@ function savedFavorites() {
 }
 var favs = savedFavorites();
 window.addEventListener('storage', event => {
-  if (!event.key || ['io_last','io_recent','io_recent_files'].includes(event.key)) refreshHistory();
+  if (!event.key || ['io_last','io_recent','io_recent_files'].includes(event.key)) {
+    refreshHistory();
+    if (event.key==='io_recent' && state.sort==='recent') renderList();
+  }
   if (!isPreview && (!event.key || event.key==='io_adult')) {
     if (!load('io_adult',false)) hideAdult();
     else { rememberAdult = true; setAdultInbox(true); renderAll(); }
@@ -312,7 +316,8 @@ function refreshCatalog(next,data) {
     return;
   }
   const previous = new Map(cards.map(g=>[g.id,g]));
-  if (currentGame && !next.some(g=>g.id===currentGame.id && isRestrictedGame(g)===isRestrictedGame(currentGame))) closePlayer();
+  if (currentGame && !next.some(g=>g.id===currentGame.id && isRestrictedGame(g)===isRestrictedGame(currentGame) &&
+      g.versions.some(v=>v.file===currentGame.file))) closePlayer();
   cards = next.map((game,index)=>{
     const card = makeCard(game,index);
     const old = previous.get(game.id);
@@ -341,15 +346,32 @@ function getGame(id) { for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id ==
 
 /* ---------- плеер ---------- */
 var currentFile = "", currentGame = null;
-// Изолированный плеер передаёт только настройки и рекорды комплектных шахмат.
+let returnHash='', returnControl;
+// WebXR запускается в отдельном документе. Для обычных игр сохраняем изоляцию iframe.
+function vrURL(game) {
+  if (!gameDevices(game).includes('vr') || game.file==='about:blank' || isPreview) return '';
+  const link=gameLinkFor(game);
+  if (link) return link.page && safeLink(link.page) ? link.page : link.url;
+  return /^games\//.test(game.file) ? game.file : '';
+}
+// Изолированный плеер получает только данные конкретной встроенной игры.
 const chessKeys = new Set([
   'jojochess', 'jojochess-aim', 'jojochess_ac', 'jojochess-d2-diff',
   'jojochess-d2-easy', 'jojochess-d2-normal', 'jojochess-d2-hard', 'jojochess-d2-elite'
 ]);
 window.addEventListener('message', event => {
-  if (event.source !== $('player-frame').contentWindow || currentGame?.id !== 'chess' || isPreview) return;
+  if (event.source !== $('player-frame').contentWindow || !currentGame || isPreview) return;
   const port = event.ports[0];
-  if (event.data !== 'jojochess-storage' || !port) return;
+  if (!port) return;
+  if (currentGame.id==='orbit-vr' && currentFile==='games/orbit-vr/v1/index.html' && event.data==='orbit-score') {
+    const record=()=>Math.max(0,load('orbit-best',0));
+    port.postMessage(record());
+    port.onmessage=({data})=>{
+      if (currentGame?.id==='orbit-vr' && Number.isSafeInteger(data) && data>record()) save('orbit-best',data);
+    };
+    return;
+  }
+  if (currentGame.id !== 'chess' || event.data !== 'jojochess-storage') return;
   const values = {};
   for (const key of chessKeys) values[key] = portalStorage.get(key);
   port.onmessage = ({data}) => {
@@ -399,6 +421,7 @@ $('clear-recent').onclick = () => {
   save('io_recent_files',{});
   save('io_last','');
   refreshHistory();
+  if(state.sort==='recent')renderList();
 };
 refreshHistory();
 var tips = ["Разогнали мышку до 120 км/ч.", "Лишние пиксели удалены.", "Скачано 2 кг оперативной памяти.", "Дальше только с горки."];
@@ -418,7 +441,7 @@ function openGameWindow(url) {
   tab.location.replace(url);
   return true;
 }
-function play(g, {inline=false, count=false}={}) {
+function play(g, {inline=false, count=false, headset=false}={}) {
   if (!g || g.file === "about:blank") return;
   $("popup-bg").style.display = "none";
   if (isRestrictedGame(g) && !rememberAdult && state.cat!==adult) return;
@@ -435,19 +458,43 @@ function play(g, {inline=false, count=false}={}) {
     refreshHistory();
   }
 
+  const immersive=vrURL(g);
+  if (immersive && (headset || (onHeadset && !inline))) {
+    if (location.hash.startsWith('#play=')) location.replace(immersive);
+    else location.assign(immersive);
+    return;
+  }
   if (link && link.newWindow !== false && !inline && openGameWindow(link.url)) {
     renderAll();
     return;
   }
+  if (!currentGame) {
+    returnHash=location.hash.startsWith('#play=')?'':location.hash;
+    const focused=document.activeElement || $('search');
+    const collection=focused.closest('#games,#gotd');
+    returnControl=collection ? ()=>[...collection.querySelectorAll('.game')].find(item=>item.dataset.game===g.id)?.querySelector('.play') :
+      ()=>focused.isConnected ? focused : $('search');
+  }
   currentFile = link?.url || g.file;
-  currentGame = g;
+  currentGame = {...g};
+  $('player-vr').hidden=!immersive;
+  $('player-vr').href=immersive;
+  $('player-vr').onclick=event=>{
+    if (event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    closePlayer();
+    if(immersive)location.assign(immersive);
+  };
   playerFavLabel();
   formatted($("player-title"),g.title);
   $('copy-game').textContent = 'Ссылка';
   const frame = $('player-frame');
+  frame.title=g.plainTitle;
   frame.sandbox = 'allow-scripts allow-pointer-lock allow-modals'+(embedded ? ' allow-same-origin' : '');
   frame.src = currentFile;
   $("player-bg").style.display = "block";
+  $('wrap').inert=true;
+  $('btn-top').inert=true;
   document.body.style.overflow = "hidden";
   try { history.replaceState(null,'',gameHash(g)); } catch (e) {}
   renderAll();
@@ -468,12 +515,16 @@ $('copy-game').onclick = async function () {
 function closePlayer() {
   if ($("player-bg").style.display !== "block") return;
   $("player-bg").style.display = "none";
+  $('wrap').inert=false;
+  $('btn-top').inert=false;
   $("player-frame").src = "about:blank";
   currentFile = "";
   $("player-title").textContent = "";
   currentGame = null;
   document.body.style.overflow = "";
-  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  try { history.replaceState(null, "", location.pathname + location.search + returnHash); } catch (e) {}
+  returnControl?.()?.focus({preventScroll:true});
+  returnControl=null;
 }
 $("player-close").onclick = function (e) { e.preventDefault(); closePlayer(); };
 $("player-bg").onclick = function (e) { if (e.target === this) closePlayer(); };
@@ -547,6 +598,7 @@ $("btn-random2").onclick = playRandom;
 /* ---------- карточка игры ---------- */
 function card(g) {
   var div = el("div", "game");
+  div.dataset.game=g.id;
   var thumb = el("div", "thumb");
   if (g.thumb) thumb.style.backgroundImage = 'url("' + new URL(g.thumb,document.baseURI).href + '")';
   else {
@@ -615,6 +667,19 @@ function card(g) {
   if (dates.childNodes.length) info.append(dates);
   const tags = el('div','device-tags');
   for (const key of gameDevices(g)) tags.appendChild(el('span','device-'+key,deviceNames[key]));
+  const immersive=vrURL(g);
+  if (immersive) {
+    div.classList.add('has-vr');
+    const launch=el('a','vr-launch','В VR');
+    launch.href=immersive;
+    launch.title='Открыть игру в браузере шлема';
+    launch.setAttribute('aria-label','В VR — '+g.plainTitle);
+    launch.onclick=e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();play(g,{count:true,headset:true});
+    };
+    tags.append(launch);
+  }
   info.appendChild(tags);
   if (g.desc) info.appendChild(el("div", "desc", g.desc));
 
@@ -686,8 +751,9 @@ function categoryPool() {
   if (state.cat==='Избранное') return pool.filter(g=>favs.includes(g.id));
   return pool;
 }
+const deviceTerms={pc:'компьютер ПК PC',phone:'телефон смартфон мобильный',vr:'VR шлем ВР WebXR'};
 function filtered() {
-  const normalize = value=>value.toLowerCase().replaceAll('ё','е');
+  const normalize = value=>value.toLowerCase().replaceAll('ё','е').replace(/(vr|вр)[-‑]шлем/g,'$1 шлем');
   const terms = normalize(state.q.trim()).split(/\s+/).filter(Boolean);
   var list = categoryPool().filter(function (g) {
     if (selectedSubs.size) {
@@ -704,13 +770,17 @@ function filtered() {
     if (!matchesDevice(g)) return false;
     if (state.onlyNew && !g.isNew) return false;
     if (terms.length) {
-      const text = normalize([g.plainTitle,g.plainDesc,g.cat,...g.versions.map(v=>v.name)].join(' '));
+      const text = normalize([g.plainTitle,g.plainDesc,g.cat,...gameDevices(g).map(key=>deviceTerms[key]),
+        ...g.versions.map(v=>v.name)].join(' '));
       if (!terms.every(term=>text.includes(term))) return false;
     }
     return true;
   });
+  const recent=state.sort==='recent'?new Map(load('io_recent',[]).map((id,i)=>[id,i])):null;
   list.sort(function (a, b) {
     switch (state.sort) {
+      case "recent": return (recent.get(a.id)??recent.size)-(recent.get(b.id)??recent.size);
+      case "favorites": return Number(favs.includes(b.id))-Number(favs.includes(a.id));
       case "devices": return gameDevices(b).length - gameDevices(a).length || a.plainTitle.localeCompare(b.plainTitle,'ru');
       case "updated": return (b.updatedOn||'').localeCompare(a.updatedOn||'') || b._i-a._i;
       case "old": return (a.createdOn||'').localeCompare(b.createdOn||'') || a._i-b._i;
@@ -733,15 +803,13 @@ function renderList() {
   box.className = state.view === "grid" ? "grid" : "";
   $("btn-view").textContent = "Вид: " + (state.view === "grid" ? "сетка" : "список");
   $("btn-new").className = "btn" + (state.onlyNew ? " on" : "");
-  $("found").textContent = "Найдено игр: " + list.length;
+  $("found").textContent = "Найдено игр: " + list.length + (devicePicker.value?' · '+deviceNames[devicePicker.value]:'');
+  $('clear-filters').hidden=!(state.q || state.onlyNew || selectedGenres.size || selectedSubs.size ||
+    state.cat!=='Все' || (!automaticDevice && devicePicker.value));
+  $('btn-new').setAttribute('aria-pressed',String(state.onlyNew));
   if (!list.length) {
     const reset = el('button','btn','Показать все игры');
-    reset.onclick = () => {
-      automaticDevice = false;
-      devicePicker.value = '';
-      save('io_device','');
-      goHome();
-    };
+    reset.onclick = showAll;
     box.append(el('p','','Ничего не найдено. Измените запрос или сбросьте фильтры.'),reset);
   }
   list.slice(from, from + PER_PAGE).forEach(function (g) { box.appendChild(card(g)); });
@@ -1169,6 +1237,13 @@ function goHome() {
   state.q = $("search").value = "";
   setCat("Все");
 }
+function showAll(){
+  automaticDevice=false;
+  devicePicker.value='';
+  save('io_device','');
+  goHome();
+}
+$('clear-filters').onclick=showAll;
 function renderMenu(items) {
 $("menu").replaceChildren();
 items.forEach(function (m, i) {
@@ -1593,4 +1668,12 @@ if (isPreview) {
   }
 })();
 }
-start().catch(error => { console.error(error); document.getElementById("games").textContent = "Ошибка загрузки каталога. Обновите страницу."; });
+start().catch(error => {
+  console.error(error);
+  const retry=document.createElement('button');
+  retry.type='button';
+  retry.className='btn';
+  retry.textContent='Повторить загрузку';
+  retry.onclick=()=>location.reload();
+  document.getElementById('games').replaceChildren('Не удалось загрузить каталог. ',retry);
+});

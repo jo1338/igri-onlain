@@ -26,6 +26,7 @@ async function run(browser) {
   ctx.on('page',page=>page.on('pageerror',error=>errors.push(error.stack)));
   await ctx.route('**/*',async route=>{
     const req = route.request(), url = new URL(req.url());
+    if(url.pathname.endsWith('/frame-sync')) return route.fulfill({json:{owned:false}});
     if (url.hostname.endsWith('.supabase.co')) {
       const body = req.postDataJSON() || {};
       if (body.action==='plays' && body.game) plays.push(body.game);
@@ -107,16 +108,28 @@ async function run(browser) {
   await second.click('#again');
   assert.equal(await second.getAttribute('#player-frame','src'),alternate.file);
   await second.click('#player-close');
+  await page.click('#btn-reset');
+  await page.selectOption('#sort','favorites');
+  assert.equal(await page.locator('#games .game').first().getAttribute('data-game'),'chess');
+  await page.selectOption('#sort','recent');
+  assert.equal(await page.locator('#games .game').first().getAttribute('data-game'),'chess');
   await second.click('#history summary');
   await second.click('#clear-recent');
   await page.locator('#again').waitFor({state:'hidden'});
   assert.equal(await page.locator('#recent button').count(),0);
+  assert.equal(await page.locator('#games .game').first().getAttribute('data-game'),catalog.find(g=>!g.adult).id);
   await second.close();
 
   await page.setViewportSize({width:375,height:812});
   await page.click('#btn-reset');
   await page.selectOption('#device','phone');
   assert.equal(await page.locator('#games .game').count(),catalog.filter(g=>!g.adult && g.devices.includes('phone')).length);
+  await page.fill('#search','ВР-шлем');
+  assert.equal(await page.locator('#games .game').first().getAttribute('data-game'),'orbit-vr');
+  await page.selectOption('#sort','az');
+  await page.click('#clear-filters');
+  assert.equal(await page.inputValue('#sort'),'az');
+  assert.equal(await page.inputValue('#search'),'');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 
   await page.clock.install({time:new Date('2026-12-31T23:59:55Z')});

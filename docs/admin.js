@@ -1572,7 +1572,8 @@ const limits = {
 };
 const choices = {
   defaultView:{list:'Список',grid:'Сетка'},
-  defaultSort:{new:'Новые',old:'Старые',az:'По алфавиту',pop:'По запускам',rate:'По оценке'}
+  defaultSort:{new:'Новые',updated:'По обновлению',old:'Старые',az:'По алфавиту',pop:'По запускам',
+    devices:'Больше устройств',rate:'По оценке',recent:'Недавние сверху',favorites:'Избранное сверху'}
 };
 function previewText(input) {
   if (input.refreshFormat) return;

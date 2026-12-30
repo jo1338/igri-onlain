@@ -294,10 +294,15 @@ const gameTemplate = String.raw`<!DOCTYPE html>
 
             // скрываем кнопку, если браузер или сайт запрещает полный экран
             fullBtn.hidden = !document.fullscreenEnabled;
-            fullBtn.addEventListener("click", function () {
+            fullBtn.addEventListener("click", async function () {
                 const iframe = host.querySelector("iframe");
-                iframe.requestFullscreen();
-                iframe.focus();
+                if (!iframe) return;
+                try {
+                    await iframe.requestFullscreen();
+                    iframe.focus();
+                } catch {
+                    fullBtn.textContent = "Полный экран недоступен";
+                }
             });
             if (window !== window.top) windowBtn.remove();
             windowBtn.addEventListener("click", function () {

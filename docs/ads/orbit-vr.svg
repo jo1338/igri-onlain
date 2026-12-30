@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 192" width="240" height="192">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#070933"/><stop offset=".53" stop-color="#51209f"/><stop offset=".73" stop-color="#fa619c"/><stop offset=".75" stop-color="#1d1657"/><stop offset="1" stop-color="#070b35"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#ff7335"/><stop offset="1" stop-color="#ff633c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H240V192H0Z"/>
+  <path stroke="#448dff" stroke-width="2" d="M0 146H240M0 157H240M0 178H240M-5 193L120 142L245 193M56 193L120 142L184 193M120 192V142"/>
+  <circle cx="120" cy="90" r="93" fill="url(#halo)"/>
+  <path fill="#fff5a2" d="M120 14L169 84L120 160L71 84Z"/>
+  <path fill="#ffb625" d="M120 14L169 84L106 96Z"/>
+  <path fill="#ff7929" d="M106 96L120 160L71 84Z"/>
+  <path fill="#ec3944" d="M106 96L120 160L169 84Z"/>
+  <path stroke="#7cffff" stroke-width="7" fill="none" d="M76 83C-22 138 92 145 184 90Q233 58 151 63"/>
+  <path fill="#fff" d="M47 24L50 37L61 40L50 43L47 56L44 43L33 40L44 37ZM194 97L197 108L209 111L197 114L194 125L191 114L180 111L191 108Z"/>
+  <rect x="147" y="9" width="72" height="40" rx="9" fill="#65ffff"/>
+  <text x="183" y="40" font-family="Arial,sans-serif" font-size="32" font-weight="900" text-anchor="middle" fill="#1a0844">VR</text>
+</svg>

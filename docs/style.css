@@ -947,6 +947,16 @@ h1{font:bold italic 21px 'Comic Sans MS',cursive;color:var(--welcome,#c00070);te
 .webring a span {float:left;margin-left:4px;font:23px/24px Arial;color:#fff565}
 .portal-home .game {border-color:#e2ecff #8a9ec2 #8a9ec2 #e2ecff}
 .portal-home .game .thumb {box-shadow:1px 1px 0 white,0 0 0 1px #6a7896}
+.portal-home .game.has-vr {background:linear-gradient(110deg,#e6ebff,#fcfaff 62%,#e5f7ff);border-left:3px solid #5843b9}
+.portal-home .game:focus-within {outline:2px solid #1f61c4;outline-offset:1px}
+.portal-home .result-bar {display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#edf3ff;border-block:1px solid #b3c5e0;padding:4px 7px;margin:6px 0}
+.result-bar .found {margin:0;color:#17326c;font:bold 12px Tahoma,Arial,sans-serif}
+#clear-filters {cursor:pointer;border:1px solid #748fbc;background:#fff;color:#123a7a;padding:4px 8px;font:bold 12px Tahoma,Arial,sans-serif}
+.portal-home .vr-launch {font:bold 13px Tahoma,Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#7548cd,#35218b);border:2px outset #9885f1;padding:5px 10px;color:white;text-decoration:none;min-height:20px}
+.vr-launch::before {content:"";width:19px;height:11px;background:radial-gradient(circle at 28% 50%,#53feff 2px,transparent 3px),radial-gradient(circle at 72% 50%,#53feff 2px,transparent 3px),#231a60;border:2px solid white;border-radius:6px}
+.portal-home .vr-launch:hover,.portal-home .vr-launch:focus-visible {background:#1b0a71;color:#79ffff}
+.portal-home .game .desc {line-height:1.42}
+@media(pointer:coarse){.portal-home .vr-launch,#clear-filters{min-height:36px;padding-inline:14px}}
 .portal-home .gotd {padding:4px;background:repeating-linear-gradient(-45deg,#281038 0 6px,#ffac28 6px 12px);border-color:#40133b}
 .portal-home .gotd-title {background:linear-gradient(#ad152b,#6e082e);padding:5px;color:#fff580;text-shadow:1px 1px #4d0214}
 .portal-home .gotd .game {background:linear-gradient(white,#fff3cc)}
