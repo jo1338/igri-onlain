@@ -70,6 +70,7 @@ async function run(browser) {
   await page.goto(base);
   await page.waitForSelector('#games .play');
   assert.deepEqual(errors,[]);
+  await checkDesktop(page);
   const total = catalog.filter(g=>!g.adult).length;
   await page.selectOption('#device','phone');
   await page.fill('#search','нет такой игры');
@@ -88,10 +89,18 @@ async function run(browser) {
   assert.equal(scores['game:chess'].mine,0);
   await page.locator('#games .fav').first().click();
   assert.equal(await page.locator('#favlist a').count(),1);
+  await page.click('#start-menu');
+  await page.click('#my-favs');
+  assert.equal(await page.locator('#games .game').count(),1);
   await page.click('#games .play');
   assert.equal(await page.getAttribute('#player-frame','src'),original.file);
   await page.frameLocator('#player-frame').locator('body').waitFor();
+  await page.click('#player-fit');
+  assert.ok(await page.isVisible('#player.wide-player'));
+  assert.ok(await page.locator('#taskbar').evaluate(el=>el.inert));
   await page.click('#player-close');
+  assert.equal(await page.getAttribute('#player-fit','aria-pressed'),'false');
+  assert.ok(!await page.locator('#taskbar').evaluate(el=>el.inert));
   assert.deepEqual(plays,['chess']);
 
   const second = await ctx.newPage();
@@ -141,6 +150,34 @@ async function run(browser) {
   assert.ok(await page.isHidden('#celebration'));
   assert.deepEqual(errors,[]);
   console.log('OK: админка, страницы, фильтры, избранное, шахматы, уведомления, история в двух вкладках, мобильный вид, Новый год');
+}
+
+async function checkDesktop(page) {
+  for (const width of [320,375,768,1024,1280]) {
+    await page.setViewportSize({width,height:760});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Ширина '+width);
+  }
+  await page.click('#hit-next');
+  assert.notEqual(await page.getAttribute('#gotd .game','data-game'),chess.id);
+  await page.getByRole('button',{name:'К игре дня'}).click();
+  assert.equal(await page.getAttribute('#gotd .game','data-game'),chess.id);
+  await page.click('#start-menu');
+  await page.keyboard.press('Escape');
+  assert.ok(await page.isHidden('#programs'));
+  await page.click('#start-menu');
+  await page.click('#programs a[href="#display-settings"]');
+  await page.selectOption('#scheme','acid');
+  await page.reload();
+  await page.waitForSelector('body[data-scheme="acid"]');
+  await page.selectOption('#scheme','default');
+  await page.click('#dial');
+  await page.waitForSelector('#hang:enabled');
+  await page.click('#quiet');
+  assert.ok(await page.isDisabled('#hang'));
+  assert.ok(await page.isDisabled('#dial'));
+  await page.click('#quiet');
+  await page.click('#go-search');
+  assert.ok(await page.isVisible('#search:focus'));
 }
 
 async function checkVersionNames(page) {

@@ -79,7 +79,7 @@ async function start() {
   formatted($('support'),content.support);
   formatted($('weather'),content.weather);
   formatted($('ticker-text'),content.ticker);
-  $('ticker-text').parentElement.hidden = !content.ticker;
+  $('ticker-text').closest('.ticker').hidden = !content.ticker;
   const news = $('news');
   let newsAvailable;
   function renderNews() {
@@ -174,7 +174,14 @@ $('search').placeholder = SITE.search;
 document.querySelector('meta[name="description"]').content = SITE.description;
 document.querySelector('meta[property="og:title"]').content = SITE.title;
 document.querySelector('meta[property="og:description"]').content = SITE.description;
-$("ticker-text").setAttribute("scrollamount", SETTINGS.tickerSpeed);
+const ticker = $('ticker-text');
+if (ticker.isConnected && content.ticker && SETTINGS.tickerSpeed > 0) {
+  const copy = ticker.cloneNode(true);
+  copy.removeAttribute('id');
+  copy.setAttribute('aria-hidden','true');
+  ticker.after(copy);
+  ticker.parentElement.style.setProperty('--period',Math.max(5,plainText(content.ticker).length*.7/SETTINGS.tickerSpeed)+'s');
+}
 
 /* ---------- состояние ---------- */
 var prefs = isPreview ? {} : load("io_prefs", {});
@@ -192,11 +199,7 @@ function applyQuiet() {
   document.body.classList.toggle('quiet',quiet);
   document.dispatchEvent(new Event('quietchange'));
   $('quiet').setAttribute('aria-pressed',String(quiet));
-  const ticker = $('ticker-text');
-  if (quiet) {
-    ticker.stop?.();
-    $('popup-bg').style.display = 'none';
-  } else ticker.start?.();
+  if (quiet) $('popup-bg').style.display = 'none';
 }
 $('quiet').onclick = () => { savePref('quiet',!prefs.quiet); applyQuiet(); };
 applyQuiet();
@@ -242,7 +245,7 @@ const playEndpoint = 'https://'+playProject+'.supabase.co/functions/v1/portal-da
 const selectedGenres = new Set();
 const selectedSubs = new Map();
 const openSubgroups = new Set();
-let subsCollapsed = !!prefs.subsCollapsed;
+let subsCollapsed = prefs.subsCollapsed ?? true;
 let requireAllSubs = false;
 let subQuery = '';
 function playCount(id) {
@@ -387,6 +390,8 @@ function replay(g) {
   play(g);
 }
 function lastPlayed(g) {
+  $('last-link').hidden=!g;
+  $('last-link').textContent=g?'↻ '+g.plainTitle:'';
   if (!g) {
     $('again').hidden = true;
     $('again').onclick = null;
@@ -492,6 +497,7 @@ function play(g, {inline=false, count=false, headset=false}={}) {
   frame.src = currentFile;
   $("player-bg").style.display = "block";
   $('wrap').inert=true;
+  $('taskbar').inert=true;
   $('btn-top').inert=true;
   document.body.style.overflow = "hidden";
   try { history.replaceState(null,'',gameHash(g)); } catch (e) {}
@@ -514,6 +520,9 @@ function closePlayer() {
   if ($("player-bg").style.display !== "block") return;
   $("player-bg").style.display = "none";
   $('wrap').inert=false;
+  $('taskbar').inert=false;
+  $('player').classList.remove('wide-player');
+  $('player-fit').setAttribute('aria-pressed','false');
   $('btn-top').inert=false;
   $("player-frame").src = "about:blank";
   currentFile = "";
@@ -557,6 +566,10 @@ $("player-fav").onclick = function () {
   renderAll();
 };
 $("player-reload").onclick = function () { $("player-frame").src = currentFile; };
+$('player-fit').onclick=()=>{
+  const wide=$('player').classList.toggle('wide-player');
+  $('player-fit').setAttribute('aria-pressed',String(wide));
+};
 $("player-full").onclick = async function () {
   const frame = $("player-frame");
   try {
@@ -693,6 +706,7 @@ function card(g) {
     play(g,{count:true});
   };
   var fb = el("a", "fav" + (favs.indexOf(g.id) >= 0 ? " on" : ""), favs.indexOf(g.id) >= 0 ? "★ в избранном" : "☆ в избранное");
+  fb.setAttribute('aria-label',(favs.includes(g.id)?'Убрать из избранного — ':'В избранное — ')+g.plainTitle);
   fb.href = "#";
   fb.onclick = function (e) {
     e.preventDefault();
@@ -703,6 +717,7 @@ function card(g) {
   };
 
   const select = el('select');
+  if (g.versions.length===1) select.className='single-version';
   select.setAttribute('aria-label','Версия игры');
   const primary = g.versions.find(v=>v.file===g.defaultFile) || g.versions[0];
   for (const version of g.versions) {
@@ -812,6 +827,7 @@ function renderList() {
     box.append(el('p','','Ничего не найдено. Измените запрос или сбросьте фильтры.'),reset);
   }
   list.slice(from, from + PER_PAGE).forEach(function (g) { box.appendChild(card(g)); });
+  $('directory').dataset.count=list.length;
 
   var pager = $("pager");
   pager.innerHTML = "";
@@ -1061,7 +1077,8 @@ function renderCats() {
     };
     tabs.appendChild(t);
     var li = el("li");
-    var a = el("a", "", "» " + label);
+    var a = el("a", "", name===adult?'18+':name);
+    a.append(el('small','cat-number',String(count)));
     a.href = "#games";
     a.classList.toggle('selected-genre',active);
     a.onclick = function (e) { e.preventDefault(); setCat(name); location.hash = "games"; };
@@ -1145,7 +1162,7 @@ function setCat(name) {
 }
 
 /* ---------- игра дня ---------- */
-let lastDay;
+let lastDay, featuredId;
 function dayNumber(d) {
   return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
 }
@@ -1172,11 +1189,42 @@ function pickDaily(day, pool) {
 }
 function renderGotd() {
   var box = $("gotd");
-  box.innerHTML = "";
-  lastDay = dayNumber(new Date());
-  const daily = pickDaily(lastDay, GAMES.filter(matchesDevice));
-  if (box.parentElement) box.parentElement.hidden = !daily;
-  if (daily) box.appendChild(card(daily));
+  const today=dayNumber(new Date());
+  if(today!==lastDay)featuredId=null;
+  lastDay=today;
+  const pool=GAMES.filter(matchesDevice);
+  const daily=pickDaily(lastDay,pool);
+  if (!box.parentElement) return;
+  box.parentElement.hidden=!daily;
+  if(!daily)return;
+  const slides=[daily,...pool.filter(g=>g!==daily)];
+  const current=Math.max(0,slides.findIndex(g=>g.id===featuredId));
+  const show=index=>{
+    featuredId=slides[(index+slides.length)%slides.length].id;
+    renderGotd();
+  };
+  formatted(document.querySelector('.gotd-title'),current===0?SITE.gameOfDay:'★ ЕЩЁ ИГРЫ ★');
+  box.replaceChildren(card(slides[current]));
+  $('hit-prev').hidden=$('hit-next').hidden=$('hit-pages').hidden=slides.length<2;
+  $('hit-prev').onclick=()=>show(current-1);
+  $('hit-next').onclick=()=>show(current+1);
+  const pages=$('hit-pages');
+  pages.replaceChildren();
+  const first=Math.max(0,Math.min(current-4,slides.length-9));
+  slides.slice(first,first+9).forEach((game,k)=>{
+    const i=first+k;
+    const page=el('button','',String(i+1));
+    page.title=game.plainTitle;
+    page.setAttribute('aria-label','Показать — '+game.plainTitle);
+    page.setAttribute('aria-pressed',String(i===current));
+    page.onclick=()=>{show(i);pages.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
+    pages.append(page);
+  });
+  if(current){
+    const back=el('button','','К игре дня');
+    back.onclick=()=>show(0);
+    pages.append(back);
+  }
 }
 
 /* ---------- топ-10 и избранное ---------- */
@@ -1243,16 +1291,18 @@ function showAll(){
   goHome();
 }
 $('clear-filters').onclick=showAll;
+document.querySelector('#programs a[href="#directory"]').onclick=goHome;
 function renderMenu(items) {
 $("menu").replaceChildren();
 items.forEach(function (m, i) {
   if (i) $("menu").appendChild(document.createTextNode(" | "));
   var a = el("a", "", m.text);
-  a.href = m.href || "#";
+  a.href = m.href === '#games' ? '#directory' : m.href || "#";
   if (m.action === "random") a.onclick = playRandom;
   else if (m.href === '#news') a.onclick = () => { news.open = true; };
   else if (m.href === '#top10') a.onclick = () => document.querySelector('.folded #top10')?.closest('.box').querySelector('.fold').click();
   else if (m.go) a.onclick = goHome;
+  a.dataset.nav=m.action||m.href;
   $("menu").appendChild(a);
 });
 }
@@ -1450,6 +1500,7 @@ function tick() {
   updateBackdrop(d);
   if (dayNumber(d)!==lastDay) renderGotd();
   $("clock").textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+  $('tray').textContent=pad2(d.getHours())+':'+pad2(d.getMinutes());
   $("date").textContent = pad2(d.getDate()) + "." + pad2(d.getMonth() + 1) + "." + d.getFullYear() + ", " + DAYS[d.getDay()];
 }
 tick(); setInterval(tick, 1000);
@@ -1624,12 +1675,22 @@ const popupSeen = portalStorage.get("io_popup",true) === "1";
 if (!isPreview && SETTINGS.popupDelaySec && !popupSeen && $("popup-bg").querySelector(".ad:not([hidden])")) {
   setTimeout(function () {
     if (document.querySelector("dialog[open]") || prefs.quiet || !$("celebration").hidden || !$("popup-bg").querySelector(".ad:not([hidden])") || $("player-bg").style.display === "block") return;
+    $('popup-toggle').setAttribute('aria-expanded',String(!matchMedia('(max-width:760px)').matches));
     $("popup-bg").style.display = "block";
     portalStorage.set("io_popup","1",true);
   }, SETTINGS.popupDelaySec * 1000);
 }
+$("popup-toggle").onclick = function () {
+  this.setAttribute('aria-expanded',String(this.getAttribute('aria-expanded')!=='true'));
+};
 $("popup-close").onclick = function (e) { e.preventDefault(); $("popup-bg").style.display = "none"; };
 $("popup-bg").onclick = function (e) { if (e.target === this) this.style.display = "none"; };
+
+initDialup({$,prefs,savePref,isPreview,favorites:()=>{
+  state.q=$('search').value='';
+  state.onlyNew=false;
+  setCat('Избранное');
+}});
 
 renderAll();
 

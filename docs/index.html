@@ -11,6 +11,7 @@
 <meta property="og:description" content="IgriOnlain - бесплатные мини-игры прямо в браузере. Без регистрации и СМС.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css?v=155">
+<link rel="stylesheet" href="dialup.css?v=160">
 </head>
 <body class="portal-home">
 <canvas id="skyline" aria-hidden="true"></canvas>
@@ -19,7 +20,9 @@
 <div id="weather-fx" aria-hidden="true"></div>
 
 <div id="wrap">
-  <div class="win">▣ &nbsp; <b id="window-title">IgriOnlain.exe — Домашняя страничка</b> v1.0.5 <span>_ ▣ ×</span></div>
+  <div class="win frame-title"><i class="globe" aria-hidden="true"></i><b id="window-title">IgriOnlain.exe — Домашняя страничка</b> <small>v1.0.5</small>
+    <span class="frame-tools"><button type="button" id="rollup" title="Свернуть шапку" aria-expanded="true">_</button><button id="expand" title="Развернуть окно" aria-pressed="false">□</button><button id="f1" title="Справка">?</button></span>
+  </div>
 
   <!-- ВЕРХНЯЯ ПОЛОСКА -->
   <div class="topbar" data-block="topbar">
@@ -30,14 +33,6 @@
     <span data-btn="bookmark"><a href="#" id="btn-bookmark">Добавить в закладки</a></span>
     <span data-btn="share"><a href="#" id="btn-share">Рассказать друзьям</a></span>
     <label data-block="trail"><input type="checkbox" id="chk-trail"> Звёздочки за мышкой</label>
-  </div>
-
-  <div class="seasons" id="seasons" role="group" aria-label="Времена года">
-    <b>✦ Времена года</b>
-    <button type="button" data-season="winter">❄ Зима</button>
-    <button type="button" data-season="spring">🌸 Весна</button>
-    <button type="button" data-season="summer">☀ Лето</button>
-    <button type="button" data-season="autumn">🍂 Осень</button>
   </div>
 
   <!-- ШАПКА -->
@@ -62,12 +57,11 @@
             <path fill="#ffdaa0" d="M5 22h6v3H4v-2h1zm16 0h6v1h1v2h-7z"/>
           </svg>
         </button>
-        <span class="logo1" id="logo1"></span><span class="logo2" id="logo2"></span>
+        <div class="oldpc" aria-hidden="true"><div class="glass"><i class="face"></i></div><i class="switch"></i></div>
+        <div class="wordart"><span class="logo1" id="logo1"></span><span class="logo2" id="logo2"></span></div>
+        <div class="cd" aria-hidden="true"><b>MP3</b></div>
         <div class="slogan" id="slogan"></div>
         <div class="total" data-block="totalGames">Игр на сайте: <b id="total-games">0</b></div>
-      </td>
-      <td align="center" width="740">
-        <div class="ad" data-slot="leaderboard1"></div>
       </td>
     </tr>
   </table></div>
@@ -93,24 +87,28 @@
       <p>Обновления приходят, пока сайт открыт. Пропущенные сообщения появятся при следующем заходе.</p>
     </div>
   </div>
-  <div class="ticker" data-block="ticker"><marquee id="ticker-text"></marquee></div>
+  <div class="ticker" data-block="ticker"><b class="hot">HOT!</b><div class="tape" tabindex="0"><span id="ticker-text"></span></div></div>
 
   <table width="100%" cellpadding="6" cellspacing="0" class="cols">
     <tr valign="top">
 
       <!-- ЛЕВАЯ -->
-      <td width="140" class="side">
+      <td width="180" class="side left-rail">
+        <div class="box config-box" id="display-settings">
+          <div class="box-title">☼ Свойства экрана</div>
+          <div class="pad"><label>Схема <select id="scheme"><option value="default">Классика</option><option value="acid">Вырви глаз</option><option value="hack">Хакер</option><option value="rose">Гламур</option></select></label></div>
+          <div class="seasons" id="seasons" role="group" aria-label="Времена года">
+            <button type="button" data-season="winter">❄ Зима</button>
+            <button type="button" data-season="spring">✿ Весна</button>
+            <button type="button" data-season="summer">☀ Лето</button>
+            <button type="button" data-season="autumn">☂ Осень</button>
+          </div>
+        </div>
         <div class="box" data-block="categories">
           <div class="box-title">Категории</div>
           <ul class="navlist" id="catlist"></ul>
         </div>
-        <div class="ad" data-slot="skyscraper"></div>
-        <div class="ad" data-slot="button1"></div>
-        <div class="ad" data-slot="button2"></div>
-        <div class="box" data-block="support"><div class="box-title">Техподдержка</div>
-          <div class="pad" id="support">Если игра тормозит, нажмите сюда.</div>
-          <div class="pad"><button class="btn" id="turbo">УСКОРИТЬ ПК</button></div></div>
-        <div class="ad" data-slot="button4"></div>
+        <a class="construction" href="#news" id="repairs"><i aria-hidden="true">⚒</i> САЙТ ВЕЧНО<br>В РАЗРАБОТКЕ!</a>
         <div class="box" id="club-box">
           <div class="box-title">★ Клуб</div>
           <div class="pad">
@@ -124,38 +122,48 @@
             <a href="club.html#stickers">★ Наклейки</a>
           </div>
         </div>
+        <div class="ad" data-slot="button1"></div>
+        <div class="box" data-block="support"><div class="box-title">Техподдержка</div>
+          <div class="pad" id="support">Если игра тормозит, нажмите сюда.</div>
+          <div class="pad"><button class="btn" id="turbo">УСКОРИТЬ ПК</button></div></div>
+        <div class="ad" data-slot="button2"></div>
         <div class="box" data-block="joke">
           <div class="box-title">Анекдот дня</div>
           <div class="pad" id="joke"></div>
           <div class="pad"><button class="btn btn-s" id="btn-joke" data-btn="jokeNext">Ещё анекдот</button></div>
         </div>
         <div class="ad" data-slot="button3"></div>
+        <div class="ad" data-slot="skyscraper"></div>
+        <div class="ad" data-slot="button4"></div>
       </td>
 
       <!-- ЦЕНТР -->
       <td class="main">
-        <h1 id="welcome-title"></h1>
-        <p id="welcome-text"></p>
-
-        <div class="ad" data-slot="banner1"></div>
+        <div class="greetings">
+          <h1 id="welcome-title"></h1>
+          <p id="welcome-text"></p>
+        </div>
 
         <button id="again" hidden></button>
         <details id="history" hidden><summary>Недавние игры</summary><div id="recent"></div><button id="clear-recent" class="btn btn-s">Очистить историю</button></details>
         <div class="gotd" data-block="gotd">
+          <div class="hit-title"><button id="hit-prev" title="Предыдущая игра" aria-label="Предыдущая игра">◀</button>
           <div class="gotd-title">&#9733; ИГРА ДНЯ &#9733;</div>
-          <div id="gotd"></div>
+          <button id="hit-next" title="Следующая игра" aria-label="Следующая игра">▶</button></div>
+          <div id="gotd" aria-live="polite"></div>
+          <div id="hit-pages" aria-label="Переключить игру"></div>
         </div>
 
-        <div class="ad" data-slot="banner3"></div>
-        <h2><a name="games"></a><span id="games-title"></span></h2>
+        <div class="ad" data-slot="banner1"></div>
+        <h2 id="directory"><a name="games"></a><span id="games-title"></span></h2>
 
-        <details class="voting-help">
+        <details class="voting-help" id="vote-guide">
           <summary>Как голосовать?</summary>
           Нажмите звезду под игрой, реакцию под новостью или вариант в опросе.
           Для каждого пункта учитывается один голос с внешнего IP. Его можно изменить или снять.
           У пользователей общей сети выбор может быть общим.
+          <div class="vote-toolbar"><button type="button" class="btn btn-s" id="refresh-votes">↻ Обновить голоса</button> <small role="status" id="vote-status"></small></div>
         </details>
-        <div class="vote-toolbar"><button type="button" class="btn btn-s" id="refresh-votes">↻ Обновить голоса</button> <small role="status" id="vote-status"></small></div>
         <div class="toolbar">
           <input type="search" id="search" title="/ — поиск, Esc — очистить, Enter — запустить единственную найденную игру" placeholder="Поиск игры…  [ / ]" aria-label="Поиск игры" data-block="search">
           <button class="btn" id="btn-random2" data-btn="randomSearch">Мне повезёт!</button>
@@ -201,6 +209,7 @@
 
         <div id="games"><i>Загрузка игр...</i></div>
         <div id="pager" class="pager"></div>
+        <div class="ad" data-slot="banner3"></div>
 
         <div class="ad" data-slot="banner2"></div>
 
@@ -216,16 +225,20 @@
       </td>
 
       <!-- ПРАВАЯ -->
-      <td width="320" class="side">
-        <div class="ad" data-slot="rectangle1"></div>
+      <td width="213" class="side right-rail">
 
         <div class="box" data-block="counter">
           <div class="box-title">Счётчик</div>
           <div class="pad" style="text-align:center">
-            Ваши посещения:<br>
+            <span class="visit-label">Ваш визит №</span><br>
             <span id="counter" class="counter">000000</span><br>
             <small><span id="fakeip">56K MODEM OK</span></small>
           </div>
+        </div>
+        <div class="box net-box">
+          <div class="box-title">♫ Радио «Модем»</div>
+          <div class="modem"><div class="led"><canvas id="scope" width="160" height="24" aria-hidden="true"></canvas><output id="dial-state">56K • НЕТ СВЯЗИ</output></div>
+          <button id="dial" type="button" aria-pressed="false" title="Проиграть звук модема">► Дозвон</button><button type="button" id="hang" disabled>■ Стоп</button></div>
         </div>
 
         <div class="box" data-block="top10">
@@ -234,13 +247,13 @@
           <small role="status" id="play-status"></small>
         </div>
 
-        <div class="ad" data-slot="rectangle3"></div>
-
         <div class="box" data-block="favorites">
           <div class="box-title">&#9733; Избранное</div>
           <div class="pad" id="favlist"><i>Пусто. Нажми звёздочку у игры.</i></div>
           <div class="pad"><button class="btn btn-s" id="btn-clear-favs" data-btn="clearFavs">Очистить избранное</button></div>
         </div>
+        <div class="ad" data-slot="rectangle1"></div>
+        <div class="ad" data-slot="rectangle3"></div>
 
         <div class="ad" data-slot="banner-small3"></div>
         <div class="box" data-block="horoscope">
@@ -274,7 +287,7 @@
     </tr>
   </table>
 
-  <div class="ad" data-slot="leaderboard2"></div>
+  <div class="ad" data-slot="leaderboard1"></div>
 
   <section id="countdowns" aria-labelledby="clock-title">
     <div class="win" id="clock-title">▣ Праздники.exe <a href="#wrap">Наверх ↑</a></div>
@@ -286,7 +299,12 @@
     <p>По вашему времени · <span id="zone"></span> · 1 января и 1 июня в 00:00 на сайте начинается праздничная минута!</p>
   </section>
 
+  <div class="ad" data-slot="leaderboard2"></div>
   <div class="footer">
+    <div class="old-badges" aria-label="Значки сайта">
+      <span>BEST VIEWED<br><b>800 × 600</b></span><span>HTML <b>4.01</b><br>РУЧНАЯ СБОРКА</span><span>NO FRAMES<br><b>100% WWW</b></span>
+      <span>СДЕЛАНО В<br><b>БЛОКНОТЕ</b></span>
+    </div>
     <div class="webring">
       <a href="club.html#banner" class="club88"><span>★</span> CLUB<br>2000</a>
       <a href="gallery.html" class="art88"><span>▧</span> FAN<br>ART</a>
@@ -297,7 +315,31 @@
 
 </div>
 
-<button class="btn" id="btn-top" data-btn="scrollTop">↑ Наверх</button>
+<div id="taskbar">
+  <button type="button" id="start-menu" aria-expanded="false" aria-controls="programs"><i aria-hidden="true"></i> Пуск</button>
+  <nav id="programs" hidden aria-label="Пуск">
+    <strong>Igri<span>Onlain</span> 98</strong>
+    <a href="#wrap">☼ Рабочий стол</a><a href="#directory">▣ Все игры</a>
+    <button type="button" id="last-link" hidden>↻ Последняя игра</button>
+    <button type="button" id="my-favs">★ Избранное</button>
+    <a href="#display-settings">☼ Свойства экрана</a>
+    <a href="club.html">♫ Клуб</a><a href="gallery.html">▧ Галерея</a>
+    <a href="contacts.html">☏ Адресная книга</a><a href="admin.html">⚙ Админка</a>
+    <button id="howto" type="button">? Справка</button>
+  </nav>
+  <button type="button" id="show-browser">🌐 IgriOnlain.exe</button>
+  <button type="button" id="go-search" title="Поиск по играм">⌕ Поиск</button>
+  <button class="btn" id="btn-top" data-btn="scrollTop">↑ Наверх</button>
+  <time id="tray"></time>
+</div>
+<dialog class="retro-dialog" id="guide">
+  <div class="win"><button class="fold" aria-label="Закрыть" id="guide-x">X</button>Справка — IgriOnlain.hlp</div>
+  <h3>Как тут играть?</h3>
+  <p>Выбери игру и нажми «Играть». Список версий рядом с кнопкой позволяет открыть конкретную сборку. Для шлема нажми «В VR».</p>
+  <p><kbd>/</kbd> открывает поиск. Если осталась одна игра, нажми <kbd>Enter</kbd>. Клавиша <kbd>Esc</kbd> очищает запрос.</p>
+  <p>Кнопка «Пуск» открывает избранное и последнюю игру. В «Свойствах экрана» можно сменить расцветку, а «Тихий режим» убирает баннеры, звук и мигание.</p>
+  <form method="dialog"><button class="btn">Понятно!</button></form>
+</dialog>
 
 
 <!-- ПЛЕЕР -->
@@ -316,7 +358,7 @@
 <div id="player-bg" role="dialog" aria-modal="true" aria-labelledby="player-title">
   <div id="player">
     <div class="popup-bar">
-      <span><span id="player-title">Игра</span> <button id="copy-game" type="button">Ссылка</button> <a id="player-vr" class="vr-launch" hidden>В VR</a></span>
+      <span><span id="player-title">Игра</span> <button id="copy-game" type="button">Ссылка</button> <a id="player-vr" class="vr-launch" hidden>В VR</a> <button id="player-fit" type="button" title="Развернуть плеер по размеру окна" aria-pressed="false">□ По окну</button></span>
       <span class="pbtns">
         <button class="btn btn-s" id="player-fav" data-btn="playerFav">☆ В избранное</button>
         <button class="btn btn-s" id="player-reload" data-btn="playerReload">↻ Заново</button>
@@ -334,10 +376,10 @@
 <div id="popup-bg" data-block="popup">
   <div id="popup">
     <div class="popup-bar">
-      <span id="popup-title">Сообщение с веб-страницы</span>
-      <a href="#" id="popup-close">[X]</a>
+      <button id="popup-toggle" type="button" aria-controls="popup-ad" aria-expanded="true"><span id="popup-title">Сообщение с веб-страницы</span></button>
+      <a href="#" id="popup-close" aria-label="Закрыть рекламу">X</a>
     </div>
-    <div class="ad" data-slot="popup"></div>
+    <div class="ad" id="popup-ad" data-slot="popup"></div>
   </div>
 </div>
 
@@ -354,6 +396,7 @@
 <script src="seasons.js?v=115"></script>
 
 <script src="backdrop.js?v=154"></script>
-<script src="site.js?v=156"></script>
+<script src="dialup.js?v=160"></script>
+<script src="site.js?v=160"></script>
 </body>
 </html>

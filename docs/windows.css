@@ -1,0 +1,33 @@
+/* Окна дополнительных разделов */
+body{background:radial-gradient(#fff 1px,transparent 1.5px) 3px 7px/77px 65px,radial-gradient(#ff96f2 1px,transparent 1.5px) 0 0/53px 103px,radial-gradient(#6deeff 1px,transparent 1.5px) 25px 3px/37px 43px,linear-gradient(#010326,#30217e) fixed}
+body main#wrap,body main.admin,body main.address-book{box-sizing:border-box;padding:4px;border:3px outset #ddd;background:silver;box-shadow:4px 4px black;max-width:98%}
+body main.admin{max-width:min(98%,800px);background:#eee}
+body main.address-book{max-width:min(98%,780px)}
+.app-title,.box-title{background:linear-gradient(90deg,navy,#097ec3);color:white;font:bold 13px/1.5 Tahoma,Arial;text-align:left;padding:2px 3px 2px 6px;min-height:20px}
+.win.app-title a{float:right;font:bold 12px/16px Arial;width:19px;text-align:center;background:silver;color:black;border:2px outset white;text-decoration:none;padding:0}
+.win.app-title a:active,.menu a:active{border-style:inset}
+main .menu,main.address-book .menu{display:flex;flex-wrap:wrap;gap:3px;font-size:0;background:silver;border:0;padding:4px 0}
+main .menu a,main.address-book .menu a{flex:auto;min-width:80px;display:grid;place-items:center;box-sizing:border-box;padding:3px 5px;min-height:27px;font:bold 13px Tahoma,Arial;background:linear-gradient(#fff797,#ffcf4d 48%,orange 51%,#ffbf32);border:2px outset #ffe090;color:navy;text-decoration:underline}
+main .menu a:hover{background:navy;color:white}
+#wrap header,.album-head,.address-book h1{background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 3px),linear-gradient(115deg,#000543,#4c00a5,#004dbf);margin:0;padding:11px 14px;text-align:center;color:white}
+#wrap header b,.album-head,.address-book h1{font:bold italic clamp(24px,5vw,36px)/1.2 'Arial Black',Arial;letter-spacing:-1px;color:#ffdf00;text-shadow:2px 2px #fa3300,4px 4px #010032}
+.album-head:before,.address-book h1:before{content:'★ ';color:#fff}
+.album-head:after,.address-book h1:after{content:' ★';color:#fff}
+.legal article{padding:0 0 6px;background:white;border:2px inset #eee}
+.legal article>:not(h1){margin-inline:12px}
+.legal .contact-list{border:2px inset white}
+.legal h2,.admin h1{font:bold italic 20px 'Comic Sans MS',Arial}
+.admin h1{color:navy}
+.admin>.app-title{margin-bottom:8px}
+.admin>h1{display:inline-block;margin:0 8px 8px}
+.admin>.panel{border:2px inset #ddd}
+.album#gallery{margin:0;background:silver;border:0;padding:0}
+#album-items{min-height:145px;background:white;border:2px inset #eee;color:#111;padding:8px}
+#album-items>p{grid-column:1/-1;padding:12px;text-align:center;font:14px Tahoma,Arial}
+#album-items>p:before{content:'';display:block;width:56px;height:36px;border:1px solid #985700;background:linear-gradient(135deg,#ffe18a,gold);box-shadow:inset 2px 2px #fff9ca,2px 2px #ac6f00;margin:4px auto 14px;clip-path:polygon(0 0,35% 0,46% 16%,100% 16%,100% 100%,0 100%)}
+.paint-tools{font:bold 13px/1.9 Tahoma,Arial;background:#ffffc1;border:2px inset white;padding:4px 10px;margin-top:5px}
+@media(max-width:540px){
+ body main:is(#wrap,.address-book,.admin){margin:0 auto;max-width:100%}
+ main .menu a,main.address-book .menu a{min-height:34px;font-size:12px}
+ .legal article>:not(h1){margin-inline:6px}
+}
