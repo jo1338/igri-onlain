@@ -171,6 +171,7 @@ async function checkDesktop(page) {
   await page.selectOption('#radio-section','Модем');
   await page.click('#music-play');
   await page.waitForFunction(()=>document.getElementById('radio-audio').currentSrc.startsWith('blob:'));
+  assert.ok(await page.isDisabled('#radio-seek'));
   await page.click('#hang');
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('io_connected')),null);
   await page.click('#music-play');
@@ -202,6 +203,7 @@ async function checkDesktop(page) {
   assert.ok(await playing()>=startTime);
   await page.click('#music-next');
   assert.equal(await page.inputValue('#radio-track'),content.music[1].src);
+  await checkResume(page,frame);
   await page.click('#music-repeat');
   assert.equal(await page.locator('#radio-audio').evaluate(a=>a.loop),true);
   await page.click('#music-repeat');
@@ -215,6 +217,8 @@ async function checkDesktop(page) {
   await page.click('#music-prev');
   assert.equal(await page.inputValue('#radio-track'),content.music[0].src);
   await page.click('#hang');
+  assert.ok(await page.isDisabled('#radio-seek'));
+  assert.ok(!await page.evaluate(()=>sessionStorage.getItem('io_radio')));
   await page.selectOption('#radio-section','Тест');
   const order=[await page.inputValue('#radio-track')];
   for(let i=1;i<4;i++){
@@ -224,6 +228,15 @@ async function checkDesktop(page) {
   assert.equal(new Set(order).size,4);
   await page.click('#music-prev');
   assert.equal(await page.inputValue('#radio-track'),order[2]);
+  await page.click('#music-play');
+  await page.waitForSelector('#radio-seek:enabled');
+  await page.reload();
+  await page.waitForSelector('#radio-seek:enabled');
+  assert.equal(await page.inputValue('#radio-section'),'Тест');
+  assert.equal(await page.inputValue('#radio-track'),order[2]);
+  await page.click('#music-next');
+  assert.equal(await page.inputValue('#radio-track'),order[3]);
+  await page.click('#hang');
   await page.selectOption('#radio-section','Модем');
   await page.click('#prikoly-open');
   await page.selectOption('#bar-game','chess');
@@ -266,6 +279,33 @@ async function checkDesktop(page) {
   await page.click('#quiet');
   await page.click('#go-search');
   assert.ok(await page.isVisible('#search:focus'));
+}
+
+async function checkResume(page,frame) {
+  const slider=page.locator('#radio-seek');
+  const audio=page.locator('#radio-audio');
+  await page.waitForSelector('#radio-seek:enabled');
+  await slider.fill('12.5');
+  await page.waitForFunction(()=>document.querySelector('#radio-audio').currentTime>=12);
+  await page.reload();
+  await page.waitForSelector('#radio-seek:enabled');
+  assert.equal(await page.inputValue('#radio-track'),content.music[1].src);
+  await page.waitForFunction(()=>!document.querySelector('#radio-audio').paused);
+  assert.ok(await audio.evaluate(a=>a.currentTime>=12 && a.currentTime<16));
+  await page.click('#menu a[href="gallery.html"]');
+  await frame.locator('#album-search').waitFor();
+  await page.click('#music-play');
+  await slider.fill('6.3');
+  await page.reload({waitUntil:'commit'});
+  await frame.locator('#album-search').waitFor();
+  await page.waitForSelector('#radio-strip #radio-seek:enabled');
+  assert.equal(await page.inputValue('#radio-track'),content.music[1].src);
+  assert.ok(await audio.evaluate(a=>a.paused && Math.abs(a.currentTime-6.3)<.2));
+  await slider.press('ArrowRight');
+  assert.equal(await slider.inputValue(),'6.4');
+  await page.click('#radio-return');
+  await page.click('#music-play');
+  await page.waitForFunction(()=>document.querySelector('#radio-audio').currentTime>6.4);
 }
 
 async function checkVersionNames(page) {

@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css?v=155">
 <link rel="stylesheet" href="css/dialup.css?v=161">
-<link rel="stylesheet" href="css/prikoly.css?v=163">
+<link rel="stylesheet" href="css/prikoly.css?v=164">
 </head>
 <body class="portal-home">
 <canvas id="skyline" aria-hidden="true"></canvas>
@@ -240,8 +240,11 @@
           <div class="modem"><div class="led"><canvas id="scope" width="160" height="24" aria-hidden="true"></canvas><output id="dial-state">56K • НЕТ СВЯЗИ</output></div>
           <select id="radio-section" aria-label="Раздел радио"></select>
           <select id="radio-track" aria-label="Название трека"></select>
-          <output id="radio-state"></output>
           <div id="radio-controls">
+            <div id="radio-position">
+              <output id="radio-state" aria-live="off"></output>
+              <input id="radio-seek" type="range" aria-label="Перемотка трека" min="0" max="0" step="0.1" value="0" disabled>
+            </div>
             <div class="transport">
               <button type="button" id="music-prev" aria-label="Предыдущий трек">◀◀</button>
               <button id="music-play" type="button">► Слушать</button>
@@ -455,8 +458,8 @@
 <script src="js/site/seasons.js?v=115"></script>
 
 <script src="js/shared/backdrop.js?v=154"></script>
-<script src="js/site/radio-pages.js?v=163"></script>
-<script src="js/site/radio.js?v=163"></script>
+<script src="js/site/radio-pages.js?v=164"></script>
+<script src="js/site/radio.js?v=164"></script>
 <script src="js/site/dialup.js?v=163"></script>
 <script src="js/site/prikoly.js?v=161"></script>
 <script src="js/site/site.js?v=161"></script>

@@ -1,13 +1,27 @@
 'use strict';
 
+const radioSections=['club.html','gallery.html','contacts.html','admin.html'];
+const radioReturn='#radio-page=';
+
+// При обновлении браузер запрашивает адрес раздела напрямую. Сначала
+// возвращаем главную с плеером, затем восстанавливаем раздел и его якорь.
+if(window===top && history.state?.radioPage){
+  const file=location.pathname.split('/').pop();
+  if(radioSections.includes(file)){
+    try{
+      if(sessionStorage.getItem('io_radio'))location.replace('./'+radioReturn+file+location.hash);
+    }catch{} // Без доступа к хранилищу раздел открывается обычным способом.
+  }
+}
+
 // Пока звучит радио, разделы открываются внутри той же вкладки.
 // В историю записываются настоящие адреса, их можно открывать и напрямую.
 function setupRadioPages($,active){
   const dialog=$('radio-page'),viewport=$('radio-viewport'),strip=$('radio-strip');
-  const controls=$('radio-controls').querySelector('.transport');
+  const controls=$('radio-controls');
+  const panel=controls.parentNode;
   const root=new URL('./',location.href);
-  const pages=new Set(['club.html','gallery.html','contacts.html','admin.html']
-    .map(name=>new URL(name,root).pathname));
+  const pages=new Set(radioSections.map(name=>new URL(name,root).pathname));
   const homeTitle=document.title;
   let frame;
   function canLeave(){
@@ -16,7 +30,7 @@ function setupRadioPages($,active){
   function home(url){
     if(dialog.open){
       dialog.close();
-      $('radio-controls').append(controls);
+      panel.insertBefore(controls,panel.querySelector('.radio-modes'));
       viewport.replaceChildren();
       frame=null;
       document.title=homeTitle;
@@ -77,4 +91,12 @@ function setupRadioPages($,active){
     if(pages.has(location.pathname))open(new URL(location.href));
     else if(dialog.open)home(new URL(location.href));
   });
+  if(location.hash.startsWith(radioReturn)){
+    const path=location.hash.slice(radioReturn.length);
+    if(radioSections.includes(path.split('#')[0])){
+      const url=new URL(path,root);
+      history.replaceState({radioPage:true},'',url);
+      open(url);
+    }
+  }
 }

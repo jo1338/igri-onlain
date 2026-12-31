@@ -43,6 +43,7 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   const player=$('radio-audio'),volume=$('radio-volume'),station=$('radio-section'),pick=$('radio-track');
   const listen=$('music-play'),next=$('music-next'),prev=$('music-prev'),hang=$('hang');
   const shuffle=$('music-shuffle'),repeat=$('music-repeat'),state=$('dial-state'),display=$('radio-state');
+  const seek=$('radio-seek');
   const ctx=$('scope').getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const muted=()=>document.body.classList.contains('quiet');
   const modes=['off','one','all'];
@@ -51,7 +52,43 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   let tone='',songs=[],playlist=[],order=[],position=0,timer,request=0,error='';
   const current=()=>playlist[pick.selectedIndex];
   const running=()=>!player.paused && !player.ended;
-  const active=()=>running() || player.currentTime>0 || !!tone;
+  const active=()=>player.hasAttribute('src');
+  const session=!isPreview && window===top;
+  let pending=null,blocked=false,leaving=false,lastSaved=-1;
+  function remember(force=false){
+    if(!session || leaving || pending || tone || !current() || !active() || player.ended)return;
+    const time=player.currentTime;
+    if(!Number.isFinite(time) || (!force && Math.abs(time-lastSaved)<1))return;
+    lastSaved=time;
+    portalStorage.set('io_radio',JSON.stringify({
+      section:station.value,src:current().src,time,playing:running(),
+      order:random?order.map(i=>playlist[i].src):null
+    }),true);
+  }
+  function restore(saved){
+    if(!saved || muted() || !Number.isFinite(saved.time) || saved.time<0)return;
+    // Источник берём только из актуального каталога. Удалённый трек не запускаем.
+    const song=songs.find(s=>s.src===saved.src && s.section===saved.section) ||
+      songs.find(s=>s.src===saved.src);
+    if(!song)return;
+    station.value=song.section;
+    populate();
+    pick.value=song.src;
+    plan();
+    if(random && Array.isArray(saved.order) && saved.order.length===playlist.length){
+      const indices=new Map(playlist.map((track,i)=>[track.src,i]));
+      const restored=saved.order.map(src=>indices.get(src));
+      if(!restored.includes(undefined) && new Set(restored).size===playlist.length){
+        order=restored;
+        position=order.indexOf(pick.selectedIndex);
+      }
+    }
+    pending=saved;
+    connected=true;
+    player.src=song.src;
+    player.load();
+    controls();
+  }
   volume.value=prefs.volume??35;
   player.volume=volume.value/100;
   volume.oninput=()=>{player.volume=volume.value/100};
@@ -74,12 +111,20 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   function progress(){
     state.value=muted()?'ЗВУК ВЫКЛ.':tone?(player.currentTime>1.5?'РУКОПОЖАТИЕ...':'ATDT 4045600'):
       connected?'CONNECT 56000':'ATZ • ГОТОВ';
-    display.value=error || (tone?'Дозвон…':!current()?'Пока нет треков':
-      clock(player.currentTime)+' / '+(Number.isFinite(player.duration)?clock(player.duration):'--:--'));
+    const time=pending?.time ?? player.currentTime;
+    const duration=!tone && active() && Number.isFinite(player.duration) ? player.duration : 0;
+    seek.disabled=!duration || !!pending;
+    seek.max=duration;
+    seek.value=duration?time:0;
+    const elapsed=clock(time)+' / '+(duration?clock(duration):'--:--');
+    seek.setAttribute('aria-valuetext',elapsed);
+    display.value=error || (tone?'Дозвон…':!current()?'Пока нет треков':elapsed);
   }
   function controls(){
-    listen.disabled=!current() || muted() || !!tone;
-    listen.textContent=tone?'Дозвон…':running()?'Ⅱ Пауза':'► Слушать';
+    listen.disabled=!current() || muted() || !!tone || !!pending;
+    listen.textContent=tone?'Дозвон…':pending?'Загрузка…':running()?'Ⅱ Пауза':blocked?'► Продолжить':'► Слушать';
+    listen.classList.toggle('resume',blocked);
+    listen.title=blocked?'Браузер приостановил автозапуск. Продолжить с сохранённого места':'';
     next.disabled=prev.disabled=playlist.length<2;
     hang.disabled=!active();
     $('radio-title').textContent=current()?.title || station.value;
@@ -102,6 +147,10 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   }
   function stop(){
     request++;
+    pending=null;
+    blocked=false;
+    lastSaved=-1;
+    if(session)portalStorage.set('io_radio','',true);
     player.pause();
     cancelTone();
     player.removeAttribute('src');
@@ -118,6 +167,7 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   async function play(){
     if(!current() || muted() || tone)return;
     const id=++request;
+    blocked=false;
     error='';
     if(!connected)tone=modemTone();
     const src=tone || current().src;
@@ -127,8 +177,14 @@ function initRadio({$,prefs,savePref,isPreview,music}){
       const started=player.play();
       controls();
       await started;
-    }catch{
+    }catch(e){
       if(id!==request)return;
+      if(e.name==='NotAllowedError' && !tone){
+        blocked=true;
+        controls();
+        remember(true);
+        return;
+      }
       if(tone && player.error){connect();return}
       fail();
     }
@@ -172,7 +228,7 @@ function initRadio({$,prefs,savePref,isPreview,music}){
     pick.disabled=!playlist.length;
     if(!playlist.length)pick.add(new Option('Пусто',''));
     plan();
-    if(last!==pick.value)choose(false);
+    if(last!==pick.value && active())choose(false);
     else controls();
   }
   function update(list){
@@ -195,15 +251,32 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   shuffle.onclick=()=>{
     random=!random;
     if(!isPreview)savePref('shuffle',random);
-    plan();controls();
+    plan();controls();remember(true);
   };
   repeat.onclick=()=>{
     mode=modes[(modes.indexOf(mode)+1)%modes.length];
     if(!isPreview)savePref('repeat',mode);
     controls();
   };
-  player.ontimeupdate=progress;
-  player.onplay=player.onpause=()=>{controls();visualizer()};
+  seek.oninput=()=>{
+    if(seek.disabled)return;
+    player.currentTime=seek.valueAsNumber;
+    progress();
+    remember(true);
+  };
+  player.onloadedmetadata=()=>{
+    if(pending){
+      const saved=pending;
+      pending=null;
+      player.currentTime=Math.min(saved.time,Number.isFinite(player.duration)?player.duration:saved.time);
+      if(saved.playing)play();
+    }
+    controls();
+  };
+  player.ondurationchange=progress;
+  player.ontimeupdate=()=>{progress();remember()};
+  player.onseeked=()=>{progress();remember(true)};
+  player.onplay=player.onpause=()=>{controls();visualizer();remember(true)};
   player.onended=()=>{
     if(!player.ended)return;
     if(tone){connect();return}
@@ -222,9 +295,20 @@ function initRadio({$,prefs,savePref,isPreview,music}){
     else fail();
   };
   document.addEventListener('quietchange',stop);
-  document.addEventListener('visibilitychange',visualizer);
+  document.addEventListener('visibilitychange',()=>{visualizer();remember(true)});
+  window.addEventListener('pagehide',()=>{remember(true);leaving=true});
+  window.addEventListener('pageshow',()=>{leaving=false});
   reduce.addEventListener('change',visualizer);
+  let saved;
+  // При открытии новой вкладки браузер может скопировать sessionStorage.
+  // Автоматически продолжаем только при возврате или перезагрузке.
+  const navigation=performance.getEntriesByType('navigation')[0];
+  if(session && (navigation?.type!=='navigate' || location.hash.startsWith(radioReturn))){
+    try{saved=JSON.parse(portalStorage.get('io_radio',true))}catch{}
+  }
   update(music);
+  restore(saved);
+  if(session && !pending)portalStorage.set('io_radio','',true);
   visualizer();
   if(!isPreview && window===top)setupRadioPages($,active);
   return {update};

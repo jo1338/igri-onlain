@@ -27,9 +27,21 @@
 .modem label{display:flex;align-items:center;gap:4px;color:#fff;font:11px Tahoma;margin-top:4px}
 .modem input{min-width:0;flex:1;accent-color:lime}
 #radio-state{display:block;font:11px/1.35 monospace;color:#ffdf00;overflow-wrap:anywhere}
+#radio-seek{box-sizing:border-box;width:100%;display:block;height:20px;margin:0;cursor:pointer}
+#radio-seek:disabled{cursor:default}
+#radio-strip #radio-controls,#radio-strip #radio-position{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+#radio-strip #radio-controls{flex:2}
+#radio-strip #radio-position{padding:2px 5px;background:#020b0f;border:2px inset #eee}
+#radio-strip #radio-state{white-space:nowrap}
 .modem #music-play{font-weight:bold;color:navy}
 .modem #music-play:disabled{color:#555}
 .modem .transport,.radio-modes{display:flex;justify-content:center;gap:2px}
+#radio #radio-controls{container-type:inline-size}
+@container (max-width:185px){
+ #radio .transport:has(.resume){display:grid;grid-template-columns:repeat(3,1fr)}
+ #radio .transport .resume{grid-row:1;grid-column:1/-1}
+ #radio #radio-controls .transport button{padding-inline:2px}
+}
 .modem .transport button,.modem .radio-modes button{min-height:27px;padding:3px 5px;white-space:nowrap}
 .modem #hang{color:maroon;min-width:24px}
 .modem #hang:disabled{color:#555}
@@ -47,7 +59,9 @@ body:has(#radio-page[open]){overflow:hidden}
 @media(max-width:540px){
  .portal-home .modem .transport button,.portal-home .modem .radio-modes button{font-size:11px;padding:3px;min-height:32px}
  .portal-home #radio-strip{display:grid;grid-template-columns:auto 1fr;gap:2px}
- #radio-strip .transport{grid-column:1/-1}
+ #radio-strip #radio-controls{grid-column:1/-1;display:grid;gap:2px}
+ #radio-strip #radio-position{display:flex}
+ #radio-seek{height:24px}
  #radio-strip .transport button{flex:1}
 }
 #taskbar #programs{box-sizing:border-box}
