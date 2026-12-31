@@ -97,7 +97,7 @@ function initClubDesktop({programs,open,beep,stickers,download,award}){
   $('minimize').onclick=()=>open(folder);
 
   let games=[];
-  const fun=initPrikoly({$,load,save,getGames:()=>games});
+  const fun=initPrikoly({$,load,save,getGames:()=>games,standalone:true});
   fetch(publicDataURL('catalog.json')).then(r=>r.json()).then(list=>{
     games=list.filter(g=>!isRestrictedGame(g)).map(g=>({id:g.id,plainTitle:plainText(g.title),thumb:g.cover}));
     fun.refresh();
@@ -108,10 +108,6 @@ function initClubDesktop({programs,open,beep,stickers,download,award}){
     window.dispatchEvent(new Event('clubpage'));
   }
   dialog.addEventListener('close',()=>{address(folder);render()});
-  dialog.querySelector('.prikoly-tabs').addEventListener('click',event=>{
-    const id=event.target.getAttribute('aria-controls');
-    if(id && dialog.open){remember(id);address(id)}
-  });
   function show(id){
     const list=Object.hasOwn(folders,id);
     const popup=jokes.includes(id);

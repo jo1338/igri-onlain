@@ -180,9 +180,13 @@ async function checkClub(page) {
   assert.equal(await page.locator('#icons button:visible').count(),1);
   await page.press('#club-search','Enter');
   assert.match(await page.inputValue('#slang-out'),/Превед/);
-  await page.click('[aria-controls="userbar"]');
+  assert.equal(await page.locator('#prikoly-title,.prikoly-tabs').count(),0);
+  await page.click('#prikoly-close');
+  await page.fill('#club-search','');
+  await page.click('#icon-userbar');
   await page.waitForSelector('#bar-game option[value="chess"]',{state:'attached'});
-  await page.click('[aria-controls="spam"]');
+  await page.click('#prikoly-close');
+  await page.click('#icon-spam');
   await page.click('#spam-start');
   await page.click('#spam-x');
   assert.match(await page.textContent('#spam-score'),/1/);
@@ -205,7 +209,7 @@ async function checkClub(page) {
 
 async function checkDesktop(page) {
   for(const g of catalog) assert.match(g.cover,/\.svg$/);
-  assert.equal(await page.locator('#hit-pages .game-icon').count(),catalog.filter(g=>!g.adult).length);
+  assert.equal(await page.locator('#hit-pages,#hit-prev,#hit-next').count(),0);
   await page.selectOption('#radio-section','Шансон');
   assert.ok(await page.isDisabled('#music-play'));
   await page.selectOption('#radio-section','Модем');
@@ -307,9 +311,7 @@ async function checkDesktop(page) {
     await page.setViewportSize({width,height:760});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Ширина '+width);
   }
-  await page.click('#hit-next');
-  assert.notEqual(await page.getAttribute('#gotd .game','data-game'),chess.id);
-  await page.getByRole('button',{name:'К игре дня'}).click();
+  assert.equal(await page.locator('#gotd .game').count(),1);
   assert.equal(await page.getAttribute('#gotd .game','data-game'),chess.id);
   await page.click('#start-menu');
   await page.keyboard.press('Escape');

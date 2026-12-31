@@ -100,9 +100,9 @@ section>button {margin:3px 1px}
 #prikoly::backdrop{background:#01052999}
 #prikoly section{min-height:0;margin:0;text-align:left}
 #prikoly .win{background:linear-gradient(90deg,navy,#148dde);color:white;padding:3px 5px}
-#prikoly-close{min-height:22px;padding:0 5px;font-weight:bold}
+#prikoly-close{position:absolute;right:13px;top:13px;min-height:25px;width:26px;padding:0;font-weight:bold}
+#prikoly section h2{padding:2px 28px;min-height:24px}
 #prikoly .retro-actions{display:flex;align-items:center;gap:5px;margin-top:4px}
-#prikoly .prikoly-tabs{display:grid}
 #bubbles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:380px;touch-action:none;margin:auto;padding:8px;border:3px inset silver;background:repeating-linear-gradient(45deg,#8ec7da 0 1px,#afddee 1px 4px)}
 #bubbles button{border-radius:50%;aspect-ratio:1;min-height:0;background:radial-gradient(circle at 33% 24%,white 4%,#fff6 12%,#82c4ef 36%,#317bb6 65%,#e5ffff 77%);border:1px solid #225988}
 #bubbles button:disabled{background:#a4d2e2;border:1px dashed #5e95a8;cursor:default}

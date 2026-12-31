@@ -1,6 +1,6 @@
 'use strict';
 
-function initPrikoly({$,load,save,getGames}) {
+function initPrikoly({$,load,save,getGames,standalone=false}) {
   const box=$('prikoly');
   box.innerHTML=`
   <div class="win"><button type="button" class="fold" id="prikoly-close" aria-label="Закрыть">X</button><b id="prikoly-title">☺ Приколы</b></div>
@@ -40,8 +40,17 @@ function initPrikoly({$,load,save,getGames}) {
     <output id="spam-result"></output>
   </section>`;
   const tabs=[...box.querySelectorAll('.prikoly-tabs button')];
+  if(standalone){
+    box.prepend($('prikoly-close'));
+    box.querySelector('.win').remove();
+    box.querySelector('.prikoly-tabs').remove();
+    for(const panel of box.querySelectorAll('section'))panel.querySelector('h2').id=panel.id+'-title';
+  }
   function open(id){
-    tabs.find(tab=>tab.getAttribute('aria-controls')===id)?.click();
+    if(standalone){
+      for(const panel of box.querySelectorAll('section'))panel.hidden=panel.id!==id;
+      box.setAttribute('aria-labelledby',id+'-title');
+    }
     box.showModal();
     refresh();
   }
@@ -50,7 +59,7 @@ function initPrikoly({$,load,save,getGames}) {
   }
   $('prikoly-close').onclick=()=>box.close();
   box.onclose=()=>finish(false);
-  for (const button of tabs) button.onclick=()=>{
+  if(!standalone)for (const button of tabs) button.onclick=()=>{
     for(const tab of tabs){
       tab.setAttribute('aria-pressed',String(button===tab));
       $(tab.getAttribute('aria-controls')).hidden=button!==tab;

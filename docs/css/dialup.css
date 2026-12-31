@@ -22,7 +22,7 @@ body.portal-home {
 .portal-home[data-scheme=acid]:not(.lw-sky){background:#090}
 .portal-home:not([data-scheme=default]):not(.lw-sky) #skyline{opacity:.27}
 .portal-home :is(button,input,select){font-family:Tahoma,Arial,sans-serif}
-.portal-home :is(.frame-tools button,#taskbar button,.modem button,#player .pbtns .btn,#copy-game,#player-fit,.hit-title button,.seasons button,.fold,.mailbar .btn,.btnrow button,#refresh-votes,.btn-s){
+.portal-home :is(.frame-tools button,#taskbar button,.modem button,#player .pbtns .btn,#copy-game,#player-fit,.seasons button,.fold,.mailbar .btn,.btnrow button,#refresh-votes,.btn-s){
   background:var(--plastic);color:var(--ink);border:2px outset var(--bevel);padding:3px 6px;box-shadow:none;cursor:pointer;text-shadow:none;font-weight:400
 }
 .portal-home :is(button,.btn):not(:disabled):active,#taskbar button[aria-expanded=true]{border-style:inset}
@@ -134,18 +134,8 @@ body.portal-home {
 .portal-home #welcome-text{font:12px/1.4 Arial;margin:3px 0 5px}
 .portal-home #again{display:block;width:100%;margin:4px auto;border:2px outset #ffe391;background:#ff9;color:#000080;font:bold 13px Tahoma,Arial;cursor:pointer}
 .portal-home .gotd{padding:4px;margin:4px 0;background:repeating-linear-gradient(135deg,#ff0 0 5px,#000 5px 10px);border:2px outset #fdce48}
-.hit-title{background:#a80010;display:flex;justify-content:space-between;align-items:center;padding:2px 5px}
-.portal-home .gotd-title{background:none;text-shadow:2px 1px black;color:#ffff32;font:bold italic 17px/1.1 'Arial Black',Arial}
-.portal-home .hit-title button{font:11px Arial;padding:1px 5px}
-#hit-pages{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;background:var(--plastic);padding:3px}
-#hit-pages button{position:relative;min-width:32px;min-height:32px;cursor:pointer;border:2px outset #ddd;background:#ddd;color:#00c;text-decoration:underline;font:bold 11px Tahoma,Arial}
+.portal-home .gotd-title{background:#a80010;text-shadow:2px 1px black;color:#ffff32;font:bold italic 17px/1.1 'Arial Black',Arial}
 .game-icon{vertical-align:middle;width:24px;height:19px;margin-right:4px;object-fit:cover;outline:1px solid #666}
-#hit-pages button:has(img){padding:1px;font-size:0}
-#hit-pages .game-icon{display:block;width:40px;height:32px;margin:0;outline:none}
-#hit-pages button:hover{border-color:#fff;background:yellow}
-#hit-pages button[aria-pressed=true]:has(img){background:yellow;border-color:#fff300;box-shadow:0 0 0 1px navy}
-@media(max-width:540px){#hit-pages .game-icon{width:32px;height:26px}}
-#hit-pages [aria-pressed=true]{border:2px inset white;background:navy;color:yellow}
 .portal-home #directory{margin:6px 0 0;text-align:left;letter-spacing:.2px}
 #directory:after{content:' [' attr(data-count) ']';color:yellow}
 #directory,#games,#news,#countdowns{scroll-margin-top:6px}

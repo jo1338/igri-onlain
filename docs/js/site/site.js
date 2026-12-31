@@ -1175,7 +1175,7 @@ function setCat(name) {
 }
 
 /* ---------- игра дня ---------- */
-let lastDay, featuredId;
+let lastDay;
 function dayNumber(d) {
   return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
 }
@@ -1201,44 +1201,13 @@ function pickDaily(day, pool) {
   return list[day%n];
 }
 function renderGotd() {
-  var box = $("gotd");
-  const today=dayNumber(new Date());
-  if(today!==lastDay)featuredId=null;
-  lastDay=today;
-  const pool=GAMES.filter(matchesDevice);
-  const daily=pickDaily(lastDay,pool);
-  if (!box.parentElement) return;
+  const box=$('gotd');
+  lastDay=dayNumber(new Date());
+  if(!box.parentElement)return;
+  const daily=pickDaily(lastDay,GAMES.filter(matchesDevice));
   box.parentElement.hidden=!daily;
-  if(!daily)return;
-  const slides=[daily,...pool.filter(g=>g!==daily)];
-  const current=Math.max(0,slides.findIndex(g=>g.id===featuredId));
-  const show=index=>{
-    featuredId=slides[(index+slides.length)%slides.length].id;
-    renderGotd();
-  };
-  formatted(document.querySelector('.gotd-title'),current===0?SITE.gameOfDay:'★ ЕЩЁ ИГРЫ ★');
-  box.replaceChildren(card(slides[current]));
-  $('hit-prev').hidden=$('hit-next').hidden=$('hit-pages').hidden=slides.length<2;
-  $('hit-prev').onclick=()=>show(current-1);
-  $('hit-next').onclick=()=>show(current+1);
-  const pages=$('hit-pages');
-  pages.replaceChildren();
-  const first=Math.max(0,Math.min(current-4,slides.length-9));
-  slides.slice(first,first+9).forEach((game,k)=>{
-    const i=first+k;
-    const page=el('button','',String(i+1));
-    page.title=game.plainTitle;
-    page.setAttribute('aria-label','Показать — '+game.plainTitle);
-    page.setAttribute('aria-pressed',String(i===current));
-    addIcon(page,game);
-    page.onclick=()=>{show(i);pages.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
-    pages.append(page);
-  });
-  if(current){
-    const back=el('button','','К игре дня');
-    back.onclick=()=>show(0);
-    pages.append(back);
-  }
+  if(daily)box.replaceChildren(card(daily));
+  else box.replaceChildren();
 }
 
 /* ---------- топ-10 и избранное ---------- */
