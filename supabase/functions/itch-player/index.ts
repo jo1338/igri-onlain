@@ -1,5 +1,5 @@
-const portal = 'https://jo13337.github.io';
-const repo = 'https://api.github.com/repos/jo13337/igri-onlain';
+const portal = 'https://jo1338.github.io';
+const repo = 'https://api.github.com/repos/jo1338/igri-onlain';
 
 Deno.serve(async request => {
   const origin = request.headers.get('origin');

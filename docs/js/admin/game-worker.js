@@ -4,11 +4,11 @@ importScripts('../../vendor/parser.js','../../vendor/index.browser.js');
 // location относится к URL документа даже в sandbox без allow-same-origin.
 function checkGameSite() {
   const {hostname, protocol, pathname} = globalThis.location;
-  if (protocol === 'https:' && hostname === 'jo13337.github.io' &&
+  if (protocol === 'https:' && hostname === 'jo1338.github.io' &&
       pathname.startsWith('/igri-onlain/')) return;
   if ((protocol === 'http:' || protocol === 'https:') &&
       ['localhost','127.0.0.1','[::1]'].includes(hostname)) return;
-  throw new Error('Откройте игру на https://jo13337.github.io/igri-onlain/');
+  throw new Error('Откройте игру на https://jo1338.github.io/igri-onlain/');
 }
 
 function protect(source, prefix) {

@@ -20,7 +20,7 @@ const SITE = {
   welcomeText:  "Самые **прикольные** мини-игры прямо в браузере. Никакой регистрации и СМС! #igriOnlain!#",
   gamesTitle:   ":: Все игры ::",
   newsTitle:    ":: Новости сайта ::",
-  footerText:   "© jo13337 · Igri Onlain",
+  footerText:   "© jo1338 · Igri Onlain",
 };
 
 /* ---------- БЛОКИ: показать / скрыть ---------- */
@@ -86,7 +86,7 @@ const MENU = [
   { text: "Новости", href: "#news" },
   { text: "Случайная игра!", href: "#", action: "random" },
   { text: "Админка", href: "admin.html" },
-  { text: "GitHub", href: "https://github.com/jo13337/igri-onlain" },
+  { text: "GitHub", href: "https://github.com/jo1338/igri-onlain" },
   { text: "Контакты", href: "contacts.html" },
   { text: "Галерея", href: "gallery.html" },
   { text: "Клуб", href: "club.html" }

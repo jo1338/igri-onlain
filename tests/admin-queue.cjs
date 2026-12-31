@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname,'../docs');
 const catalog = require('../docs/catalog.json');
 const base = 'http://localhost/igri-onlain/';
-const repo = 'https://api.github.com/repos/jo13337/igri-onlain';
+const repo = 'https://api.github.com/repos/jo1338/igri-onlain';
 const commits = [], errors = [];
 const uploads=[];
 let head = 'start', tree, pending, failAt = 2;
@@ -283,7 +283,7 @@ async function test(browser) {
   const build=custom.versions[0];
   assert.equal(build.file,'games/Aurora/v1/index.html');
   assert.equal(decodeURIComponent(build.vrFile),'games/Aurora/v1/vr/Мой мир.html');
-  assert.equal(await p.getAttribute('#vr-launch','href'),'https://jo13337.github.io/igri-onlain/'+build.vrFile);
+  assert.equal(await p.getAttribute('#vr-launch','href'),'https://jo1338.github.io/igri-onlain/'+build.vrFile);
   const vrPage=uploads.find(text=>text.includes('<button id="start">Start</button>'));
   assert.ok(vrPage);
   const headset=await ctx.newPage();

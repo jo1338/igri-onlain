@@ -1,9 +1,9 @@
 'use strict';
 const field = id => document.getElementById(id);
 const notice = text => { field('notice').textContent = text; };
-const endpoint = 'https://api.github.com/repos/jo13337/igri-onlain';
+const endpoint = 'https://api.github.com/repos/jo1338/igri-onlain';
 const siteRoot = 'docs/';
-const accessHint = 'В настройках токена выберите jo13337/igri-onlain и разрешите Contents → Read and write.';
+const accessHint = 'В настройках токена выберите jo1338/igri-onlain и разрешите Contents → Read and write.';
 let token, head, games;
 
 async function siteListing() {
@@ -217,7 +217,7 @@ function showVRSource() {
   const pending=hasEdits(['by-link','html','folder','link-url','vr-url']);
   field('vr-published').hidden=!published || pending;
   field('vr-copy').textContent='Скопировать ссылку для шлема';
-  if (published && !pending) field('vr-launch').href=new URL(published,'https://jo13337.github.io/igri-onlain/').href;
+  if (published && !pending) field('vr-launch').href=new URL(published,'https://jo1338.github.io/igri-onlain/').href;
   else field('vr-launch').removeAttribute('href');
   let label;
   if (linked) {
@@ -601,7 +601,7 @@ field('login').onsubmit = async event => {
   token = field('token').value.trim();
   try {
     const user = field('user').value.trim().toLowerCase();
-    if (user && !['jo13337','jo1337'].includes(user)) throw Error('Проверьте логин владельца репозитория или оставьте поле пустым.');
+    if (user && user!=='jo1338') throw Error('Проверьте логин владельца репозитория или оставьте поле пустым.');
     await verifyAccess(token);
     head = (await api('/git/ref/heads/main')).object.sha;
     games = await readJSON('catalog.json');
@@ -790,7 +790,7 @@ async function prepareGameFiles(files) {
   if (!selected.length) throw Error('В папке нет файлов для публикации.');
   const archive = selected.find(({path})=>/\.(zip|rar|7z|tar|tgz)$/i.test(path));
   if (archive) throw Error('Уберите архив из публичной папки игры — '+archive.path);
-  const worker = new Worker('js/admin/game-worker.js?v=162');
+  const worker = new Worker('js/admin/game-worker.js?v=166');
   try {
     for (const [index,item] of selected.entries()) {
       if (!/\.(html?|[cm]?js)$/i.test(item.path)) continue;

@@ -1,11 +1,11 @@
-[![Igri Onlain — открыть сайт](docs/assets/readme-banner.svg)](https://jo13337.github.io/igri-onlain/)
+[![Igri Onlain — открыть сайт](docs/assets/readme-banner.svg)](https://jo1338.github.io/igri-onlain/)
 
-<h2 align="center"><a href="https://jo13337.github.io/igri-onlain/">▶ ЗАЙТИ НА САЙТ</a></h2>
+<h2 align="center"><a href="https://jo1338.github.io/igri-onlain/">▶ ЗАЙТИ НА САЙТ</a></h2>
 
 <p align="center">
-  <a href="https://jo13337.github.io/igri-onlain/#news">📰 Новости</a> &nbsp; • &nbsp;
-  <a href="https://jo13337.github.io/igri-onlain/#games">⭐ Голосование</a> &nbsp; • &nbsp;
-  <a href="https://jo13337.github.io/igri-onlain/#countdowns">⏳ До праздников</a>
+  <a href="https://jo1338.github.io/igri-onlain/#news">📰 Новости</a> &nbsp; • &nbsp;
+  <a href="https://jo1338.github.io/igri-onlain/#games">⭐ Голосование</a> &nbsp; • &nbsp;
+  <a href="https://jo1338.github.io/igri-onlain/#countdowns">⏳ До праздников</a>
 </p>
 
 ### Пульс орбиты
@@ -51,7 +51,7 @@ GitHub Pages публикует папку `docs/`. В её корне лежа�
 
 В полночь 1 января и 1 июня на сайте начинается праздничная минута. У каждого праздника своё поздравление и свои конфетти. Часы идут по местному времени твоего устройства.
 
-[Сверить часы →](https://jo13337.github.io/igri-onlain/#countdowns)
+[Сверить часы →](https://jo1338.github.io/igri-onlain/#countdowns)
 
 </details>
 
@@ -64,13 +64,13 @@ GitHub Pages публикует папку `docs/`. В её корне лежа�
 
 </details>
 
-[Архив 1.0.0](https://github.com/jo13337/igri-onlain/tree/v1.0.0)
+[Архив 1.0.0](https://github.com/jo1338/igri-onlain/tree/v1.0.0)
 
 ---
 
 <p align="center">
   <b>Igri Onlain · v1.0.5</b><br>
-  © <a href="https://github.com/jo13337">jo13337</a> &nbsp; · &nbsp;
-  <a href="https://github.com/jo13337/igri-onlain/blob/main/LICENSE">Лицензия</a> &nbsp; · &nbsp;
-  <a href="https://github.com/jo13337/igri-onlain/issues/new">Сообщить об ошибке</a>
+  © <a href="https://github.com/jo1338">jo1338</a> &nbsp; · &nbsp;
+  <a href="https://github.com/jo1338/igri-onlain/blob/main/LICENSE">Лицензия</a> &nbsp; · &nbsp;
+  <a href="https://github.com/jo1338/igri-onlain/issues/new">Сообщить об ошибке</a>
 </p>
