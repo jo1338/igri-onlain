@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 192" width="240" height="192">
+  <title>Шахматы ДЖО</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop offset="0.00" stop-color="#10104b"/><stop offset="0.50" stop-color="#154dc5"/><stop offset="1.00" stop-color="#68fdff"/></linearGradient>
+    <path id="star" d="M0-15 3-3 14 0 3 3 0 15-3 3-14 0-3-3Z" fill="#fff"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H240V192H0Z"/>
+  <path fill="#050c42" d="M0 125H240V192H0Z"/>
+  <path fill="#89dfff" d="M0 125H240V137H0ZM0 157H240V192H0Z"/>
+  <path fill="#050c42" d="M12 125H48L30 137H0ZM84 125H120V137H75ZM156 125H192L210 137H165ZM60 157H120V192H32ZM180 157H240V192H208Z"/>
+  <path fill="#c2fdff" d="M30 137H75L60 157H0ZM120 137H165L180 157H120ZM210 137H240V157Z"/>
+  <ellipse cx="124" cy="159" rx="85" ry="15" fill="#100737" opacity=".65"/>
+  <g stroke="#331742" stroke-width="6" stroke-linejoin="round">
+    <path fill="#fa8024" d="M95 138Q133 109 116 80L132 36Q187 39 191 97L174 87 183 116 164 107 164 138Z"/>
+    <path fill="#ffce37" d="M77 133Q133 99 121 77L95 94 81 108 58 100 57 82 91 42 84 22 110 31 129 14 131 35Q164 47 161 94L154 134Z"/>
+    <path fill="#ff9d18" d="M69 129H166L175 155H59Z"/>
+    <path fill="#fff37b" d="M57 148H178L184 163H50Z"/>
+  </g>
+  <path fill="#fff8aa" d="M64 84 101 44 96 32 108 38 122 27 119 43 95 59 78 82ZM89 124Q139 99 125 64Q151 90 119 124ZM73 134H153L98 143H69Z"/>
+  <path fill="#311538" d="M92 67 114 53 106 66ZM67 92 74 85 76 93Z"/>
+  <use href="#star" x="41" y="41"/><use href="#star" x="189" y="48"/><use href="#star" x="55" y="148"/>
+</svg>

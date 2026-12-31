@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; frame-src 'self'; media-src 'self' blob:; connect-src https://api.github.com https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/portal-data https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/itch-player; base-uri 'none'; form-action 'none'">
 <title>Управление играми • Igri Onlain</title>
-<link rel="stylesheet" href="style.css?v=156">
-<link rel="stylesheet" href="windows.css?v=105">
+<link rel="stylesheet" href="css/style.css?v=156">
+<link rel="stylesheet" href="css/windows.css?v=105">
 <main class="admin">
 <div class="win app-title"><a href="./" aria-label="Вернуться к играм">X</a>⚙ Панель управления — Igri Onlain</div>
 <a href="./">← К играм</a>
@@ -23,6 +23,7 @@
 <button type="button" id="showContent">Сайт</button>
 <button type="button" id="showNews">Новости</button>
 <button type="button" id="showGallery">Галерея</button>
+<button type="button" id="showMusic">♫ Музыка</button>
 <button type="button" id="showInbox">✉ Входящие</button>
 <button type="button" id="showAds">Реклама</button>
 <button type="button" id="logout">Выйти</button>
@@ -51,6 +52,12 @@
 <small id="format-help">Выделите текст и выберите оформление под полем. Ctrl+B, Ctrl+I и Ctrl+U работают с клавиатуры.</small>
 <fieldset data-section="SITE" data-title="Название и тексты" hidden disabled>
 <label>Поле<select id="text-pick"></select></label><div id="texts"></div><div id="captions"></div>
+</fieldset>
+<fieldset data-section="music" data-title="Музыка" hidden disabled>
+<div class="ad-line"><label>Трек<select id="music-pick"></select></label><button type="button" id="addMusic">+ Добавить трек</button></div>
+<small>MP3, WAV, M4A и OGG до 20 МБ. Для своего раздела впишите его название. Публикуйте музыку, которую вам разрешено распространять. Удаление из плейлиста сохраняет файл в репозитории.</small>
+<datalist id="music-sections"></datalist>
+<div id="music"></div>
 </fieldset>
 <fieldset data-section="gallery" data-title="Галерея" hidden disabled>
 <div class="ad-line"><label>Материал<select id="gallery-pick"></select></label><button type="button" id="addGallery">+ Добавить материал</button></div>
@@ -228,4 +235,14 @@
 <div id="game-review" role="status"></div>
 <label><input id="notifyGame" type="checkbox"> Сообщить игрокам об обновлении</label>
 <div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button type="button" class="queue-jump">К очереди публикации ↑</button></div></form>
-</main><script src="config.js?v=143"></script><script src="portal.js?v=156"></script><script src="game-template.js?v=3"></script><script src="admin.js?v=156"></script><script src="manage.js?v=151"></script><script src="game-draft.js?v=156"></script><script src="queue-store.js?v=151"></script><script src="admin-queue.js?v=156"></script></html>
+</main>
+<script src="js/shared/config.js?v=143"></script>
+<script src="js/shared/portal.js?v=156"></script>
+<script src="js/admin/game-template.js?v=3"></script>
+<script src="js/admin/music-admin.js?v=162"></script>
+<script src="js/admin/admin.js?v=162"></script>
+<script src="js/admin/manage.js?v=161"></script>
+<script src="js/admin/game-draft.js?v=156"></script>
+<script src="js/admin/queue-store.js?v=151"></script>
+<script src="js/admin/admin-queue.js?v=156"></script>
+</html>

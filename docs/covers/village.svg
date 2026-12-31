@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 192" width="240" height="192">
+  <title>Майн 2</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop offset="0.00" stop-color="#0873cf"/><stop offset="0.50" stop-color="#43dcff"/><stop offset="1.00" stop-color="#623bb7"/></linearGradient>
+    <path id="star" d="M0-15 3-3 14 0 3 3 0 15-3 3-14 0-3-3Z" fill="#fff"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H240V192H0Z"/>
+  <path fill="#c9ffff" d="M0 50H18V41H40V50H58V62H0ZM175 27H189V17H211V27H229V37H175Z"/>
+  <path fill="#64345b" d="M27 95 120 55 213 95V144L120 183 27 144Z"/>
+  <path fill="#ae5934" d="M27 95 120 134V183L27 144Z"/>
+  <path fill="#e08c46" d="M38 119 53 125V140L38 134ZM88 141 103 147V162L88 156Z"/>
+  <path fill="#8a4757" d="M135 147 150 141V156L135 162ZM178 128 193 122V137L178 143Z"/>
+  <path fill="#31a03b" d="M27 95 120 55 213 95V116L189 126V118L162 129V143L137 153V143L120 151 92 139V129L70 120V135L51 127V117L27 107Z"/>
+  <path fill="#b5ff51" d="M27 95 120 55 213 95 120 134Z"/>
+  <path fill="#7bd432" d="M73 97 117 78 191 96 139 118Z"/>
+  <path fill="#804024" d="M64 95V52H78V95Z"/>
+  <path fill="#119c58" d="M46 42 71 32 96 42V73L71 83 46 73Z"/>
+  <path fill="#4ad43b" d="M46 42 71 52V83L46 73Z"/>
+  <path fill="#c6ff38" d="M46 42 71 32 96 42 71 52Z"/>
+  <path fill="#ffd070" d="M98 61 127 37 153 66V96L128 107 98 94Z"/>
+  <path fill="#a94a26" d="M128 107V64L169 49V90Z"/>
+  <path fill="#ff5429" d="M87 67 113 25 152 11 181 55 137 73 113 41 95 70Z"/>
+  <path fill="#ff9b37" d="M87 67 113 25 142 71 132 75 113 45 95 72Z"/>
+  <path fill="#421e55" d="M107 98V70L120 75V104ZM137 81 149 76V91L137 96Z"/>
+  <path fill="#ffec93" d="M139 82 147 79V89L139 92Z"/>
+  <use href="#star" x="25" y="133"/><use href="#star" x="202" y="67"/>
+</svg>

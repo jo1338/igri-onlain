@@ -1,5 +1,5 @@
 'use strict';
-importScripts('vendor/parser.js','vendor/index.browser.js');
+importScripts('../../vendor/parser.js','../../vendor/index.browser.js');
 
 // location относится к URL документа даже в sandbox без allow-same-origin.
 function checkGameSite() {

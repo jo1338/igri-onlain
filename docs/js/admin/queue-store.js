@@ -13,7 +13,7 @@ function restoreQueueFile(input,file) {
 const queueStore = (()=>{
   const key = 'publication-queue-v1';
   const status = field('queue-storage');
-  const listIds = {news:'news',gallery:'gallery',alerts:'alerts',menu:'links'};
+  const listIds = {news:'news',gallery:'gallery',music:'music',alerts:'alerts',menu:'links'};
   let revision = 0, dirty = false, lastWrite = Promise.resolve();
   function info(text,failed=false) {
     status.textContent = text;
@@ -57,12 +57,14 @@ const queueStore = (()=>{
       let row;
       if (area==='news') row=article({id:item.id,date:'',text:'',image:item.image});
       if (area==='gallery') row=galleryRow({src:item.image});
+      if (area==='music') row=musicRow(item.original);
       if (area==='menu') row=linkRow({text:'',href:''});
       if (area==='alerts') {
         const game=games.find(g=>g.id===item.game);
         row=alertRow(item.original,game,item.history);
       }
       restoreValues(row,item.fields);
+      if (area==='music') row.refreshAudio();
       return row;
     });
     releaseMedia(field(id));

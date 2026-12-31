@@ -1,0 +1,138 @@
+'use strict';
+
+function initPrikoly({$,load,save,getGames}) {
+  const box=$('prikoly'), tabs=box.querySelectorAll('.prikoly-tabs button');
+  $('prikoly-open').onclick=$('prikoly-start').onclick=()=>{
+    box.showModal();
+    refresh();
+  };
+  $('prikoly-close').onclick=()=>box.close();
+  box.onclose=()=>finish(false);
+  for (const button of tabs) button.onclick=()=>{
+    for(const tab of tabs){
+      tab.setAttribute('aria-pressed',String(button===tab));
+      $(tab.getAttribute('aria-controls')).hidden=button!==tab;
+    }
+    if($('spam').hidden)finish(false);
+  };
+
+  const canvas=$('bar-preview'),ctx=canvas.getContext('2d');
+  const nick=$('bar-name'),color=$('bar-color'),picker=$('bar-game'),download=$('bar-save');
+  let art;
+  function refresh(){
+    if(!box.open)return;
+    const selected=picker.value;
+    picker.replaceChildren(new Option('IgriOnlain',''),...getGames().map(g=>new Option(g.plainTitle,g.id)));
+    picker.value=getGames().some(g=>g.id===selected)?selected:'';
+    changeArt();
+  }
+  function changeArt(){
+    const game=getGames().find(g=>g.id===picker.value);
+    art=null;
+    download.disabled=false;
+    paint();
+    if(!game?.thumb)return;
+    const url=new URL(game.thumb,document.baseURI);
+    if(url.origin!==location.origin)return;
+    const image=art=new Image();
+    download.disabled=true;
+    image.onload=image.onerror=()=>{
+      if(art!==image)return;
+      download.disabled=false;
+      paint();
+    };
+    image.src=url.href;
+  }
+  function paint(){
+    const grad=ctx.createLinearGradient(0,0,350,0);
+    grad.addColorStop(0,color.value);
+    grad.addColorStop(.54,'#101226');
+    grad.addColorStop(1,color.value);
+    ctx.fillStyle=grad;ctx.fillRect(0,0,350,19);
+    ctx.fillStyle='#0004';
+    for(let x=0;x<369;x+=4)for(let y=0;y<19;y++)ctx.fillRect(x-y,y,1,1);
+    if(art?.naturalWidth)ctx.drawImage(art,1,1,23,17);
+    ctx.fillStyle='#fff4';ctx.fillRect(0,0,350,8);
+    ctx.strokeStyle='#000';ctx.strokeRect(.5,.5,349,18);
+    ctx.font='bold 11px Tahoma, sans-serif';ctx.lineWidth=2;
+    const stamp=(str,x,limit,align,ink)=>{
+      ctx.textAlign=align;ctx.fillStyle=ink;
+      ctx.strokeText(str,x,14,limit);ctx.fillText(str,x,14,limit);
+    };
+    stamp((nick.value.trim()||nick.placeholder).toUpperCase(),art?.naturalWidth?29:6,120,'left','#ffeb44');
+    stamp(picker.selectedOptions[0].text.toUpperCase()+' FAN',344,185,'right','white');
+  }
+  nick.oninput=color.onchange=paint;
+  picker.onchange=changeArt;
+  download.onclick=()=>{
+    const a=document.createElement('a');
+    a.download='userbar.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  };
+
+  const words={привет:'превед',медведь:'медвед',автор:'аффтар',жжет:'жжот',еще:'исчо',хочу:'хачу',красавчик:'красавчег',зачет:'зачот',круто:'крута',вообще:'ваще',первый:'первыйнах',спасибо:'спс',пиши:'пеши',давай:'дафай',тут:'тут',смешно:'смишно',что:'чо',это:'эта',кто:'кто',почему:'пачиму',как:'каг',дела:'дила',здесь:'здеся',интернет:'интырнет',нравится:'нравицца',сайт:'сайтик',компьютер:'кампутер',кот:'котэ',сейчас:'щас',картинки:'картинке',игры:'игрухи',класс:'класс',молодец:'маладец',красиво:'кросиво',пожалуйста:'плиз',тебя:'тибя',хорошо:'харашо'};
+  const source=$('slang-in'),out=$('slang-out'),status=$('slang-state');
+  source.oninput=()=>{
+    out.value=source.value.replace(/[а-яё]+/giu,word=>{
+      const key=word.toLowerCase().replaceAll('ё','е');
+      const result=words[key]||key.replace(/тся$|ться$/,'цца').replace(/чик$/,'чег').replace(/о/g,'а');
+      return word===word.toUpperCase()?result.toUpperCase():word[0]===word[0].toUpperCase()?result[0].toUpperCase()+result.slice(1):result;
+    });
+    status.value='';
+  };
+  source.oninput();
+  const examples=['Автор, пиши ещё! Картинки вообще зачёт!','Привет, как дела? Мне нравится этот сайт!','Кто здесь первый? Я хочу ещё игры! ',source.value];
+  let sample=0;
+  $('slang-sample').onclick=()=>{source.value=examples[sample++%examples.length];source.oninput()};
+  $('slang-copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(out.value);status.value='Скопировано!'}
+    catch{out.focus();out.select();status.value='Текст выделен. Скопируй его вручную.'}
+  };
+
+  const slogans=['Качай оперативку!!!','Хомяк на рабочий стол','Ваш IP выиграл утюг!','Обменяю баннер на пельмени','Поставь смайлик в аську!','Продам пинг. Дёшево!','Купи слона!!!'];
+  const field=$('spam-field'),pop=$('spam-window'),start=$('spam-start'),hit=$('spam-x');
+  let timer,deadline,score=0,best=load('io_spam_best',0);
+  function counters(){
+    $('spam-score').textContent='Закрыто '+score;
+    $('spam-best').textContent='Рекорд '+best;
+  }
+  counters();
+  function move(){
+    pop.style.left=Math.floor(Math.random()*(field.clientWidth-pop.offsetWidth))+'px';
+    pop.style.top=Math.floor(Math.random()*(field.clientHeight-pop.offsetHeight))+'px';
+    $('spam-text').textContent=slogans[score%slogans.length];
+    pop.style.background=['#ff0','#9ff','#ff9fce'][score%3];
+  }
+  function finish(completed){
+    if(!timer)return;
+    clearInterval(timer);timer=null;
+    pop.hidden=true;start.hidden=false;start.textContent='► Ещё раз';
+    if(completed){
+      const record=score>best;
+      if(record){best=score;save('io_spam_best',score)}
+      $('spam-result').value=record?'Новый рекорд!':'Время вышло!';
+      start.focus({preventScroll:true});
+    }else{
+      score=0;
+      $('spam-result').value='';
+      $('spam-time').textContent='15 сек.';
+    }
+    counters();
+  }
+  function tick(){
+    const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));
+    $('spam-time').textContent=left+' сек.';
+    if(!left)finish(true);
+  }
+  start.onclick=()=>{
+    score=0;deadline=performance.now()+15000;
+    $('spam-result').value='';start.hidden=true;pop.hidden=false;
+    counters();move();tick();timer=setInterval(tick,100);
+    hit.focus({preventScroll:true});
+  };
+  hit.onkeydown=e=>{if(e.repeat)e.preventDefault()};
+  hit.onclick=()=>{tick();if(timer){score++;counters();move()}};
+  window.addEventListener('resize',()=>{if(timer)move()});
+  return {refresh};
+}

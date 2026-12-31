@@ -10,8 +10,9 @@
 <meta property="og:title" content="igriOnlain - Лучшие мини игры онлайн БЕСПЛАТНО!!!">
 <meta property="og:description" content="IgriOnlain - бесплатные мини-игры прямо в браузере. Без регистрации и СМС.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=155">
-<link rel="stylesheet" href="dialup.css?v=160">
+<link rel="stylesheet" href="css/style.css?v=155">
+<link rel="stylesheet" href="css/dialup.css?v=161">
+<link rel="stylesheet" href="css/prikoly.css?v=161">
 </head>
 <body class="portal-home">
 <canvas id="skyline" aria-hidden="true"></canvas>
@@ -57,9 +58,7 @@
             <path fill="#ffdaa0" d="M5 22h6v3H4v-2h1zm16 0h6v1h1v2h-7z"/>
           </svg>
         </button>
-        <div class="oldpc" aria-hidden="true"><div class="glass"><i class="face"></i></div><i class="switch"></i></div>
         <div class="wordart"><span class="logo1" id="logo1"></span><span class="logo2" id="logo2"></span></div>
-        <div class="cd" aria-hidden="true"><b>MP3</b></div>
         <div class="slogan" id="slogan"></div>
         <div class="total" data-block="totalGames">Игр на сайте: <b id="total-games">0</b></div>
       </td>
@@ -74,6 +73,7 @@
     <button class="btn btn-s" id="mail-toggle" aria-controls="mail" aria-expanded="false">✉ Уведомления</button>
     <span role="status" id="mail-status"></span>
     <button class="btn btn-s" id="buddy-open" aria-haspopup="dialog">✿ Пейджер</button>
+    <button class="btn btn-s" id="prikoly-open" aria-haspopup="dialog">☺ Приколы</button>
     <button type="button" class="btn btn-s" aria-pressed="false" id="quiet">☾ Тихий режим</button>
     <a href="#countdowns" class="clock-link">⏳ До праздников ↓</a>
     <a href="#news" id="news-link">↓ Новости</a>
@@ -235,9 +235,14 @@
             <small><span id="fakeip">56K MODEM OK</span></small>
           </div>
         </div>
-        <div class="box net-box">
+        <div class="box net-box" id="radio">
           <div class="box-title">♫ Радио «Модем»</div>
           <div class="modem"><div class="led"><canvas id="scope" width="160" height="24" aria-hidden="true"></canvas><output id="dial-state">56K • НЕТ СВЯЗИ</output></div>
+          <select id="radio-section" aria-label="Раздел радио"></select>
+          <select id="radio-track" aria-label="Название трека"></select>
+          <output id="radio-state"></output>
+          <div class="transport"><button type="button" id="music-prev" aria-label="Предыдущий трек">◀◀</button><button id="music-play" type="button">► Слушать</button><button type="button" id="music-next" aria-label="Следующий трек">▶▶</button></div>
+          <label>Громкость <input id="radio-volume" type="range" min="0" max="100" value="35"></label>
           <button id="dial" type="button" aria-pressed="false" title="Проиграть звук модема">► Дозвон</button><button type="button" id="hang" disabled>■ Стоп</button></div>
         </div>
 
@@ -301,10 +306,6 @@
 
   <div class="ad" data-slot="leaderboard2"></div>
   <div class="footer">
-    <div class="old-badges" aria-label="Значки сайта">
-      <span>BEST VIEWED<br><b>800 × 600</b></span><span>HTML <b>4.01</b><br>РУЧНАЯ СБОРКА</span><span>NO FRAMES<br><b>100% WWW</b></span>
-      <span>СДЕЛАНО В<br><b>БЛОКНОТЕ</b></span>
-    </div>
     <div class="webring">
       <a href="club.html#banner" class="club88"><span>★</span> CLUB<br>2000</a>
       <a href="gallery.html" class="art88"><span>▧</span> FAN<br>ART</a>
@@ -323,6 +324,8 @@
     <button type="button" id="last-link" hidden>↻ Последняя игра</button>
     <button type="button" id="my-favs">★ Избранное</button>
     <a href="#display-settings">☼ Свойства экрана</a>
+    <button type="button" id="prikoly-start" aria-haspopup="dialog">☺ Приколы</button>
+    <a href="#radio">♫ Радио «Модем»</a>
     <a href="club.html">♫ Клуб</a><a href="gallery.html">▧ Галерея</a>
     <a href="contacts.html">☏ Адресная книга</a><a href="admin.html">⚙ Админка</a>
     <button id="howto" type="button">? Справка</button>
@@ -332,6 +335,44 @@
   <button class="btn" id="btn-top" data-btn="scrollTop">↑ Наверх</button>
   <time id="tray"></time>
 </div>
+<dialog class="retro-dialog" id="prikoly" aria-labelledby="prikoly-title">
+  <div class="win"><button type="button" class="fold" id="prikoly-close" aria-label="Закрыть">X</button><b id="prikoly-title">☺ Приколы</b></div>
+  <div class="retro-actions prikoly-tabs">
+    <button type="button" aria-controls="userbar" aria-pressed="true">Юзербар</button>
+    <button type="button" aria-controls="slang" aria-pressed="false">Олбанский</button>
+    <button type="button" aria-controls="spam" aria-pressed="false">Убей спам!</button>
+  </div>
+  <section id="userbar">
+    <h2>Подпись для форума</h2>
+    <div class="signature"><canvas id="bar-preview" width="350" height="19" aria-label="Образец подписи"></canvas></div>
+    <label>Ник <input id="bar-name" maxlength="18" placeholder="Вася_Пупкин" autocomplete="off"></label>
+    <label>Фанат <select id="bar-game"></select></label>
+    <label>Цвет <select id="bar-color"><option value="#035ac6">Синий экран</option><option value="#107725">Матрица</option><option value="#ac1445">Малиновый пиджак</option><option value="#733abd">Ультрафиолет</option><option value="#b93e00">Апельсин</option></select></label>
+    <div class="retro-actions"><button id="bar-save" type="button">💾 Скачать PNG</button><small>350 × 19 пикселей</small></div>
+  </section>
+  <section id="slang" hidden>
+    <h2>Самоучитель олбанского</h2>
+    <label for="slang-in">Пиши как обычно</label>
+    <textarea id="slang-in" maxlength="500" rows="3">Привет, медведь! Автор жжёт, ещё хочу!</textarea>
+    <label for="slang-out">На языке форума</label>
+    <textarea id="slang-out" readonly rows="3"></textarea>
+    <div class="retro-actions"><button type="button" id="slang-sample">Ещё пример</button><button type="button" id="slang-copy">Скопировать</button></div>
+    <output id="slang-state"></output>
+  </section>
+  <section id="spam" hidden>
+    <h2>Спам атакует!!!</h2>
+    <p>Закрой как можно больше окон за 15 секунд. Жми на крестики внутри рабочего стола.</p>
+    <div id="spam-field">
+      <button type="button" id="spam-start">► Начать</button>
+      <div id="spam-window" hidden>
+        <div class="win"><b>Реклама.exe</b><button type="button" id="spam-x" aria-label="Закрыть спам">X</button></div>
+        <strong id="spam-text"></strong>
+      </div>
+    </div>
+    <div class="spam-scores"><b id="spam-time">15 сек.</b><b id="spam-score">Закрыто 0</b><span id="spam-best"></span></div>
+    <output id="spam-result"></output>
+  </section>
+</dialog>
 <dialog class="retro-dialog" id="guide">
   <div class="win"><button class="fold" aria-label="Закрыть" id="guide-x">X</button>Справка — IgriOnlain.hlp</div>
   <h3>Как тут играть?</h3>
@@ -388,15 +429,16 @@
   <div class="greeting"><strong role="status"></strong><span></span></div>
   <button type="button" id="dismiss-party" class="btn">Закрыть ×</button>
 </div>
-<script src="storage.js?v=141"></script>
-<script src="holidays.js?v=149"></script>
-<script src="config.js?v=152"></script>
-<script src="portal.js?v=156"></script>
-<script src="voting.js?v=126"></script>
-<script src="seasons.js?v=115"></script>
+<script src="js/shared/storage.js?v=141"></script>
+<script src="js/site/holidays.js?v=149"></script>
+<script src="js/shared/config.js?v=152"></script>
+<script src="js/shared/portal.js?v=156"></script>
+<script src="js/site/voting.js?v=126"></script>
+<script src="js/site/seasons.js?v=115"></script>
 
-<script src="backdrop.js?v=154"></script>
-<script src="dialup.js?v=160"></script>
-<script src="site.js?v=160"></script>
+<script src="js/shared/backdrop.js?v=154"></script>
+<script src="js/site/dialup.js?v=160"></script>
+<script src="js/site/prikoly.js?v=161"></script>
+<script src="js/site/site.js?v=161"></script>
 </body>
 </html>

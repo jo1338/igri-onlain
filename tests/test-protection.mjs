@@ -7,8 +7,9 @@ process.chdir(fileURLToPath(new URL('../docs/',import.meta.url)));
 const read = path=>fs.readFileSync(path,'utf8');
 const worker = vm.createContext({console,TextEncoder,TextDecoder,URL,File});
 worker.self = worker;
-worker.importScripts = (...paths)=>paths.forEach(path=>vm.runInContext(read(path),worker));
-vm.runInContext(read('game-worker.js'),worker);
+const workerFile = path=>read('js/admin/'+path);
+worker.importScripts = (...paths)=>paths.forEach(path=>vm.runInContext(workerFile(path),worker));
+vm.runInContext(workerFile('game-worker.js'),worker);
 
 const official = 'https://jo13337.github.io/igri-onlain/games/demo/';
 function check(code) {

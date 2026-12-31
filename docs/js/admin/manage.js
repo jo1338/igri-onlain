@@ -31,7 +31,7 @@ function gameDeletion(gameIndex,versionIndex,whole,listing) {
     ...Object.values(content.ads).flatMap(group=>(group.variants || [group]).map(ad=>ad.img))]
     .filter(Boolean).map(path=>decodeURIComponent(path)));
   const removed = listing.tree.filter(item=>item.type==='blob' && !used.has(item.path) &&
-    (item.path.startsWith(prefix) || whole && item.path===cover && /^(covers|ads)\/[^/]+\.(png|jpe?g|webp|gif)$/i.test(cover)));
+    (item.path.startsWith(prefix) || whole && item.path===cover && /^(covers|ads)\/[^/]+\.(png|jpe?g|webp|gif|svg)$/i.test(cover)));
   const tree = removed.map(item=>({path:item.path,mode:item.mode || '100644',type:'blob',sha:null}));
   const data = clonePortalData(content);
   const json = (path,value)=>({path,mode:'100644',type:'blob',content:JSON.stringify(value,null,2)+'\n'});

@@ -11,7 +11,7 @@
         "caption": ""
       }
     ],
-    "cover": "ads/Phantom_Fists_3D.html.jpg",
+    "cover": "covers/arena.svg",
     "isNew": false,
     "folder": "Phantom_Fists_3D",
     "defaultFile": "games/Phantom_Fists_3D/v1/index.html",
@@ -42,7 +42,7 @@
         "caption": ""
       }
     ],
-    "cover": "ads/jojo-chess.html.jpg",
+    "cover": "covers/chess.svg",
     "isNew": false,
     "folder": "jojo-chess",
     "defaultFile": "games/jojo-chess/v1/index.html",
@@ -76,7 +76,7 @@
         "caption": ""
       }
     ],
-    "cover": "ads/night_guard.html.jpg",
+    "cover": "covers/guard.svg",
     "isNew": false,
     "folder": "night_guard",
     "defaultFile": "games/night_guard/v1/index.html",
@@ -111,7 +111,7 @@
         "caption": ""
       }
     ],
-    "cover": "ads/odyssey9.html.jpg",
+    "cover": "covers/odyssey.svg",
     "isNew": false,
     "folder": "odyssey9",
     "defaultFile": "games/odyssey9/v1/index.html",
@@ -144,7 +144,7 @@
     "isNew": false,
     "folder": "counter_strike_2",
     "defaultFile": "games/counter_strike_2/v1/index.html",
-    "cover": "games/counter_strike_2/v1/cover.jpg",
+    "cover": "covers/tactics.svg",
     "alert": {
       "id": "c0fb3a41-ae7c-422d-aed6-dcdf129974d1",
       "at": "2026-12-23T13:11:27.791Z",
@@ -196,6 +196,7 @@
     ],
     "isNew": true,
     "title": "Майн 2",
+    "cover": "covers/village.svg",
     "genre": "18+",
     "description": "Кубическая деревня со свиньями, овцами и NPC. Всех можно гладить.",
     "folder": "Майнкрафт_2",
@@ -236,7 +237,7 @@
         "caption": ""
       }
     ],
-    "cover": "ads/orbit-vr.svg",
+    "cover": "covers/orbit-vr.svg",
     "isNew": true,
     "folder": "orbit-vr",
     "defaultFile": "games/orbit-vr/v1/index.html",

@@ -298,6 +298,10 @@ window.addEventListener('storage', event => {
 });
 
 function refreshCatalog(next,data) {
+  if (JSON.stringify(data.music)!==JSON.stringify(content.music)) {
+    content.music=data.music;
+    radio.update(data.music);
+  }
 
   const json = JSON.stringify(next);
   const newsChanged = JSON.stringify(data.news)!==JSON.stringify(content.news);
@@ -340,6 +344,7 @@ function refreshCatalog(next,data) {
   favs = savedFavorites();
   refreshHistory();
   voting.updateGames(next);
+  prikoly.refresh();
   syncPlays();
   renderAll();
 }
@@ -607,6 +612,15 @@ function playRandom(e) {
 $("btn-random2").onclick = playRandom;
 
 /* ---------- карточка игры ---------- */
+function addIcon(container,g) {
+  if (!g.thumb) return;
+  const image = new Image();
+  image.alt = '';
+  image.className = 'game-icon';
+  image.onerror = () => image.remove();
+  image.src = g.thumb;
+  container.prepend(image);
+}
 function card(g) {
   var div = el("div", "game");
   div.dataset.game=g.id;
@@ -813,6 +827,7 @@ function renderList() {
   if (state.page > pages) state.page = pages;
   var from = (state.page - 1) * PER_PAGE;
   var box = $("games");
+  $('directory').dataset.count=list.length;
   box.innerHTML = "";
   box.className = state.view === "grid" ? "grid" : "";
   $("btn-view").textContent = "Вид: " + (state.view === "grid" ? "сетка" : "список");
@@ -827,8 +842,6 @@ function renderList() {
     box.append(el('p','','Ничего не найдено. Измените запрос или сбросьте фильтры.'),reset);
   }
   list.slice(from, from + PER_PAGE).forEach(function (g) { box.appendChild(card(g)); });
-  $('directory').dataset.count=list.length;
-
   var pager = $("pager");
   pager.innerHTML = "";
   if (pages > 1) {
@@ -1217,6 +1230,7 @@ function renderGotd() {
     page.title=game.plainTitle;
     page.setAttribute('aria-label','Показать — '+game.plainTitle);
     page.setAttribute('aria-pressed',String(i===current));
+    addIcon(page,game);
     page.onclick=()=>{show(i);pages.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
     pages.append(page);
   });
@@ -1235,6 +1249,7 @@ function renderTop() {
     .slice(0, SETTINGS.top10Count).forEach(function (g) {
       var li = el("li");
       var a = el("a", "", g.title);
+      addIcon(a,g);
       a.href = "#";
       a.onclick = function (e) { e.preventDefault(); play(g); };
       li.appendChild(a);
@@ -1251,6 +1266,7 @@ function renderFavs() {
   items.slice(0, SETTINGS.favMax).forEach(function (g) {
     var d = el("div");
     var a = el("a", "", "★ " + g.title);
+    addIcon(a,g);
     a.href = "#";
     a.onclick = function (e) { e.preventDefault(); play(g); };
     d.appendChild(a);
@@ -1686,7 +1702,8 @@ $("popup-toggle").onclick = function () {
 $("popup-close").onclick = function (e) { e.preventDefault(); $("popup-bg").style.display = "none"; };
 $("popup-bg").onclick = function (e) { if (e.target === this) this.style.display = "none"; };
 
-initDialup({$,prefs,savePref,isPreview,favorites:()=>{
+const prikoly=initPrikoly({$,load,save,getGames:()=>GAMES});
+const radio=initDialup({$,prefs,savePref,isPreview,music:content.music,favorites:()=>{
   state.q=$('search').value='';
   state.onlyNew=false;
   setCat('Избранное');

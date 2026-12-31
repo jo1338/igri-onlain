@@ -1,0 +1,35 @@
+#mailbar #prikoly-open{color:#650069;font-weight:bold;background:linear-gradient(#fff9b1,#ffca0e)}
+#prikoly{width:min(430px,96vw);text-align:left;font:13px Tahoma,Arial;color:black}
+#prikoly .win{display:flex;align-items:center;justify-content:space-between}
+#prikoly-close{order:1}
+#prikoly section{background:#ffffeb;padding:8px;border:2px inset #eee}
+#prikoly h2{font:bold italic 18px 'Comic Sans MS',Arial;text-align:center;color:#b20067;text-shadow:1px 1px gold;background:none;margin:0 0 8px;padding:0}
+#prikoly button{cursor:pointer}
+#prikoly button:disabled{cursor:default}
+#prikoly .prikoly-tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:5px 0;gap:2px}
+#prikoly .prikoly-tabs button{font-size:12px;padding:7px 0}
+#prikoly .prikoly-tabs [aria-pressed=true]{color:white;background:navy;border-style:inset}
+#prikoly output{display:block;text-align:center;color:navy;font-weight:bold}
+#prikoly :is(input,select,textarea){width:100%;min-width:0;box-sizing:border-box;font:14px Tahoma,Arial;padding:5px;border:2px inset #ddd}
+#userbar label{display:grid;grid-template-columns:60px 1fr;align-items:center;margin:5px 0}
+.signature{padding:11px 3px;background:repeating-conic-gradient(#ddd 0 25%,white 0 50%) 0/12px 12px;border:2px inset silver}
+#bar-preview{max-width:100%;height:auto;display:block;margin:auto}
+#slang textarea{display:block;margin:3px 0 7px;resize:vertical}
+#slang-out{background:#e0f3ff;color:navy}
+#spam-field{height:clamp(140px,36dvh,260px);background:teal;position:relative;display:grid;place-items:center;border:2px inset white}
+#spam-start{font:bold 16px Arial;padding:6px 18px;background:#ffec30;color:navy;border:3px outset gold}
+#spam-window{position:absolute;box-sizing:border-box;width:min(165px,85%);border:3px outset #ddd;box-shadow:2px 2px black;text-align:center}
+#spam-window strong{display:grid;place-items:center;color:maroon;height:45px;font:bold 15px/1.1 Arial}
+#spam-window #spam-x{width:34px;height:30px;font:bold 16px Arial;border:2px outset #eee;background:silver}
+#spam-field .win{background:navy;padding:2px 2px 2px 7px}
+.spam-scores{display:flex;justify-content:space-between;padding:5px 0}
+.modem select{display:block;width:100%;margin:4px 0;padding:2px;font:12px Tahoma;box-sizing:border-box;background:#020b0f;color:#7fff39}
+.modem label{display:flex;align-items:center;gap:4px;color:#fff;font:11px Tahoma;margin-top:4px}
+.modem input{min-width:0;flex:1;accent-color:lime}
+#radio-state{display:block;font:11px/1.35 monospace;color:#ffdf00;overflow-wrap:anywhere}
+.modem #music-play{font-weight:bold;color:navy}
+.modem #music-play:disabled{color:#555}
+.modem .transport{display:flex;justify-content:center;gap:2px;flex-wrap:wrap}
+.modem .transport button{min-height:26px}
+#taskbar #programs{box-sizing:border-box}
+@media(max-width:540px){.portal-home .mailbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}.portal-home #mail-status:empty{display:none}.portal-home #mail-status:not(:empty){grid-column:1/-1;order:2}}

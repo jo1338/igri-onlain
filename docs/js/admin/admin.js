@@ -790,7 +790,7 @@ async function prepareGameFiles(files) {
   if (!selected.length) throw Error('В папке нет файлов для публикации.');
   const archive = selected.find(({path})=>/\.(zip|rar|7z|tar|tgz)$/i.test(path));
   if (archive) throw Error('Уберите архив из публичной папки игры — '+archive.path);
-  const worker = new Worker('game-worker.js?v=104');
+  const worker = new Worker('js/admin/game-worker.js?v=162');
   try {
     for (const [index,item] of selected.entries()) {
       if (!/\.(html?|[cm]?js)$/i.test(item.path)) continue;
@@ -1109,6 +1109,7 @@ function galleryRow(item={}) {
   return row;
 }
 field('addGallery').onclick = ()=>field('gallery').prepend(galleryRow());
+field('addMusic').onclick = ()=>field('music').prepend(musicRow());
 async function readGallery(tree,pending) {
   const items = [];
   for (const row of field('gallery').children) {
@@ -1144,7 +1145,7 @@ let previousArea = 'SITE';
 let content;
 let images;
 const uploadedImages = new Map();
-const sections = {alerts:'showInbox',news:'showNews',gallery:'showGallery'};
+const sections = {alerts:'showInbox',news:'showNews',gallery:'showGallery',music:'showMusic'};
 for (const [section,id] of Object.entries(sections)) field(id).onclick = () => openSection(section);
 function openSection(section) {
   if (!sections[field('area').value]) previousArea = field('area').value;
@@ -1226,7 +1227,8 @@ field('show-slot').onclick = () => {
   schedulePreview();
 };
 function releaseMedia(node) {
-  for (const media of node.querySelectorAll('img,video')) {
+  for (const media of node.querySelectorAll('img,video,audio')) {
+    if(media.tagName==='AUDIO')media.pause();
     if (media.src.startsWith('blob:')) URL.revokeObjectURL(media.src);
   }
 }
@@ -1420,6 +1422,7 @@ async function setupContent() {
   for (const id of ['ticker','weather','support','jokes','horoscopes','question','answers','thanks','title','description','caption','gameMessage']) previewText(field(id));
   field('news').replaceChildren(...content.news.map(article));
   field('gallery').replaceChildren(...(content.gallery || []).map(galleryRow));
+  field('music').replaceChildren(...(content.music || []).map(musicRow));
   field('headings').replaceChildren();
   for(const [id,label] of Object.entries(labels)) {
     const input = control(field('headings'),label,content.headings[id]);
@@ -1519,6 +1522,7 @@ async function saveContent(preview=false) {
       for (const id of Object.keys(labels)) next.headings[id] = field('heading-'+id).value.trim();
       break;
     case 'gallery': next.gallery = await readGallery(tree,pendingImages); break;
+    case 'music': next.music = await readMusic(tree,preview); break;
     case 'news': next.news = await readArticles(tree,pendingImages); break;
     default:
       next.design ||= {};
@@ -1542,7 +1546,7 @@ async function saveContent(preview=false) {
       const alert = current()?.alert;
       field('removeAlertLabel').hidden = !alert;
       field('lastAlert').textContent = alert ? 'Предыдущее сообщение: '+alert.text : '';
-    } else field(area).replaceChildren(...content[area].map(area==='gallery' ? galleryRow : article));
+    } else field(area).replaceChildren(...content[area].map(sectionRows[area]));
     refreshList(area,index);
   }
   markSections(area);
@@ -1787,7 +1791,7 @@ function rowActions(row) {
   }
   button('↑ Выше',()=>{ if (row.previousElementSibling) row.previousElementSibling.before(row); });
   button('↓ Ниже',()=>{ if (row.nextElementSibling) row.nextElementSibling.after(row); });
-  button('Удалить',()=>{ if (confirm('Удалить эту запись?')) row.remove(); });
+  button('Удалить',()=>{ if (confirm('Удалить эту запись?')) { releaseMedia(row); row.remove(); } });
 }
 function linkRow(item) {
   const row = document.createElement('fieldset');
@@ -1983,6 +1987,7 @@ function schedulePreview() {
       for (const game of draft.catalog) game.cover = local(game.cover);
       for (const story of snapshot.news) story.image = local(story.image);
       for (const item of snapshot.gallery || []) item.src = local(item.src);
+      for (const item of snapshot.music || []) if(uploadedMusic.has(item.src))item.src=previewURL(uploadedMusic.get(item.src));
       snapshot.previewGallery = !field('content').hidden && field('area').value==='gallery';
       for (const group of Object.values(snapshot.ads)) {
         for (const ad of group.variants || [group]) ad.img = local(ad.img);
@@ -2085,7 +2090,8 @@ function showCover() {
 }
 field('cover').onchange = showCover;
 
-const lists = ['links','news','alerts','gallery'];
+const sectionRows = {news:article,gallery:galleryRow,music:musicRow};
+const lists = ['links','news','alerts','gallery','music'];
 function refreshList(id,index) {
   const rows = [...field(id).children];
   const picker = field(id+'-pick');
@@ -2095,10 +2101,15 @@ function refreshList(id,index) {
     const title = prefix+(row.dataset.game ? '🎮 ' : '')+plainText(row.querySelector('input,textarea').value.trim()).slice(0,65);
     const date = displayDate(row.querySelector('.story-date,[type=datetime-local]')?.value || '');
     row.hidden = i!==selected;
+    if(id==='music' && row.hidden)row.querySelector('audio').pause();
     return new Option((i+1)+'. '+([date,title].filter(Boolean).join(' · ') || 'Новая запись'),i);
   }));
   if (!rows.length) picker.add(new Option('Записей пока нет',''));
   if (id==='alerts') field('empty-alerts').hidden = !!rows.length;
+  if (id==='music'){
+    const names=new Set(['Модем','Шансон',...rows.map(row=>row.querySelector('.station').value.trim()).filter(Boolean)]);
+    field('music-sections').replaceChildren(...[...names].map(n=>new Option(n,n)));
+  }
   picker.disabled = !rows.length;
   picker.selectedIndex = selected;
 }
@@ -2141,7 +2152,7 @@ function setupSections() {
     refreshList(id,0);
     picker.onchange = () => refreshList(id,picker.selectedIndex);
     box.oninput = () => refreshList(id,picker.selectedIndex);
-    const add = field({links:'addLink',news:'addNews',alerts:'addAlert',gallery:'addGallery'}[id]);
+    const add = field({links:'addLink',news:'addNews',alerts:'addAlert',gallery:'addGallery',music:'addMusic'}[id]);
     const create = add.onclick;
     add.onclick = () => {
       create();

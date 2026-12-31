@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 192" width="240" height="192">
+  <title>Одесса 9</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop offset="0.00" stop-color="#08091c"/><stop offset="0.50" stop-color="#a22145"/><stop offset="1.00" stop-color="#ff692b"/></linearGradient>
+    <path id="star" d="M0-15 3-3 14 0 3 3 0 15-3 3-14 0-3-3Z" fill="#fff"/>
+    <pattern id="noise" width="8" height="5" patternUnits="userSpaceOnUse"><path stroke="#000" opacity=".38" stroke-width="2" d="M0 1H8"/></pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H240V192H0Z"/>
+  <circle fill="#ff7543" cx="112" cy="78" r="60"/>
+  <path fill="#541633" d="M0 84 62 60V108L92 95V192H0ZM163 62 240 41V192H163Z"/>
+  <path fill="#09081b" d="M0 124 34 105 60 107V68L92 68 92 35 155 49V128H169V98H207V119L240 123V192H0Z"/>
+  <path fill="#ffce86" d="M69 79H79V98H69ZM102 55 114 58V71L102 70ZM131 89H142V103H131ZM179 109H190V121H179Z"/>
+  <path fill="#ff5347" d="M87 148 112 119 158 117 120 132 192 192H50L112 144Z"/>
+  <path fill="#050410" d="M119 163 114 131 112 167 104 168 103 131 91 137 98 105 106 99Q92 78 111 78Q127 80 117 98L125 106 132 138 123 131 129 165Z"/>
+  <path stroke="#050410" fill="none" stroke-width="4" d="M53 167 43 58 17 20M44 63 64 39M46 83 25 73 0 40M193 176 208 75 231 44M203 102 184 74M209 72 212 0"/>
+  <path fill="url(#noise)" d="M0 0H240V192H0Z"/>
+  <g fill="none" stroke="#ffefe8" stroke-width="5">
+    <path d="M16 48V15H49M16 145V177H49M191 177H224V145M191 15H224V48"/>
+    <path stroke-width="9" d="M192 45A17 17 0 1 1 158 45A17 17 0 1 1 192 45L170 84"/>
+  </g>
+  <circle fill="#ff251d" cx="37" cy="37" r="10"/><path stroke="white" opacity=".6" d="M0 88H88M118 93H205M0 167H132M176 133H240M118 29H223"/>
+</svg>

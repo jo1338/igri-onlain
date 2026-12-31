@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 192" width="240" height="192">
+  <title>Тактическая Стрельба 2.0</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop offset="0.00" stop-color="#003889"/><stop offset="0.50" stop-color="#1ccbf2"/><stop offset="1.00" stop-color="#fff4b7"/></linearGradient>
+    <path id="star" d="M0-15 3-3 14 0 3 3 0 15-3 3-14 0-3-3Z" fill="#fff"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H240V192H0Z"/>
+  <circle cx="143" cy="61" r="38" fill="#fff5b5"/>
+  <path fill="#faaf48" d="M0 65H64V98H85V81H100V110H141V82H160V64H231V46H240V192H0Z"/>
+  <path fill="#aa4c2c" d="M0 65 40 79V164L76 138V101L87 98V143H125V127H156V65L178 81V122H208V71H240V192H0Z"/>
+  <path fill="#ffe193" d="M0 161 68 134 145 144 240 131V192H0ZM40 79 64 65V124L40 141ZM178 81 208 73V117L178 122Z"/>
+  <path fill="#592333" d="M8 87 31 94V116L8 112ZM50 90 57 86V98L50 102ZM187 85H197V105H187ZM140 142V119C140 95 168 94 168 119V139Z"/>
+  <path fill="#202237" d="M0 157 40 146 87 157V192H0Z"/>
+  <path fill="#f49935" stroke="#783420" stroke-width="4" d="M40 155 84 164V192H40ZM40 155 3 165V192H40ZM44 158 81 192M80 164 44 192"/>
+  <circle cx="120" cy="96" r="96" stroke="#081334" stroke-width="16" fill="none"/>
+  <path stroke="#adcee6" stroke-width="4" fill="none" d="M26 96A94 94 0 0 1 214 96"/>
+  <path stroke="#081334" stroke-width="7" d="M22 96H93M147 96H220M120 0V69M120 123V192"/>
+  <circle cx="120" cy="96" r="24" fill="none" stroke="#ff3419" stroke-width="6"/>
+  <circle cx="120" cy="96" r="7" stroke="#fff" stroke-width="2" fill="#ff2500"/>
+  <use href="#star" x="61" y="24"/>
+</svg>

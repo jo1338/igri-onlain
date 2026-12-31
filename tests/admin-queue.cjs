@@ -320,6 +320,23 @@ async function test(browser) {
   assert.equal(await p.getAttribute('#vr-launch','href'),'https://example.com/vr');
   assert.equal(linked.versions[0].link.url,'https://example.com/game');
   assert.deepEqual(linked.devices,['vr']);
+  await p.click('#showMusic');
+  await p.click('#addMusic');
+  const track='#music fieldset:not([hidden])';
+  await p.setInputFiles(track+' input[type=file]',path.join(root,'music/signal.mp3'));
+  await p.fill(track+' input:first-of-type >> nth=0','Проверка музыки');
+  await p.fill(track+' .station','Тестовое радио');
+  await count(1);
+  await reopen();
+  await p.click('#showMusic');
+  assert.equal(await p.inputValue(track+' .station'),'Тестовое радио');
+  assert.equal(await p.locator(track+' input[type=file]').evaluate(el=>el.files[0].name),'signal.mp3');
+  await send();
+  await count(0);
+  const song=snapshot(15,'content').music[0];
+  assert.equal(song.title,'Проверка музыки');
+  assert.equal(song.section,'Тестовое радио');
+  assert.ok(commits[15].tree.some(t=>t.path==='docs/'+song.src && t.sha==='blob'));
   assert.deepEqual(errors,[]);
   console.log('OK: очередь, версии, жанры, отмена, разделы, реклама, повтор после ошибки');
 }

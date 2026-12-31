@@ -21,6 +21,8 @@ main .menu a:hover{background:navy;color:white}
 .admin>.app-title{margin-bottom:8px}
 .admin>h1{display:inline-block;margin:0 8px 8px}
 .admin>.panel{border:2px inset #ddd}
+.admin #music audio{display:block;max-width:100%;width:420px;margin:8px 0}
+.admin #music fieldset{background:#fffcdd}
 .album#gallery{margin:0;background:silver;border:0;padding:0}
 #album-items{min-height:145px;background:white;border:2px inset #eee;color:#111;padding:8px}
 #album-items>p{grid-column:1/-1;padding:12px;text-align:center;font:14px Tahoma,Arial}

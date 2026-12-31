@@ -48,26 +48,15 @@ body.portal-home {
   filter:drop-shadow(1px 2px #014499) drop-shadow(1px 2px #030373) drop-shadow(1px 2px #ff25a7) drop-shadow(3px 4px #080017)
 }
 .portal-home .wordart .logo2{background-image:linear-gradient(white 10%,#fffb8a 26%,#ffdf00 46%,#ff5200 50%,#ffb500 71%,#ffff55 82%,#fff);-webkit-text-stroke:1px #fff49b}
-.portal-home .wordart:before,.portal-home .wordart:after{content:'✧';position:absolute;font:46px/1 Georgia;color:white;text-shadow:0 0 6px cyan;z-index:3}
-.wordart:before{left:8%;top:-5%}.wordart:after{right:-4%;top:15%}
-.portal-home .header .logo .slogan{font:bold italic 15px/1.2 'Comic Sans MS',Tahoma,sans-serif;color:white;text-shadow:2px 2px navy,0 1px 4px black;position:relative;margin:3px 0 0}
+.portal-home .wordart:before,.portal-home .wordart:after{content:'';position:absolute;width:34px;height:34px;background:url('../assets/icons/gold.svg') center/contain no-repeat;image-rendering:pixelated;z-index:3;transform:skewX(12deg) rotate(3deg)}
+.wordart:before{left:-12%;top:21%}.wordart:after{right:-15%;top:21%}
+.portal-home .header .logo .slogan{font:bold italic 15px/1.2 'Comic Sans MS',Tahoma,sans-serif;color:white;text-shadow:2px 2px navy,0 1px 4px black;position:relative;margin:10px 0 0}
 .portal-home .logo .total{position:absolute;bottom:4px;right:10px;background:black;border:1px inset #aaa;padding:2px 5px;color:lime;font:12px monospace}
 .portal-home .logo #ginger{right:14%;bottom:0;z-index:4}
 #ginger svg{width:72px;height:58px}
 .portal-home.lw-sky .header .logo{padding-top:80px}
 .portal-home:is(.lw-sky,.afterhours) .wordart :is(.logo1,.logo2){background:none;-webkit-text-stroke:0;color:#fff7c1}
 .portal-home:is(.lw-sky,.afterhours) .wordart .logo2{color:#ffc541}
-.oldpc,.cd{position:absolute;pointer-events:none;z-index:1}
-.oldpc{left:6%;top:16%;box-sizing:border-box;width:100px;height:81px;background:#d4cfb9;border:5px outset #eeecd6;border-radius:7px;box-shadow:4px 5px #585472,6px 8px #080726;transform:rotate(-9deg)}
-.oldpc:before,.oldpc:after{content:'';position:absolute;left:-8px;bottom:-28px;width:108px;height:13px;background:linear-gradient(90deg,#b9baa1 0 12%,#cccab6 12% 58%,#515253 58% 84%,#c7c5a8 84%);border:3px outset #eeecd6}
-.oldpc:after{left:-19px;bottom:-43px;height:8px;background:repeating-linear-gradient(90deg,#bcb9a4 0 5px,#444 5px 6px);transform:skew(-38deg)}
-.glass{margin:3px;background:radial-gradient(#008ad9,#04107a);border:4px inset #c2bda5;border-radius:8px;height:52px;display:grid;place-items:center}
-.face{position:relative;width:38px;height:38px;background:radial-gradient(circle at 40% 24%,white,#ff0 23%,#ffdb00 59%,#aa5200);border-radius:50%;box-shadow:1px 2px black}
-.face:before{content:'';position:absolute;top:10px;left:11px;width:5px;height:10px;background:#111;border-radius:50%;box-shadow:11px 0 #111}
-.face:after{content:'';position:absolute;left:7px;top:13px;width:20px;height:14px;border:2px solid black;border-top:none;border-radius:0 0 30px 30px}
-.switch{position:absolute;bottom:1px;right:8px;background:lime;width:6px;height:3px}
-.cd{right:5%;top:14%;height:88px;width:88px;border-radius:100%;border:1px solid #fff;background:radial-gradient(circle,navy 0 7%,#ddd 8% 14%,#aebccd 15% 18%,transparent 19% 65%,#ccc 66%),conic-gradient(#abb3ce,white,cyan,#bbff54,#ffdb66,#ff77c3,#aebcea,white,cyan,#bbff54,#ffd070,#ff86ea,#abb3ce);box-shadow:2px 3px #15112e}
-.cd b{position:absolute;left:15%;top:10%;transform:rotate(-17deg);font:italic 900 17px Arial;color:navy}
 .portal-home #menu{display:flex;flex-wrap:wrap;justify-content:center;padding:2px;gap:2px;background:var(--plastic);border:none;font-size:0}
 .portal-home #menu a{display:flex;flex:1 0 auto;justify-content:center;align-items:center;gap:3px;min-height:26px;box-sizing:border-box;padding:4px 7px;background:linear-gradient(var(--menu1),var(--menu2));border:2px outset #ffe5a1;color:navy;text-decoration:underline;font:bold 12px Tahoma,Arial}
 .portal-home #menu a:hover{background:#ff0;color:#b00}
@@ -148,8 +137,14 @@ body.portal-home {
 .hit-title{background:#a80010;display:flex;justify-content:space-between;align-items:center;padding:2px 5px}
 .portal-home .gotd-title{background:none;text-shadow:2px 1px black;color:#ffff32;font:bold italic 17px/1.1 'Arial Black',Arial}
 .portal-home .hit-title button{font:11px Arial;padding:1px 5px}
-#hit-pages{text-align:center;background:var(--plastic);padding:2px}
-#hit-pages button{min-width:20px;margin:0 1px;cursor:pointer;border:2px outset #ddd;background:#ddd;color:#00c;text-decoration:underline;font:bold 11px Tahoma,Arial}
+#hit-pages{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;background:var(--plastic);padding:3px}
+#hit-pages button{position:relative;min-width:32px;min-height:32px;cursor:pointer;border:2px outset #ddd;background:#ddd;color:#00c;text-decoration:underline;font:bold 11px Tahoma,Arial}
+.game-icon{vertical-align:middle;width:24px;height:19px;margin-right:4px;object-fit:cover;outline:1px solid #666}
+#hit-pages button:has(img){padding:1px;font-size:0}
+#hit-pages .game-icon{display:block;width:40px;height:32px;margin:0;outline:none}
+#hit-pages button:hover{border-color:#fff;background:yellow}
+#hit-pages button[aria-pressed=true]:has(img){background:yellow;border-color:#fff300;box-shadow:0 0 0 1px navy}
+@media(max-width:540px){#hit-pages .game-icon{width:32px;height:26px}}
 #hit-pages [aria-pressed=true]{border:2px inset white;background:navy;color:yellow}
 .portal-home #directory{margin:6px 0 0;text-align:left;letter-spacing:.2px}
 #directory:after{content:' [' attr(data-count) ']';color:yellow}
@@ -203,12 +198,6 @@ body.portal-home {
 .portal-home #news-title{margin:0;text-align:left}
 .portal-home #news{background:#fff;color:#101539;border:2px inset #ddd}
 .portal-home .footer{padding:12px 4px;background:#000033;color:#dedaff;border-top:3px double cyan}
-.old-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:3px 0 9px}
-.old-badges span{box-sizing:border-box;width:88px;height:31px;background:#00008b;color:white;border:2px outset #999;font:bold 9px/12px Verdana;padding:1px}
-.old-badges b{color:#ff0;font:900 12px Arial}
-.old-badges span:nth-child(2){background:#800080}
-.old-badges span:nth-child(3){background:#007070}
-.old-badges span:nth-child(4){background:maroon}
 #taskbar{position:fixed;z-index:1100;bottom:0;left:0;right:0;padding:3px 4px max(3px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;box-shadow:0 -1px #000;border-top:2px outset var(--bevel);background:var(--plastic)}
 #taskbar button{height:28px;font:bold 12px Tahoma,Arial}
 #taskbar #start-menu{font:bold 15px Arial;display:flex;align-items:center;gap:5px}
@@ -244,14 +233,10 @@ body.portal-home {
 .portal-home #subgenres .sub-heading{font-size:11px;padding:2px 4px}
 .portal-home #subgenres .sub-toggle{font-size:11px}
 .portal-home .main .ad:has(.fake-ad){overflow:hidden}
-@keyframes spin-cd{to{transform:rotate(1turn)}}
-@keyframes bounce-face{to{transform:translate(6px,-3px) rotate(20deg)}}
-@keyframes twinkle-star{50%{opacity:.25}}
+@keyframes twinkle-star{50%{filter:brightness(1.3)}}
 @keyframes new-badge{50%{background:#f00;color:yellow}}
 @keyframes wink{50%{transform:scaleX(.94) skew(3deg)}}
 @media(prefers-reduced-motion:no-preference){
- .portal-home:not(.quiet) .cd{animation:spin-cd 5s linear infinite}
- .portal-home:not(.quiet) .face{animation:bounce-face .6s steps(3) infinite alternate}
  .portal-home:not(.quiet) .wordart:before,.portal-home:not(.quiet) .wordart:after{animation:twinkle-star 1.1s steps(2) infinite}
  .portal-home:not(.quiet) :is(.hot,.new-tag){animation:new-badge 1.5s steps(1) infinite}
  .portal-home:not(.quiet) .construction i{animation:wink .7s steps(2) infinite}
@@ -272,13 +257,10 @@ body.portal-home {
  .portal-home .cols .left-rail,.portal-home .cols .right-rail{columns:2;column-gap:5px;order:1}
  .right-rail>*{break-inside:avoid}
  .portal-home .header .logo{padding:6px 70px 22px;min-height:105px}
- .oldpc{left:1%;top:2%;transform:scale(.58) rotate(-8deg);transform-origin:top left}
- .cd{width:46px;height:46px;top:5%;right:5%}
- .cd b{font-size:10px}
  .portal-home .logo #ginger{right:2%}
  #ginger svg{width:47px;height:38px}
  .portal-home .logo .total{bottom:3px;right:50%;transform:translateX(50%);font-size:10px}
- .portal-home .header .logo .slogan{font-size:12px}
+ .portal-home .header .logo .slogan{font-size:12px;margin-top:6px}
  .portal-home #menu a{padding:5px 6px;min-height:30px}
  .portal-home .main .ad .t1{font-size:12px}
  .portal-home .topbar span[data-btn]{display:none}
@@ -301,10 +283,7 @@ body.portal-home {
  .portal-home .topbar a{min-height:20px}
  .portal-home .header .logo{padding:6px 52px 20px}
  .portal-home .wordart :is(.logo1,.logo2){font-size:clamp(31px,10.8vw,47px)}
- .portal-home .wordart:before,.portal-home .wordart:after{font-size:22px}
- .oldpc{transform:scale(.42) rotate(-8deg);left:3%;top:18%}
- .cd{width:30px;height:30px;right:7%;top:23%}
- .cd b{font-size:7px}
+ .portal-home .wordart:before,.portal-home .wordart:after{width:17px;height:17px}
  .portal-home .mailbar{justify-content:center;gap:3px}
  .portal-home .mailbar a{margin:0}
  .portal-home .mailbar .btn{font-size:11px;padding:2px 4px}

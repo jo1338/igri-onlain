@@ -208,12 +208,12 @@ const publishQueue = (() => {
     return 'editor';
   }
   function cancelSection(area) {
-    if (['news','gallery','alerts','menu'].includes(area)) {
+    if (['news','gallery','music','alerts','menu'].includes(area)) {
       const id = area==='menu'?'links':area;
       releaseMedia(field(id));
       if (area==='alerts') renderInbox();
       else if (area==='menu') field(id).replaceChildren(...(content.design?.menu || MENU).map(linkRow));
-      else field(id).replaceChildren(...(content[area] || []).map(area==='news'?article:galleryRow));
+      else field(id).replaceChildren(...(content[area] || []).map(sectionRows[area]));
       refreshList(id,0);
     } else {
       const group = document.querySelector('[data-section="'+area+'"]');

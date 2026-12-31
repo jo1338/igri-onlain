@@ -153,6 +153,29 @@ async function run(browser) {
 }
 
 async function checkDesktop(page) {
+  for(const g of catalog) assert.match(g.cover,/\.svg$/);
+  assert.equal(await page.locator('#hit-pages .game-icon').count(),catalog.filter(g=>!g.adult).length);
+  await page.selectOption('#radio-section','Шансон');
+  assert.ok(await page.isDisabled('#music-play'));
+  await page.selectOption('#radio-section','Модем');
+  await page.click('#music-play');
+  await page.waitForFunction(()=>document.getElementById('music-play').textContent.includes('Пауза'));
+  await page.click('#music-next');
+  assert.equal(await page.inputValue('#radio-track'),content.music[1].src);
+  await page.click('#hang');
+  await page.click('#prikoly-open');
+  await page.selectOption('#bar-game','chess');
+  await page.fill('#bar-name','Игрок');
+  const saved=page.waitForEvent('download');
+  await page.click('#bar-save');
+  assert.equal((await saved).suggestedFilename(),'userbar.png');
+  await page.click('[aria-controls=slang]');
+  assert.match(await page.inputValue('#slang-out'),/Превед, медвед! Аффтар жжот/);
+  await page.click('[aria-controls=spam]');
+  await page.click('#spam-start');
+  await page.click('#spam-x');
+  assert.equal(await page.textContent('#spam-score'),'Закрыто 1');
+  await page.click('#prikoly-close');
   for (const width of [320,375,768,1024,1280]) {
     await page.setViewportSize({width,height:760});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Ширина '+width);

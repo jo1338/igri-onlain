@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 192" width="240" height="192">
+  <title>Ночной страж</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop offset="0.00" stop-color="#050d30"/><stop offset="0.50" stop-color="#114477"/><stop offset="1.00" stop-color="#14d8bd"/></linearGradient>
+    <path id="star" d="M0-15 3-3 14 0 3 3 0 15-3 3-14 0-3-3Z" fill="#fff"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H240V192H0Z"/>
+  <circle fill="#cffaff" cx="175" cy="55" r="40"/>
+  <path fill="#3281a4" d="M0 132 33 96 49 106 84 75 135 116 165 99 202 113 240 64V192H0Z"/>
+  <path fill="#092441" d="M0 122 35 135 56 119 84 133 146 119 166 137 219 105 240 122V192H0Z"/>
+  <path fill="#fcffb6" opacity=".64" d="M99 89 240 25V104L99 100Z"/>
+  <path fill="#061333" d="M30 182 58 119H42V79L34 76 78 51 124 76 115 79V119H99L125 182H103L95 157 79 147 60 158 53 182ZM65 146 72 141 68 136ZM92 146 88 135 84 141ZM78 135 91 119H65Z" fill-rule="evenodd"/>
+  <path fill="#ffcf43" d="M50 83H64V103H50ZM71 83H86V103H71ZM93 83H108V103H93Z"/>
+  <path fill="#b6fffe" d="M30 74 78 47 128 74 78 56ZM35 110H121V115H35Z"/>
+  <path stroke="#a2ffff" stroke-width="3" d="M77 54V25M69 36H85"/>
+  <circle cx="77" cy="23" r="6" fill="#f43f3f"/>
+  <path fill="#071638" d="M0 173 49 163 124 170 145 158H181L193 165 240 151V192H0ZM151 159V145H180V160Z"/>
+  <path fill="#09132f" d="M132 60 160 50 162 28 172 24 181 45 205 44 215 31 221 32 217 50 181 58 169 80 162 80 166 60 140 65Z"/>
+  <path stroke="#ffed73" stroke-width="4" d="M155 151H160M165 151H170M17 185H48M191 180H226"/>
+  <use href="#star" x="29" y="38"/>
+</svg>
