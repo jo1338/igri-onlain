@@ -673,7 +673,7 @@ async function gameLink() {
   if (!newWindow && /^[a-z0-9-]+\.itch\.io$/i.test(parsed.hostname)) {
     const page = 'https://'+parsed.hostname+parsed.pathname;
     notice('Ищем браузерную сборку на itch.io…');
-    const response = await fetch('https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/itch-player',{
+    const response = await fetch('https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/itch-player',{
       method:'POST',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000),
       headers:{'Content-Type':'application/json','X-Admin-Token':token},
       body:JSON.stringify({page})

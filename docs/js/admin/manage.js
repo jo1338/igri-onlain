@@ -99,7 +99,7 @@ async function loadTasks(items) {
   taskBusy = field('tasks').inert = true;
   status.textContent = items ? 'Сохраняем…' : 'Загружаем…';
   try {
-    const response = await fetch('https://wyaaruqfdavgrvhbjuom.supabase.co/functions/v1/portal-data',{
+    const response = await fetch('https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/portal-data',{
       method:'POST',cache:'no-store',redirect:'error',credentials:'omit',
       headers:{'Content-Type':'application/json','X-Admin-Token':token},
       body:JSON.stringify({action:'tasks',revision:taskRevision,items}),
