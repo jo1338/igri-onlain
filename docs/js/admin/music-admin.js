@@ -21,7 +21,12 @@ function musicRow(item={}) {
   const audio=document.createElement('audio');
   audio.controls=true;
   audio.preload='none';
-  row.append(path,audio);
+  row.append(path);
+  const copyright=control(row,'© Правообладатель',item.copyright || '');
+  copyright.className='copyright';
+  copyright.placeholder='Имя или название без знака ©';
+  copyright.maxLength=100;
+  row.append(audio);
   row.refreshAudio=()=>{
     releaseMedia(row);
     const local=file.files[0] || uploadedMusic.get(item.src);
@@ -63,7 +68,8 @@ async function readMusic(tree,preview){
       src=preview?previewURL(file):'music/'+newPortalId()+'.'+ext;
       if(!preview)pending.push({file,src});
     }
-    tracks.push({title,section,src});
+    const copyright=row.querySelector('.copyright').value.trim().replace(/^(?:©\s*)+/,'');
+    tracks.push({title,section,src,...(copyright?{copyright}:{})});
   }
   for(const {file,src} of pending){
     tree.push(await upload(file,src));

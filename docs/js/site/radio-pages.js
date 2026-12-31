@@ -1,5 +1,11 @@
 'use strict';
 
+// Вложенные страницы работают с плеером родительской вкладки.
+// Сбрасываем соединение до возможного перенаправления из раздела.
+if(window===top && performance.getEntriesByType('navigation')[0]?.type==='reload'){
+  try{sessionStorage.removeItem('io_connected')}catch{}
+}
+
 const radioSections=['club.html','gallery.html','contacts.html','admin.html'];
 const radioReturn='#radio-page=';
 
@@ -58,9 +64,11 @@ function setupRadioPages($,active){
       }
       doc.addEventListener('click',follow);
       document.title=page.title=doc.title || homeTitle;
-      page.contentWindow.addEventListener('hashchange',()=>{
+      const sync=()=>{
         if(page===frame)history.replaceState(history.state,'',doc.URL);
-      });
+      };
+      page.contentWindow.addEventListener('hashchange',sync);
+      page.contentWindow.addEventListener('clubpage',sync);
       page.focus({preventScroll:true});
     };
     frame=page;

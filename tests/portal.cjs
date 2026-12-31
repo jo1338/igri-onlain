@@ -17,7 +17,7 @@ chess.alert = {id:'test',text:'Тестовая версия',at:'2026-01-01T00:
 content.daily = chess.id;
 content.design.SHOW.popup = false;
 content.music = [
-  {section:'Модем',title:'Первый',src:'music/signal.mp3'},
+  {section:'Модем',title:'Первый',copyright:'IgriOnlain',src:'music/signal.mp3'},
   {section:'Модем',title:'Второй',src:'music/night.mp3'},
   ...[1,2,3,4].map(i=>({section:'Тест',title:'Трек '+i,src:'music/signal.mp3?track='+i}))
 ];
@@ -69,6 +69,7 @@ async function run(browser) {
       await checkDeletion(page);
       await checkVersionNames(page);
     }
+    if (file==='club.html') await checkClub(page);
     if (file==='gallery.html') {
       await page.locator('#album-items button').first().click();
       await page.click('#viewer-prev');
@@ -163,6 +164,45 @@ async function run(browser) {
   console.log('OK: админка, страницы, фильтры, избранное, шахматы, уведомления, история в двух вкладках, мобильный вид, Новый год');
 }
 
+async function checkClub(page) {
+  assert.equal(await page.locator('#icons button:visible').count(),15);
+  assert.match(await page.textContent('#awards'),/0\s*\/\s*11/);
+  await page.click('#folder-art');
+  await page.click('#icon-stickers');
+  assert.equal(await page.locator('#collection button:enabled').count(),12);
+  const file=page.waitForEvent('download');
+  await page.click('#collection button:first-child');
+  assert.match((await file).suggestedFilename(),/\.png$/);
+  await page.click('#minimize');
+  assert.equal(await page.getAttribute('#folder-art','aria-pressed'),'true');
+  await page.click('#folder-fun');
+  await page.fill('#club-search','язык');
+  assert.equal(await page.locator('#icons button:visible').count(),1);
+  await page.press('#club-search','Enter');
+  assert.match(await page.inputValue('#slang-out'),/Превед/);
+  await page.click('[aria-controls="userbar"]');
+  await page.waitForSelector('#bar-game option[value="chess"]',{state:'attached'});
+  await page.click('[aria-controls="spam"]');
+  await page.click('#spam-start');
+  await page.click('#spam-x');
+  assert.match(await page.textContent('#spam-score'),/1/);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#spam-window[hidden]',{state:'attached'});
+  await page.click('#folder-fun');
+  await page.click('#icon-wrap-pop');
+  await page.click('#bubbles button:first-child');
+  assert.match(await page.textContent('#pop-count'),/47/);
+  await page.click('#new-wrap');
+  assert.equal(await page.locator('#bubbles button:enabled').count(),48);
+  await page.reload();
+  assert.ok(await page.isVisible('#wrap-pop'));
+  await page.click('#start');
+  assert.ok(await page.locator('#recent button').first().isVisible());
+  await page.setViewportSize({width:320,height:690});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.setViewportSize({width:1280,height:720});
+}
+
 async function checkDesktop(page) {
   for(const g of catalog) assert.match(g.cover,/\.svg$/);
   assert.equal(await page.locator('#hit-pages .game-icon').count(),catalog.filter(g=>!g.adult).length);
@@ -184,7 +224,19 @@ async function checkDesktop(page) {
     const p=document.getElementById('radio-audio');
     return p.paused?-1:p.currentTime;
   });
+  await page.emulateMedia({reducedMotion:'no-preference'});
   const startTime=await playing();
+  assert.equal(await page.textContent('#radio-credit'),'© IgriOnlain');
+  await page.waitForFunction(()=>{
+    const data=document.getElementById('scope').getContext('2d').getImageData(0,0,160,21).data;
+    return data.some((value,i)=>i%4===1 && value>100);
+  });
+  await page.click('#radio-return');
+  await page.click('#radio-screen');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await page.getAttribute('#radio-screen','title'),'Включить спектр');
+  await page.click('#menu a[href="gallery.html"]');
+  await frame.locator('#album-search').waitFor();
   await frame.locator('a[href="club.html#draw"]').click();
   await frame.locator('#draw').waitFor();
   await frame.locator('a[href="contacts.html"]').click();
@@ -231,7 +283,7 @@ async function checkDesktop(page) {
   await page.click('#music-play');
   await page.waitForSelector('#radio-seek:enabled');
   await page.reload();
-  await page.waitForSelector('#radio-seek:enabled');
+  await waitForDial(page);
   assert.equal(await page.inputValue('#radio-section'),'Тест');
   assert.equal(await page.inputValue('#radio-track'),order[2]);
   await page.click('#music-next');
@@ -271,7 +323,7 @@ async function checkDesktop(page) {
   assert.equal(await page.getAttribute('#music-shuffle','aria-pressed'),'true');
   assert.equal(await page.textContent('#music-repeat'),'↻ Все');
   await page.click('#music-play');
-  await page.waitForSelector('#hang:enabled');
+  await waitForDial(page);
   assert.equal(await page.locator('#radio-audio').getAttribute('src'),content.music[0].src);
   await page.click('#quiet');
   assert.ok(await page.isDisabled('#hang'));
@@ -281,6 +333,14 @@ async function checkDesktop(page) {
   assert.ok(await page.isVisible('#search:focus'));
 }
 
+async function waitForDial(page) {
+  await page.waitForFunction(()=>document.querySelector('#music-play.resume') ||
+    (document.querySelector('#radio-audio')?.currentSrc.startsWith('blob:') && !document.querySelector('#radio-audio').paused));
+  if(await page.locator('#music-play.resume').count())await page.click('#music-play');
+  await page.waitForFunction(()=>document.querySelector('#radio-audio').currentSrc.startsWith('blob:'));
+  await page.waitForSelector('#radio-seek:enabled',{timeout:12000});
+}
+
 async function checkResume(page,frame) {
   const slider=page.locator('#radio-seek');
   const audio=page.locator('#radio-audio');
@@ -288,12 +348,17 @@ async function checkResume(page,frame) {
   await slider.fill('12.5');
   await page.waitForFunction(()=>document.querySelector('#radio-audio').currentTime>=12);
   await page.reload();
-  await page.waitForSelector('#radio-seek:enabled');
+  await waitForDial(page);
   assert.equal(await page.inputValue('#radio-track'),content.music[1].src);
   await page.waitForFunction(()=>!document.querySelector('#radio-audio').paused);
   assert.ok(await audio.evaluate(a=>a.currentTime>=12 && a.currentTime<16));
   await page.click('#menu a[href="gallery.html"]');
   await frame.locator('#album-search').waitFor();
+  assert.ok(await audio.evaluate(a=>a.currentSrc.endsWith('night.mp3') && !a.paused));
+  await page.reload({waitUntil:'commit'});
+  await frame.locator('#album-search').waitFor();
+  await waitForDial(page);
+  assert.ok(await audio.evaluate(a=>a.currentTime>=12 && !a.paused));
   await page.click('#music-play');
   await slider.fill('6.3');
   await page.reload({waitUntil:'commit'});
@@ -305,6 +370,7 @@ async function checkResume(page,frame) {
   assert.equal(await slider.inputValue(),'6.4');
   await page.click('#radio-return');
   await page.click('#music-play');
+  await waitForDial(page);
   await page.waitForFunction(()=>document.querySelector('#radio-audio').currentTime>6.4);
 }
 

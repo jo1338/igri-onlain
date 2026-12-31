@@ -1,11 +1,53 @@
 'use strict';
 
 function initPrikoly({$,load,save,getGames}) {
-  const box=$('prikoly'), tabs=box.querySelectorAll('.prikoly-tabs button');
-  $('prikoly-open').onclick=$('prikoly-start').onclick=()=>{
+  const box=$('prikoly');
+  box.innerHTML=`
+  <div class="win"><button type="button" class="fold" id="prikoly-close" aria-label="Закрыть">X</button><b id="prikoly-title">☺ Приколы</b></div>
+  <div class="retro-actions prikoly-tabs">
+    <button type="button" aria-controls="userbar" aria-pressed="true">Юзербар</button>
+    <button type="button" aria-controls="slang" aria-pressed="false">Олбанский</button>
+    <button type="button" aria-controls="spam" aria-pressed="false">Убей спам!</button>
+  </div>
+  <section id="userbar">
+    <h2>Подпись для форума</h2>
+    <div class="signature"><canvas id="bar-preview" width="350" height="19" aria-label="Образец подписи"></canvas></div>
+    <label>Ник <input id="bar-name" maxlength="18" placeholder="Вася_Пупкин" autocomplete="off"></label>
+    <label>Фанат <select id="bar-game"></select></label>
+    <label>Цвет <select id="bar-color"><option value="#035ac6">Синий экран</option><option value="#107725">Матрица</option><option value="#ac1445">Малиновый пиджак</option><option value="#733abd">Ультрафиолет</option><option value="#b93e00">Апельсин</option></select></label>
+    <div class="retro-actions"><button id="bar-save" type="button">💾 Скачать PNG</button><small>350 × 19 пикселей</small></div>
+  </section>
+  <section id="slang" hidden>
+    <h2>Самоучитель олбанского</h2>
+    <label for="slang-in">Пиши как обычно</label>
+    <textarea id="slang-in" maxlength="500" rows="3">Привет, медведь! Автор жжёт, ещё хочу!</textarea>
+    <label for="slang-out">На языке форума</label>
+    <textarea id="slang-out" readonly rows="3"></textarea>
+    <div class="retro-actions"><button type="button" id="slang-sample">Ещё пример</button><button type="button" id="slang-copy">Скопировать</button></div>
+    <output id="slang-state"></output>
+  </section>
+  <section id="spam" hidden>
+    <h2>Спам атакует!!!</h2>
+    <p>Закрой как можно больше окон за 15 секунд. Жми на крестики внутри рабочего стола.</p>
+    <div id="spam-field">
+      <button type="button" id="spam-start">► Начать</button>
+      <div id="spam-window" hidden>
+        <div class="win"><b>Реклама.exe</b><button type="button" id="spam-x" aria-label="Закрыть спам">X</button></div>
+        <strong id="spam-text"></strong>
+      </div>
+    </div>
+    <div class="spam-scores"><b id="spam-time">15 сек.</b><b id="spam-score">Закрыто 0</b><span id="spam-best"></span></div>
+    <output id="spam-result"></output>
+  </section>`;
+  const tabs=[...box.querySelectorAll('.prikoly-tabs button')];
+  function open(id){
+    tabs.find(tab=>tab.getAttribute('aria-controls')===id)?.click();
     box.showModal();
     refresh();
-  };
+  }
+  for(const link of document.querySelectorAll('#prikoly-open,#prikoly-start')){
+    link.onclick=()=>open();
+  }
   $('prikoly-close').onclick=()=>box.close();
   box.onclose=()=>finish(false);
   for (const button of tabs) button.onclick=()=>{
@@ -134,5 +176,5 @@ function initPrikoly({$,load,save,getGames}) {
   hit.onkeydown=e=>{if(e.repeat)e.preventDefault()};
   hit.onclick=()=>{tick();if(timer){score++;counters();move()}};
   window.addEventListener('resize',()=>{if(timer)move()});
-  return {refresh};
+  return {refresh,open};
 }

@@ -326,6 +326,7 @@ async function test(browser) {
   await p.setInputFiles(track+' input[type=file]',path.join(root,'music/signal.mp3'));
   await p.fill(track+' input:first-of-type >> nth=0','Проверка музыки');
   await p.fill(track+' .station','Тестовое радио');
+  await p.fill(track+' .copyright','© Студия');
   await count(1);
   await reopen();
   await p.click('#showMusic');
@@ -336,6 +337,7 @@ async function test(browser) {
   const song=snapshot(15,'content').music[0];
   assert.equal(song.title,'Проверка музыки');
   assert.equal(song.section,'Тестовое радио');
+  assert.equal(song.copyright,'Студия');
   assert.ok(commits[15].tree.some(t=>t.path==='docs/'+song.src && t.sha==='blob'));
   assert.deepEqual(errors,[]);
   console.log('OK: очередь, версии, жанры, отмена, разделы, реклама, повтор после ошибки');

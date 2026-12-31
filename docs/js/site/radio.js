@@ -48,7 +48,7 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   const muted=()=>document.body.classList.contains('quiet');
   const modes=['off','one','all'];
   let mode=modes.includes(prefs.repeat)?prefs.repeat:'off',random=!!prefs.shuffle;
-  let connected=portalStorage.get('io_connected',true)==='1';
+  let dialPosition=0,connected=portalStorage.get('io_connected',true)==='1';
   let tone='',songs=[],playlist=[],order=[],position=0,timer,request=0,error='';
   const current=()=>playlist[pick.selectedIndex];
   const running=()=>!player.paused && !player.ended;
@@ -60,8 +60,11 @@ function initRadio({$,prefs,savePref,isPreview,music}){
     const time=player.currentTime;
     if(!Number.isFinite(time) || (!force && Math.abs(time-lastSaved)<1))return;
     lastSaved=time;
+    savePosition(time,running());
+  }
+  function savePosition(time,playing){
     portalStorage.set('io_radio',JSON.stringify({
-      section:station.value,src:current().src,time,playing:running(),
+      section:station.value,src:current().src,time,playing,
       order:random?order.map(i=>playlist[i].src):null
     }),true);
   }
@@ -83,9 +86,12 @@ function initRadio({$,prefs,savePref,isPreview,music}){
         position=order.indexOf(pick.selectedIndex);
       }
     }
-    pending=saved;
-    connected=true;
-    player.src=song.src;
+    if(saved.playing && !connected)play(saved.time);
+    else loadTrack(saved.time,saved.playing);
+  }
+  function loadTrack(time,playing){
+    pending={time,playing};
+    player.src=current().src;
     player.load();
     controls();
   }
@@ -94,13 +100,72 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   volume.oninput=()=>{player.volume=volume.value/100};
   volume.onchange=()=>{if(!isPreview)savePref('volume',Number(volume.value))};
 
-  function bars(animate){
+  // Включаем Web Audio только после разрешения браузером. Пока контекст
+  // приостановлен, обычный аудиоэлемент сам выводит звук при автозапуске.
+  let audio,analyser,buffer;
+  let wave=prefs.scope==='wave';
+  const screen=$('radio-screen');
+  function scopeLabel(){
+    screen.title=wave?'Включить спектр':'Включить осциллограф';
+    screen.setAttribute('aria-label',screen.title);
+  }
+  scopeLabel();
+  screen.onclick=()=>{
+    wave=!wave;
+    scopeLabel();
+    if(!isPreview)savePref('scope',wave?'wave':'spectrum');
+    enableScope();
+    bars();
+  };
+  function enableScope(){
+    if(!ctx || !window.AudioContext)return;
+    try{
+      if(!audio){
+        audio=new AudioContext();
+        audio.onstatechange=()=>{if(audio.state==='running')enableScope()};
+      }
+      if(audio.state!=='running'){
+        audio.resume().catch(()=>{});
+        return;
+      }
+      if(analyser)return;
+      const node=audio.createAnalyser();
+      node.fftSize=2048;
+      node.smoothingTimeConstant=.67;
+      node.minDecibels=-90;
+      node.maxDecibels=-32;
+      const source=audio.createMediaElementSource(player);
+      source.connect(audio.destination);
+      source.connect(node);
+      analyser=node;
+      buffer=new Uint8Array(node.frequencyBinCount);
+    }catch{} // Без анализатора плеер остаётся работоспособным.
+  }
+  function bars(){
     if(!ctx)return;
     ctx.fillStyle='#020809';ctx.fillRect(0,0,160,24);
+    ctx.fillStyle='#0a331c';
+    for(let x=0;x<160;x+=5)ctx.fillRect(x,22,4,2);
+    if(!running() || !analyser || reduce.matches || audio.state!=='running')return;
+    if(wave){
+      analyser.getByteTimeDomainData(buffer);
+      ctx.strokeStyle='#53ff78';ctx.beginPath();
+      for(let x=0;x<160;x++){
+        const y=12+(buffer[x*3]-128)*.65;
+        ctx.lineTo(x+.5,Math.max(1,Math.min(23,y)));
+      }
+      ctx.stroke();
+      return;
+    }
+    analyser.getByteFrequencyData(buffer);
+    const limit=Math.min(buffer.length,Math.floor(16000*analyser.fftSize/audio.sampleRate));
+    let bin=1;
     for(let x=0;x<32;x++){
-      const peak=animate?Math.ceil(Math.random()*8):2+Math.round(3*Math.sin(x*.5)**2);
-      for(let i=0;i<peak;i++){
-        ctx.fillStyle=i>6?'red':i>4?'yellow':'#3aff52';
+      const end=Math.round(1+(limit-1)*((x+1)/32)**2);
+      let peak=0;
+      while(bin<end)peak=Math.max(peak,buffer[bin++]);
+      for(let i=0;i<Math.round(peak*8/255);i++){
+        ctx.fillStyle=i>6?'#ff4343':i>4?'#ffdd00':'#3aff52';
         ctx.fillRect(x*5,22-i*3,4,2);
       }
     }
@@ -127,7 +192,10 @@ function initRadio({$,prefs,savePref,isPreview,music}){
     listen.title=blocked?'Браузер приостановил автозапуск. Продолжить с сохранённого места':'';
     next.disabled=prev.disabled=playlist.length<2;
     hang.disabled=!active();
-    $('radio-title').textContent=current()?.title || station.value;
+    const song=current();
+    $('radio-title').textContent=song?.title || station.value;
+    $('radio-credit').textContent=song?.copyright?'© '+song.copyright:'';
+    $('radio-title').title=[song?.title,$('radio-credit').textContent].filter(Boolean).join(' · ');
     shuffle.setAttribute('aria-pressed',String(random));
     shuffle.title=random?'Играть по порядку':'Перемешать треки без повторов';
     repeat.setAttribute('aria-pressed',String(mode!=='off'));
@@ -138,8 +206,8 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   }
   function visualizer(){
     clearInterval(timer);
-    if(running() && !reduce.matches && !document.hidden)timer=setInterval(()=>bars(true),120);
-    else bars(false);
+    bars();
+    if(running() && !reduce.matches && !document.hidden)timer=setInterval(bars,50);
   }
   function cancelTone(){
     if(tone)URL.revokeObjectURL(tone);
@@ -164,12 +232,17 @@ function initRadio({$,prefs,savePref,isPreview,music}){
     error='Не удалось открыть трек';
     progress();
   }
-  async function play(){
+  async function play(time=player.currentTime){
     if(!current() || muted() || tone)return;
     const id=++request;
     blocked=false;
     error='';
-    if(!connected)tone=modemTone();
+    enableScope();
+    if(!connected){
+      dialPosition=Number.isFinite(time)?time:0;
+      tone=modemTone();
+      rememberDial();
+    }
     const src=tone || current().src;
     if(player.getAttribute('src')!==src)player.src=src;
     controls();
@@ -179,8 +252,13 @@ function initRadio({$,prefs,savePref,isPreview,music}){
       await started;
     }catch(e){
       if(id!==request)return;
-      if(e.name==='NotAllowedError' && !tone){
+      if(e.name==='NotAllowedError'){
         blocked=true;
+        if(tone){
+          cancelTone();
+          loadTrack(dialPosition,false);
+          return;
+        }
         controls();
         remember(true);
         return;
@@ -189,11 +267,16 @@ function initRadio({$,prefs,savePref,isPreview,music}){
       fail();
     }
   }
+  function rememberDial(){
+    // Во время дозвона позиция аудио относится к звуку модема, а не к песне.
+    if(session)savePosition(dialPosition,true);
+  }
   function connect(){
     cancelTone();
     connected=true;
     portalStorage.set('io_connected','1',true);
-    play();
+    if(dialPosition>0)loadTrack(dialPosition,true);
+    else play();
   }
   function plan(){
     const index=pick.selectedIndex;
@@ -211,6 +294,7 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   }
   function choose(start){
     if(!tone || !current())stop();
+    else {dialPosition=0;rememberDial()}
     if(start && current() && !tone)play();
     controls();
   }
@@ -239,6 +323,10 @@ function initRadio({$,prefs,savePref,isPreview,music}){
     if(sections.has(last))station.value=last;
     populate();
   }
+  // Если при автозапуске Web Audio ждал жеста, подключаем его при первом вводе.
+  const unlock=()=>{if(running() && !analyser)enableScope()};
+  document.addEventListener('pointerdown',unlock);
+  document.addEventListener('keydown',unlock);
   listen.onclick=()=>{
     if(running()){request++;player.pause();controls()}
     else play();
@@ -308,7 +396,7 @@ function initRadio({$,prefs,savePref,isPreview,music}){
   }
   update(music);
   restore(saved);
-  if(session && !pending)portalStorage.set('io_radio','',true);
+  if(session && !pending && !tone)portalStorage.set('io_radio','',true);
   visualizer();
   if(!isPreview && window===top)setupRadioPages($,active);
   return {update};

@@ -63,7 +63,9 @@ const queueStore = (()=>{
         const game=games.find(g=>g.id===item.game);
         row=alertRow(item.original,game,item.history);
       }
-      restoreValues(row,item.fields);
+      // В старой очереди треков ещё не было поля правообладателя.
+      const legacyTrack=area==='music' && item.fields.length===4;
+      restoreValues(row,legacyTrack?[...item.fields,row.original?.copyright || '']:item.fields);
       if (area==='music') row.refreshAudio();
       return row;
     });

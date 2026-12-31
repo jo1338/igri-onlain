@@ -1530,13 +1530,6 @@ $('poll').append(voting.widget('poll'));
 if (!isPreview) voting.sync();
 
 // Пейджер работает в этой вкладке, без сетевых запросов.
-function showClubScore(){
-  const count = Object.keys(load('club2000',{})?.medals || {}).length;
-  $('club-stars').textContent = count ? 'Твои звёзды ★ '+count+'/11' : 'Собери 11 звёзд!';
-}
-showClubScore();
-window.addEventListener('pageshow',showClubScore);
-window.addEventListener('storage',event=>{ if (event.key==='club2000') showClubScore(); });
 const buddy = $('buddy'), chat = $('chatlog');
 let secretNumber = 0, guesses = 0;
 const moves=['камень','ножницы','бумага'];

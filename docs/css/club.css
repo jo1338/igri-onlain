@@ -1,3 +1,4 @@
+html{background:#03042a}
 #wrap{width:min(950px,96%);font:14px Tahoma,Arial,sans-serif;background:silver}
 header,.strip,.caption{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 header{padding:13px 22px;color:white;background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 4px),linear-gradient(115deg,#051979,#158be0);text-shadow:2px 2px #002256}
@@ -7,16 +8,12 @@ button,select,input{font:inherit;max-width:100%;box-sizing:border-box;padding:5p
 button,.strip,.window{background:#c7c7c7;border:2px outset white}
 button{cursor:pointer;min-height:32px}button:active,button[aria-pressed=true]{border-style:inset;background:#e5e5e5}
 .strip{padding:4px;font-size:13px}
-#clock,#awards{margin-left:auto;border:2px inset white;padding:4px}
+#clock{margin-left:auto;border:2px inset white;padding:4px}
 #start{font-weight:bold;color:navy}
-.desk{display:grid;grid-template-columns:124px minmax(0,1fr);align-items:start;gap:20px;padding:18px 6% 25px 12px;background:teal}
+.desk{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:start;gap:12px;padding:14px 16px 18px 8px;background:teal}
 body[data-wall="1"] .desk{background:radial-gradient(white 1px,transparent 1.3px) 0 0/53px 57px,radial-gradient(#66f 1px,transparent 2px) 0 0/23px 31px,#080637}
 body[data-wall="2"] .desk{background:linear-gradient(#330465,#ec5656 45%,#ffb432 55%,#491268 56%,#141741)}
 body[data-wall="3"] .desk{background:repeating-linear-gradient(90deg,#0902 0 2px,transparent 3px 14px),linear-gradient(#020,#073f24,#010)}
-#icons{display:grid;gap:5px}
-#icons button{font-size:13px;line-height:1.3;color:white;text-shadow:1px 1px 2px black;background:transparent;border:1px solid transparent;overflow-wrap:anywhere}
-#icons button:hover,#icons [aria-pressed=true]{background:#00008088;border:1px dotted white}
-#icons span{font-size:27px;display:block}
 .window{min-width:0;box-shadow:4px 5px #0006;padding:3px}
 .caption{padding:3px 5px;color:white;background:linear-gradient(90deg,navy,#148dde)}
 .caption button{margin-left:auto;min-height:24px;padding:0 7px;font-weight:bold}
@@ -39,7 +36,7 @@ canvas{display:block;margin:auto;max-width:100%;image-rendering:pixelated;touch-
 #screen{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:black;overflow:hidden}
 #bounce{position:absolute;white-space:nowrap;font:bold italic 42px Arial;color:cyan}
 #exit{position:absolute;right:5px;top:5px;z-index:1}
-@media(max-width:650px){.desk{grid-template-columns:minmax(0,1fr);padding:6px;gap:7px}#icons{grid-template-columns:repeat(4,1fr);gap:1px}#icons button{font-size:12px;padding:3px}header{padding:8px}.seal{font-size:11px}section{min-height:260px}#task{display:none}}
+@media(max-width:650px){.desk{grid-template-columns:minmax(0,1fr);padding:6px;gap:7px}header{padding:8px}.seal{font-size:11px}section{min-height:260px}#task{display:none}}
 
 #lab{touch-action:none;max-width:100%}
 #arrows{margin-top:10px}#arrows button{font:bold 21px Tahoma;min-width:44px;min-height:40px}
@@ -62,4 +59,77 @@ section>button {margin:3px 1px}
 .crt{background:#001a11;color:#84ff92;border:5px inset silver;padding:24px 8px;overflow-wrap:anywhere;font:16px monospace}
 #type-input{font-size:18px}
 #type-word{font-size:25px}
-@media(min-width:651px){.desk{grid-template-columns:210px minmax(0,1fr);padding-left:8px;gap:10px}#icons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+[hidden]{display:none!important}
+#wrap header{gap:18px;text-align:left}
+.club-logo{color:#ff0;border:5px ridge #eee;background:#071651;box-shadow:3px 3px #000;margin:0 0 8px 8px;position:relative;transform:rotate(-7deg)}
+.club-logo i{display:block;border:2px inset #999;width:56px;height:38px;font:36px/34px Arial;text-align:center;background:repeating-linear-gradient(#005 0 2px,#006 2px 4px);text-shadow:1px 2px #d60}
+.club-logo:after{content:"";position:absolute;top:calc(100% + 6px);left:-8px;width:66px;height:5px;background:linear-gradient(90deg,silver 65%,#111 65% 85%,silver 85% 91%,lime 91% 96%,silver 96%);border:2px outset #eee}
+#folders{display:grid;gap:6px}
+#folders button{font:bold 13px/1.2 Tahoma,Arial;color:white;text-shadow:1px 1px #001e36;background:transparent;border:1px solid transparent;padding:5px 1px}
+#folders button[aria-pressed=true],#folders button:hover{background:#000080a6;border:1px dotted white}
+#folders button:before{content:"";display:block;margin:4px auto 6px;width:32px;height:21px;background:linear-gradient(#ffe784 2px,#fff2a9 2px 4px,#ffd15a 4px 13px,#f3af1b 13px);border:2px solid #5c3b07;box-shadow:inset 2px 2px #fff9ce,inset -2px -2px #cf7e01,2px 2px #06153a, -6px -9px 0 -5px #ffc829,-6px -9px 0 -3px #633708}
+#folder-fun:before{filter:hue-rotate(285deg)}
+#folder-art:before{filter:hue-rotate(145deg)}
+#folder-arcade:before{filter:hue-rotate(55deg)}
+#folder-puzzles:before{filter:hue-rotate(200deg)}
+#home{min-height:0;background:#f4f4ed;text-align:left}
+.toolbar{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.toolbar label{font-weight:bold;color:navy}
+.toolbar input{flex:1;min-width:0;border:2px inset #ddd;background:white;color:black}
+#random-app{font-weight:bold;color:navy;background:linear-gradient(#fffda3,#ffc33d);padding-inline:12px}
+#icons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:white;border:2px inset #ddd;gap:3px;padding:5px}
+#icons button{display:grid;grid-template-columns:41px 1fr;gap:2px 8px;align-content:center;text-align:left;background:linear-gradient(105deg,#ebf3ff,#fff);border:1px solid #c3d2df;color:#062d84;min-height:65px;padding:5px;overflow-wrap:anywhere}
+#icons span{grid-row:span 2;align-self:center;text-align:center;color:#fff;font:bold 24px/35px 'Trebuchet MS',Arial;text-shadow:1px 1px 1px #293156;border:2px outset #eee;background:linear-gradient(#76b9ff,#0b3d99)}
+#icons .fun span{background:linear-gradient(#fa82c6,#a10163)}
+#icons .puzzles span{background:linear-gradient(#c6a0ff,#4f22a2)}
+#icons .arcade span{background:linear-gradient(#90cb54,#177630)}
+#icons small{color:#43546a;line-height:1.2;font-size:12px}
+#icons button:is(:hover,:focus-visible){background:navy;border:1px dotted white;color:white}
+#icons button:is(:hover,:focus-visible) small{color:#fff9b0}
+#recent{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;font-weight:bold;margin:5px 0}
+#recent:empty{display:none}
+#recent button{font:12px Tahoma,Arial;color:navy;min-height:27px}
+#achievements{margin:7px 0;background:#fff9cf;border:1px solid #dfbd5e;padding:5px}
+#achievements summary{color:#5e3901;font-weight:bold;cursor:pointer}
+#hint{font:12px monospace;margin:6px 0 0;color:#224b49}
+#collection button{background:#fff7c6;color:navy}
+#collection button:hover{background:gold}
+.to-radio{margin-left:auto;font-weight:bold}
+#prikoly{box-sizing:border-box;padding:5px;background:silver;border:3px outset white}
+#prikoly::backdrop{background:#01052999}
+#prikoly section{min-height:0;margin:0;text-align:left}
+#prikoly .win{background:linear-gradient(90deg,navy,#148dde);color:white;padding:3px 5px}
+#prikoly-close{min-height:22px;padding:0 5px;font-weight:bold}
+#prikoly .retro-actions{display:flex;align-items:center;gap:5px;margin-top:4px}
+#prikoly .prikoly-tabs{display:grid}
+#bubbles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:380px;touch-action:none;margin:auto;padding:8px;border:3px inset silver;background:repeating-linear-gradient(45deg,#8ec7da 0 1px,#afddee 1px 4px)}
+#bubbles button{border-radius:50%;aspect-ratio:1;min-height:0;background:radial-gradient(circle at 33% 24%,white 4%,#fff6 12%,#82c4ef 36%,#317bb6 65%,#e5ffff 77%);border:1px solid #225988}
+#bubbles button:disabled{background:#a4d2e2;border:1px dashed #5e95a8;cursor:default}
+@media(max-width:850px){
+ #icons{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ #folders{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+ #folders button{font-size:11px;overflow-wrap:anywhere}
+ .strip #clock{display:none}
+ #folders button{min-width:0}
+ #wrap header{padding:8px;gap:10px;font-size:11px}
+ .club-logo{zoom:.76}
+ #home{padding:4px}
+ .toolbar{gap:3px}
+ .toolbar label{font-size:12px}
+ #random-app{font-size:12px;padding-inline:4px}
+ #icons{padding:3px}
+ #icons button{display:flex;flex-direction:column;align-items:center;justify-content:start;text-align:center;font-size:13px;padding:5px 2px}
+ #icons span{width:36px;line-height:32px}
+ #icons small{font-size:11px}
+ .to-radio{margin:auto}
+}
+@media(max-width:380px){
+ .seal{display:none}
+ #folders button{font-size:10px}
+ #wrap .menu{display:grid;grid-template-columns:repeat(2,1fr)}
+ #folders button:first-child{font-size:0}
+ #folders button:first-child:after{content:"Все";font-size:11px}
+}

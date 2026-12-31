@@ -3,24 +3,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Клуб • Igri Onlain</title>
-<script src="js/site/radio-pages.js?v=164"></script>
+<script src="js/site/radio-pages.js?v=165"></script>
 <link rel="stylesheet" href="css/style.css?v=148">
-<link rel="stylesheet" href="css/club.css?v=3">
+<link rel="stylesheet" href="css/club.css?v=165">
 <link rel="stylesheet" href="css/windows.css?v=105">
+<link rel="stylesheet" href="css/prikoly.css?v=165">
 <main id="wrap">
 <div class="win app-title"><a href="./" aria-label="Закрыть и вернуться к играм">X</a>▣ Club.exe — Мой компьютер</div>
-<nav class="menu"><a href="./">← Главная</a> | <a href="./#directory">Игры</a> | <a href="gallery.html">Галерея</a> | <a href="contacts.html">Контакты</a></nav>
-<header><div><b>Клуб</b><br>Домашний компьютер • Igri Onlain</div><div class="seal">56K<br>ONLINE</div></header>
+<nav class="menu"><a href="./">← Главная</a><a href="./#directory">Игры</a><a href="gallery.html">Галерея</a><a href="contacts.html">Контакты</a></nav>
+<header><div class="club-logo" aria-hidden="true"><i>☺</i></div>
+<div><b>Клуб <i>2000</i></b><br>Домашний компьютер • IgriOnlain</div>
+<div class="seal">56K<br>ONLINE</div></header>
 <div class="strip"><label>Обои <select id="wall"><option>Морская волна</option><option>Космос</option><option>Закат</option><option>Матрица</option></select></label>
 <button id="sound" aria-pressed="false">Звук выкл.</button><button id="saver">Заставка</button><time id="clock"></time></div>
 <div class="desk">
-<nav id="icons" aria-label="Программы"></nav>
+<nav id="folders" aria-label="Папки клуба"></nav>
 <div class="window">
-<div class="caption"><strong id="caption"></strong><button id="minimize" title="Свернуть" aria-label="Свернуть программу">_</button></div>
+<div class="caption"><strong id="caption"></strong><button id="minimize" title="Вернуться к программам">← К списку</button></div>
 <section id="home">
-<h2>Привет, пользователь!</h2>
-<p>Щёлкни по значку на рабочем столе. Твои рекорды, рисунок и питомец остаются в этом браузере.</p>
+<div class="toolbar">
+<label for="club-search">Найти</label>
+<input id="club-search" type="search" placeholder="Название или занятие" maxlength="60" autocomplete="off">
+<button id="random-app">⚄ Наугад</button></div>
+<div id="icons"></div>
+<p hidden id="no-apps">Ничего не найдено. <button id="show-all">Показать всё</button></p>
+<div id="recent"></div>
+<details id="achievements">
+<summary>Мои звёзды <span id="awards"></span></summary>
+<p>Звёзды можно собирать для себя. Все программы и наклейки доступны сразу.</p>
 <div id="badges"></div>
+</details>
 <p id="hint">Секретный код на клавиатуре начинается с ↑ ↑ …</p>
 </section>
 <section id="catcher" hidden>
@@ -68,9 +80,13 @@ OK
 <p id="type-score" role="status"></p><button id="type-round">Новый заезд</button>
 </section>
 <section id="stickers" hidden>
-<p>Собери коллекцию компьютерных наклеек. Каждая звезда клуба даёт жетон. Первый жетон в подарок!</p>
-<div id="collection"></div><p id="coins" role="status"></p>
-<button id="vend">Получить наклейку</button><p id="label-tip">Нажми на открытую наклейку, чтобы скачать PNG.</p>
+<p>Выбери наклейку, чтобы скачать её в PNG.</p>
+<div id="collection"></div>
+</section>
+<section id="wrap-pop" hidden>
+<p>Лопни все пузырьки. Веди пальцем или зажми кнопку мыши и проведи по плёнке.</p>
+<div id="bubbles"></div>
+<p id="pop-count" role="status"></p><button id="new-wrap">Новая плёнка</button>
 </section>
 <section id="banner" hidden>
 <p>Сделай свою кнопку для обмена ссылками в стиле 2003 года.</p>
@@ -81,7 +97,12 @@ OK
 </section>
 <footer id="status" role="status">Готово</footer>
 </div></div>
-<div class="strip"><button id="start">▣ Пуск</button> <span id="task"></span><span id="awards"></span></div>
+<div class="strip"><button id="start">▣ Пуск</button> <span id="task"></span><a class="to-radio" href="./#radio">♫ Радио «Модем»</a></div>
 </main>
 <dialog id="screen"><button id="exit">Выход · Esc</button><b id="bounce">IGRI ★</b></dialog>
-<script src="js/shared/storage.js?v=141"></script><script src="js/site/club.js?v=2"></script></html>
+<dialog class="retro-dialog" id="prikoly" aria-labelledby="prikoly-title"></dialog>
+<script src="js/shared/storage.js?v=141"></script>
+<script src="js/shared/portal.js?v=156"></script>
+<script src="js/site/prikoly.js?v=165"></script>
+<script src="js/site/club-desktop.js?v=165"></script>
+<script src="js/site/club.js?v=165"></script></html>
