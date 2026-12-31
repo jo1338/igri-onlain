@@ -1,8 +1,16 @@
 {
   "gallery": [],
   "music": [
-    {"title":"Сигнал 56K","section":"Модем","src":"music/signal.mp3"},
-    {"title":"Ночной чат","section":"Модем","src":"music/night.mp3"}
+    {
+      "title": "Сигнал 56K",
+      "section": "Модем",
+      "src": "music/signal.mp3"
+    },
+    {
+      "title": "Ночной чат",
+      "section": "Модем",
+      "src": "music/night.mp3"
+    }
   ],
   "ticker": "**ВНИМАНИЕ!** Новые игры каждую неделю!!! Заходи чаще!!! Скачай бесплатно антивирус!!! Расскажи друзьям про IgriOnlain!!! Вы 1000000-й посетитель!!!",
   "news": [
@@ -431,7 +439,7 @@
       "logo1": "igri",
       "logo2": "Onlain",
       "slogan": "~ Лучшие мини-игры в интернете! ~ #igriOnlain!#",
-      "welcomeTitle": "Превед, Медвед!!!",
+      "welcomeTitle": "**Добро Пожаловать!!!**",
       "welcomeText": "Заходи, не бойся, выходи, не плачь! Все игры **БЕСПЛАТНО** #без регистрации и СМС!!!#",
       "announcement": "",
       "gameOfDay": "★ ИГРА ДНЯ ★",
