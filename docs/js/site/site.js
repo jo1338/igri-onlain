@@ -301,6 +301,7 @@ function refreshCatalog(next,data) {
   if (JSON.stringify(data.music)!==JSON.stringify(content.music)) {
     content.music=data.music;
     radio.update(data.music);
+    carStation?.update(data.music);
   }
 
   const json = JSON.stringify(next);
@@ -360,6 +361,11 @@ function vrURL(game) {
   return headsetAddress(game.versions.find(v=>v.file===game.file));
 }
 // Изолированный плеер получает только данные конкретной встроенной игры.
+let carStation=null;
+function detachCarRadio(){
+ carStation?.close();carStation=null;
+}
+window.addEventListener('pagehide',detachCarRadio);
 const chessKeys = new Set([
   'jojochess', 'jojochess-aim', 'jojochess_ac', 'jojochess-d2-diff',
   'jojochess-d2-easy', 'jojochess-d2-normal', 'jojochess-d2-hard', 'jojochess-d2-elite'
@@ -368,6 +374,16 @@ window.addEventListener('message', event => {
   if (event.source !== $('player-frame').contentWindow || !currentGame || isPreview) return;
   const port = event.ports[0];
   if (!port) return;
+  if (currentGame.id==='kvartal' && currentFile==='games/kvartal/v1/index.html' && event.data==='kvartal-radio') {
+    detachCarRadio();
+    const station=createCarRadio(state=>port.postMessage(state),$('radio-audio'));
+    station.update(content.music);
+    carStation={update:station.update,close(){port.close();station.close()}};
+    // Compare against the wrapper kept by the portal, even after a reload.
+    const owner=carStation;
+    port.onmessage=({data})=>{if(carStation===owner)station.receive(data)};
+    return;
+  }
   if (currentGame.id==='orbit-vr' && currentFile==='games/orbit-vr/v1/index.html' && event.data==='orbit-score') {
     const record=()=>Math.max(0,load('orbit-best',0));
     port.postMessage(record());
@@ -498,6 +514,7 @@ function play(g, {inline=false, count=false, headset=false}={}) {
   const frame = $('player-frame');
   frame.title=g.plainTitle;
   frame.sandbox = 'allow-scripts allow-pointer-lock allow-modals'+(embedded ? ' allow-same-origin' : '');
+  detachCarRadio();
   frame.src = currentFile;
   $("player-bg").style.display = "block";
   $('wrap').inert=true;
@@ -528,6 +545,7 @@ function closePlayer() {
   $('player').classList.remove('wide-player');
   $('player-fit').setAttribute('aria-pressed','false');
   $('btn-top').inert=false;
+  detachCarRadio();
   $("player-frame").src = "about:blank";
   currentFile = "";
   $("player-title").textContent = "";
@@ -569,7 +587,7 @@ $("player-fav").onclick = function () {
   playerFavLabel();
   renderAll();
 };
-$("player-reload").onclick = function () { $("player-frame").src = currentFile; };
+$("player-reload").onclick = function () { detachCarRadio(); $("player-frame").src = currentFile; };
 $('player-fit').onclick=()=>{
   const wide=$('player').classList.toggle('wide-player');
   $('player-fit').setAttribute('aria-pressed',String(wide));

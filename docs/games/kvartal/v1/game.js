@@ -1,4 +1,5 @@
 'use strict';
+const stereo=initStereo();
 const hero=figure(true),pos=hero.root.position;
 pos.set(-5.04,0,14);
 const weapons=[
@@ -33,7 +34,7 @@ function motor(){
  engine.frequency.setTargetAtTime(44+speed*2.3+(speed%11)*3.7,audio.currentTime,.075);
  volume.gain.setTargetAtTime(driving&&mode==='play'?.085:0,audio.currentTime,.045);
 }
-const shops=[[-7,-11],[41,41],[89,-55],[-55,40]];
+const shops=[[-7,-11],[41,41],[89,-55],[-55,40],[-151,80],[184,114],[-151,-80],[137,-166],[7,-167],[104,163]];
 for(const [x,z] of shops){
  const s=group(world,x,.15,z);
  batch(s,b=>{
@@ -46,7 +47,7 @@ for(const [x,z] of shops){
 function shopNearby(){return shops.some(([x,z])=>distance(origin(),{x,z})<4.15)}
 function buy(){
  if(!shopNearby())return;
- if(cash<100){say('Нужно 100 ₽  •  Собирай монеты');return}
+ if(cash<100){say('Нужно $100  •  Собирай монеты');return}
  cash-=100;
  if(driving){driving.hp=120;say('Машина отремонтирована')}
  else{health=100;for(let i=2;i<6;i++)reserve[i]+=weapons[i][3];say('Здоровье и боезапас пополнены')}
@@ -72,9 +73,9 @@ function effect(a,b,color,time=.085){
 function burst(point,color){
  for(let i=0;i<7;i++)effect(point,point.clone().add(V(rand()-.5,rand()*.71,rand()-.5)),color,.18);
 }
-for(let i=0;i<34;i++){
+for(let i=0;i<78;i++){
  const kind=i%3;
- const root=group(world,pick(roads)+(rand()<.5?-1:1)*6.95,1,rand()*184-92);
+ const root=group(world,pick(roads)+(rand()<.5?-1:1)*6.95,1,rand()*382-191);
  if(i===0)root.position.set(-6.85,1,4);
  batch(root,b=>{
   if(kind===1){b(white,0,0,0,.76,.68,.31);for(const s of [-1,1]){b(red,0,0,s*.16,.52,.139,.03);b(red,0,0,s*.16,.14,.52,.03)}}
@@ -86,7 +87,7 @@ for(let i=0;i<34;i++){
 // Sweep along each axis separately so the player can slide along walls.
 function blocked(x,z,r,h=0){
  for(const b of blocks)if(b.h>h&&Math.abs(b.x-x)<b.w+r&&Math.abs(b.z-z)<b.d+r)return true;
- return Math.abs(x)>123-r||Math.abs(z)>123-r;
+ return Math.abs(x)>shore-2-r||Math.abs(z)>shore-2-r;
 }
 function move(p,dx,dz,r){
  let hit=false;
@@ -104,7 +105,7 @@ function leave(){
  for(const [dx,dz] of [[-1.85,0],[1.85,0],[0,3.2],[0,-3.2],[3,0],[-3,0]]){
   const spot=c.root.position.clone().add(V(dx*cos(a)+dz*sin(a),0,dz*cos(a)-dx*sin(a)));
   if(blocked(spot.x,spot.z,.38)||cars.some(other=>other!==c&&carDist(other,spot)<.4))continue;
-  pos.copy(spot);hero.root.visible=true;driving=null;vy=0;c.moving=false;hero.root.rotation.y=yaw;
+  stereo.set(false);pos.copy(spot);hero.root.visible=true;driving=null;vy=0;c.moving=false;hero.root.rotation.y=yaw;
   sound(230,55,.14);return;
  }
  say('Двери заблокированы');
@@ -114,7 +115,8 @@ function enter(){
  if(!nearest){say('Подойди к машине');return}
  if(nearest.hp<=0){say('Мотор сломан');return}
  if(nearest.moving||nearest.cop)crime(nearest.cop?2:1);
- driving=nearest;driving.moving=false;hero.root.visible=false;
+ stereo.set(true);
+ driving=nearest;driving.moving=false;driving.lastMark=null;driving.spin=0;hero.root.visible=false;
  yaw=driving.yaw;pitch=-.18;aim=false;reload=0;fire=false;duck=false;
  sound(76,246,.35,.08,'sawtooth');say('Пробел  •  Ручник');
 }
@@ -219,54 +221,6 @@ function walk(dt){
  if(fire)attack();
  hero.pose(dt,moving?pace:0,aim||slot>=2&&cool>.04,pos.y>.14,duck,slot<2?cool/weapons[slot][2]:0);
 }
-function traffic(dt){
- for(const c of cars){
-  const v=c.root.position,player=c===driving,hand=down('Space');
-  if(!player&&!c.moving&&Math.abs(c.speed)<.05&&v.y===0){c.model.rotation.z=0;continue}
-  if(player){
-   const throttle=+down('KeyW')-down('KeyS');
-   c.speed=clamp(c.speed+dt*throttle*(c.speed*throttle<0?26:14),-13,37);
-   c.speed*=Math.exp(-dt*(hand?3.1:throttle?.135:.87));
-   c.turn+=(+down('KeyA')-down('KeyD')-c.turn)*Math.min(1,dt*9);
-   c.yaw+=c.turn*clamp(c.speed*.23,-1,1)*dt*(hand?3.28:1.79);
-   if(!drag&&!down('ArrowLeft')&&!down('ArrowRight'))yaw=turn(yaw,c.yaw,dt*3.5);
-   c.model.rotation.z=c.turn*c.speed*.0028;
-  }else if(!c.moving)c.speed*=Math.exp(-dt*3);
-  else if(c.cop){
-   const target=origin(),dx=target.x-v.x,dz=target.z-v.z;
-   if(!heat){c.moving=false;continue}
-   c.yaw=turn(c.yaw,Math.atan2(-dx,-dz),dt*3);
-   c.speed=Math.min(19,Math.max(0,Math.hypot(dx,dz)-3)*1.8);
-  }else{
-   if(Math.abs(v.x)>101)v.x=-Math.sign(v.x)*100;
-   if(Math.abs(v.z)>101)v.z=-Math.sign(v.z)*100;
-  }
-  if(!player&&c.moving&&driving&&distance(v,driving.root.position)<4.4&&Math.abs(c.speed)>3){c.moving=false;c.speed=0;damage(6);continue}
-  const dir=facing(c.yaw),delta=dir.multiplyScalar(c.speed*dt),old=v.clone();
-  let collision=move(v,delta.x,delta.z,1.32);
-  if(player){
-   for(const r of ramps)if(Math.abs(r.x-v.x)<2.26&&Math.abs(v.z-r.z)<3.5&&delta.z>0){
-    const y=(v.z-r.z+3.5)*.277;
-    if(v.y<=y+.15){v.y=y;c.vy=Math.abs(c.speed)*.29}
-   }
-   for(const other of cars)if(other!==c&&v.y<1.3&&carDist(other,v)<1.17){
-    if(Math.abs(c.speed)>5){other.speed=-c.speed*.29;other.moving=false;crime(.23)}
-    collision=true;v.copy(old);break;
-   }
-   for(const p of people)if(p.hp>0&&Math.abs(c.speed)>4&&carDist(c,p.root.position)<.39&&v.y<1.8){
-    strike(p,130);crime(p.cop?1.5:1)
-   }
-   if(collision&&Math.abs(c.speed)>6){
-    burst(v.clone().add(V(0,1,0)),gold);sound(140,26,.27,.14);
-    damage(Math.floor(Math.abs(c.speed)*.73));
-   }
-  }
-  if(collision)c.speed*=-.28;
-  c.vy-=20*dt;v.y=Math.max(0,v.y+c.vy*dt);if(v.y===0)c.vy=0;
-  c.model.rotation.x=clamp(c.vy*.028,-.14,.25);c.sh.position.y=.031-v.y;
-  c.root.rotation.y=c.yaw;if(c.flash)c.flash.rotation.y=elapsed*11;
- }
-}
 function crowd(dt){
  const me=origin();
  spawner-=dt;crimeTime-=dt;
@@ -279,11 +233,11 @@ function crowd(dt){
    if(!blocked(x,z,.5)){person(x,z,true);break}
   }
   if(heat>1&&!cars.some(c=>c.cop&&c!==driving&&c.moving)){
-   const x=clamp(Math.round(me.x/48),-2,2)*48;
+   const x=clamp(Math.round(me.x/48),-4,4)*48;
    const z=me.z+(me.z>0?-29:29);
    const idle=cars.find(c=>c.cop&&c!==driving);
-   if(idle){idle.root.position.set(x,0,z);idle.moving=true;idle.hp=120;idle.body.material=material}
-   else auto(x,z,0,white,true,true);
+   if(idle){idle.root.position.set(x,0,clamp(z,-195,195));idle.moving=true;idle.side=0;idle.hp=120;idle.body.material=material}
+   else auto(x,clamp(z,-195,195),0,white,true,true);
   }
  }
  for(let i=people.length-1;i>=0;i--){
@@ -294,10 +248,10 @@ function crowd(dt){
   if(p.hp<=0){
    p.wait-=dt;p.root.rotation.x=Math.min(pi/2,p.root.rotation.x+dt*5);
    p.root.visible=p.wait>8;
-   if(p.wait<=0){v.set(pick(roads)+7,0,rand()*180-90);p.root.rotation.x=0;p.hp=55;p.root.visible=true}
+   if(p.wait<=0){v.set(pick(roads)+7,0,rand()*380-190);p.root.rotation.x=0;p.hp=55;p.root.visible=true}
    continue;
   }
-  if(d>73){p.root.visible=false;continue}
+  if(d>63){p.root.visible=false;continue}
   p.root.visible=true;p.panic-=dt;p.cool-=dt;
   let speed=p.panic>0?5.18:1.25;
   const toward=Math.atan2(v.x-me.x,v.z-me.z);
@@ -326,7 +280,7 @@ function collect(dt){
   if(distance(root.position,origin())>1.66)continue;
   if(kind===1){if(health===100)continue;health=Math.min(100,health+45);say('Здоровье +45')}
   else if(kind===2){for(let i=2;i<6;i++)reserve[i]+=weapons[i][3];say('Боезапас пополнен')}
-  else{cash+=250;say('+250 ₽')}
+  else{cash+=250;say('+$250')}
   item.t=42;root.visible=false;sound(480,1120,.19,.07,'sine');
  }
 }
@@ -346,19 +300,19 @@ function camera(dt){
   const goal=aim?43:driving?64+Math.abs(driving.speed)*.37:61;
   cam.fov+=(goal-cam.fov)*Math.min(1,dt*10);cam.updateProjectionMatrix();
  }
- lightAt(origin());sky.position.copy(cam.position);
+ updateCity(origin(),elapsed);lightAt(origin());sky.position.copy(cam.position);
 }
-const zones=['Старый порт','Квартал 56К','Кинорайон','Восточные дворы'];
+
 function radar(full=false){
  const canvas=$(full?'map':'radar'),a=canvas.getContext('2d'),m=canvas.width/2,me=origin();
- const scale=full?m/135:m/48;
+ const scale=full?m/228:m/48;
  a.fillStyle='#427f9b';a.fillRect(0,0,m*2,m*2);
  a.save();a.translate(m,m);a.scale(scale,scale);
  if(!full){a.rotate(yaw);a.translate(-me.x,-me.z)}
- a.fillStyle='#d7aa79';a.fillRect(-125,-125,250,250);
- a.fillStyle='#eee0bc';a.fillRect(-104,-104,208,208);
+ a.fillStyle='#d7aa79';a.fillRect(-221,-221,442,442);
+ a.fillStyle='#eee0bc';a.fillRect(-200,-200,400,400);
  a.fillStyle='#715f76';
- for(const x of roads){a.fillRect(x-5.5,-104,11,208);a.fillRect(-104,x-5.5,208,11)}
+ for(const x of roads){a.fillRect(x-5.5,-200,11,400);a.fillRect(-200,x-5.5,400,11)}
  a.fillStyle='#428066';for(const p of parks)a.fillRect(p.x-15,p.z-15,30,30);
  a.fillStyle='#bfa48f';for(const b of blocks)a.fillRect(b.x-b.w,b.z-b.d,b.w*2,b.d*2);
  function mark(p,s,color,size){
@@ -368,32 +322,36 @@ function radar(full=false){
  }
  for(const c of cars)if(c!==driving)mark(c.root.position,c.cop?'▲':'●',c.cop?'#ff4679':'#fff',4);
  for(const p of people)if(p.cop&&p.hp>0)mark(p.root.position,'▲','#ff4679',5.5);
- for(const [x,z] of shops)mark({x,z},'₽','#aafff6',7);
+ for(const [x,z] of shops)mark({x,z},'$','#aafff6',7);
  for(const i of loot)if(i.root.visible)mark(i.root.position,['◆','✚','▣'][i.kind],['#ffd54b','#51ffbf','#6edfff'][i.kind],6.5);
+ if(full)for(const [x,z,name] of landmarks){
+  a.font='900 10px Arial';a.textAlign='center';a.lineWidth=2.6;a.strokeStyle='#211331';
+  a.strokeText(name,x,z);a.fillStyle='#fff7da';a.fillText(name,x,z);
+ }
  a.translate(me.x,me.z);a.rotate(-yaw);
  a.beginPath();a.moveTo(0,-5);a.lineTo(3.6,3.3);a.lineTo(0,2);a.lineTo(-3.6,3.3);a.closePath();
  a.lineWidth=1.35;a.strokeStyle='#181027';a.stroke();a.fillStyle='#ff6051';a.fill();a.restore();
 }
 function hud(){
  const v=origin(),w=weapons[slot];
- $('place').textContent=Math.max(Math.abs(v.x),Math.abs(v.z))>103?'Пляж FM':zones[clamp(Math.floor((v.x+96)/48),0,3)];
+ $('place').textContent=district(v.x,v.z);
  $('hp').style.width=health+'%';$('health').textContent=health;
  $('gun').textContent=driving?driving.cop?'Патруль':'Скорость':w[0];
  $('icon').setAttribute('d',driving?'M5 25l17-5 10-12h32l14 12 16 4v11H5z M34 19h32l-7-7H39z':w[6]);
  $('ammo').textContent=driving?Math.round(Math.abs(driving.speed)*3.6)+' км/ч':reload?'Зарядка…':slot<2?'∞':ammo[slot]+' / '+reserve[slot];
  $('stars').textContent='★'.repeat(Math.ceil(heat))+'☆'.repeat(5-Math.ceil(heat));
- $('money').textContent=cash+' ₽';
+ $('money').textContent='$'+cash;
  $('speed').textContent=driving?'Мотор '+Math.ceil(driving.hp/1.2)+'%':'';
  $('aim').hidden=!!driving||slot<2;$('aim').classList.toggle('zoom',aim);
  motor();
- $('hint').textContent=shopNearby()?(driving?'E • Починить за 100 ₽':'E • Лечение и патроны за 100 ₽'):driving?'':nearest?'F  •  Сесть за руль':'';
+ $('hint').textContent=shopNearby()?(driving?'E • Починить за $100':'E • Лечение и патроны за $100'):driving?'':nearest?'F  •  Сесть за руль':'';
  $('hit').hidden=flash<=0;$('hurt').style.opacity=Math.max(0,hurt);
  $('toast').hidden=notice<=0;
  radar();
 }
 function clearInput(){keys.clear();aim=fire=drag=false}
 function setMode(next){
- mode=next;clearInput();
+ mode=next;clearInput();stereo.set(mode==='play'&&!!driving);
  $('hud').hidden=mode!=='play';$('atlas').hidden=mode!=='map';$('menu').hidden=!['pause','menu'].includes(mode);
  if(mode==='map')radar(true);
  if(mode!=='play')motor();
@@ -417,6 +375,7 @@ addEventListener('keydown',e=>{
  e.preventDefault();keys.add(k);
  if(e.repeat)return;
  if(k==='KeyF'||k==='Enter')enter();
+ stereo.key(k);
  if(k==='KeyR')refill();
  if(k==='KeyE')buy();
  if(k==='KeyH'&&driving){sound(350,347,.44,.053);sound(439,436,.44,.036)}
@@ -444,7 +403,7 @@ function tick(dt){
  elapsed+=dt;notice-=dt;flash-=dt;hurt-=dt*2;cool-=dt;
  if(respawn){
   respawn-=dt;
-  if(respawn<=0){respawn=0;driving=null;hero.root.visible=true;health=100;pos.set(-5,0,14);cash=Math.max(0,cash-100);clearInput();yaw=0;pitch=-.145;vy=0}
+  if(respawn<=0){respawn=0;stereo.set(false);driving=null;hero.root.visible=true;health=100;pos.set(-5,0,14);cash=Math.max(0,cash-100);clearInput();yaw=0;pitch=-.145;vy=0}
   else return;
  }
  if(reload>0){

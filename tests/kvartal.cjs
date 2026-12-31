@@ -10,8 +10,13 @@ async function check(browser){
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(12000);
+ const catalog=require('../docs/content.json');
+ const songs=['Проверка A','Проверка Б'].map((title,i)=>({title,section:'Модем',src:'https://mock.invalid/radio/'+i}));
+ catalog.music=[songs[0],{title:'Другой раздел',section:'Поп',src:'https://mock.invalid/skip'},songs[1]];
  await page.route('**/*',route=>{
   const url=new URL(route.request().url());
+  if(url.pathname.endsWith('/content.json'))return route.fulfill({json:catalog});
+  if(url.hostname==='mock.invalid')return route.fulfill({contentType:'audio/wav',body:require('./audio-fixture.cjs'),headers:{'Access-Control-Allow-Origin':'*'}});
   if(!url.href.startsWith(base))return route.fulfill({json:{scores:{}}});
   const f=path.resolve(root,decodeURIComponent(url.pathname.slice('/igri-onlain/'.length))||'index.html');
   if(!f.startsWith(root+path.sep)||!fs.existsSync(f))return route.abort();
@@ -26,6 +31,14 @@ async function check(browser){
  await until('mode==="play"&&nearest');
  await key('f');
  await until('!!driving');
+ await until("$('song').textContent==='Проверка A'");
+ await key('n');
+ await until("$('song').textContent==='Проверка Б'");
+ await key('v');
+ await until("$('dial').textContent==='OFF'");
+ await key('v');
+ await until("$('dial').textContent.includes('FM')");
+ assert.ok((await frame.locator('#money').innerText()).startsWith('$'));
  await page.keyboard.down('w');
  await until('driving.speed>5 && driving.root.position.z<7');
  await page.keyboard.up('w');
@@ -49,8 +62,25 @@ async function check(browser){
  await until('mode==="play"');
  await key('p');
  await frame.locator('#menu').waitFor();
+ // Fixed steps, no other traffic in the test lane.
+ const result=await game.evaluate(()=>{
+  driving=cars[0];
+  const c=driving,v=c.root.position;
+  for(const a of cars.slice(1)){a.moving=false;a.speed=0;a.root.position.set(182,0,188)}
+  v.set(2.7,0,-60);c.yaw=Math.PI;c.speed=0;c.side=0;keys.add('KeyW');
+  let height=0;
+  for(let i=0;i<190;i++){traffic(1/60);height=Math.max(height,v.y)}
+  keys.add('KeyA');keys.add('Space');
+  for(let i=0;i<22;i++)traffic(1/60);
+  const drift=c.side;
+  keys.clear();v.set(0,0,0);c.vy=0;c.turn=0;
+  for(let i=0;i<60;i++)drive(c,1/60);
+  return [height,drift,c.side,roads.length,district(-168,-24)];
+ });
+ assert.ok(result[0]>2 && result[1]>2 && Math.abs(result[2])<.1,JSON.stringify(result));
+ assert.deepEqual(result.slice(3),[9,'Луна-парк']);
  assert.deepEqual(errors,[]);
- console.log('OK: карточка игры, машина, ручник, выход, прыжок, оружие, полиция, перезарядка, карта и пауза');
+ console.log('OK: радио, карта города, занос, трамплин, машина, ручник, выход, прыжок, оружие, полиция, перезарядка, карта и пауза');
 }
 (async()=>{
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined,args:['--enable-unsafe-swiftshader']});

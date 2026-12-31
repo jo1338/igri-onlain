@@ -40,7 +40,7 @@ const sky=new T.Mesh(new T.SphereGeometry(320,36,20),new T.ShaderMaterial({
 }));sky.renderOrder=-5;world.add(sky);
 
 // Bake the small pieces of each block or moving body part into one vertex-coloured mesh.
-const cube=new T.BoxGeometry().toNonIndexed(),material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});
+const cube=new T.BoxGeometry().toNonIndexed(),material=new T.MeshLambertMaterial({vertexColors:true,flatShading:false});
 const shapes=new Map();
 function tube(n=9,t=1){
  const key=n+'_'+t;
@@ -74,25 +74,26 @@ function board(parent,label,bg,fg,x,y,z,w,h,angle=0){
  const b=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}));
  b.position.set(x,y,z);b.rotation.y=angle;parent.add(b);
 }
-const roads=[-96,-48,0,48,96],blocks=[],lamps=[],ramps=[],parks=[];
+const edge=192,shore=221;
+const roads=Array.from({length:9},(_,i)=>48*(i-4)),blocks=[],lamps=[],ramps=[],parks=[];
 function solid(x,z,w,d,h){blocks.push({x,z,w:w/2,d:d/2,h})}
 const asphalt=0x53516a,cream=0xffe2b0,glass=0x353751,teal=0x208b91,pink=0xf05470;
 batch(world,b=>{
- b(asphalt,0,-.21,0,215,.4,215);
- b(0xf2bd83,0,-.53,0,250,.98,250);
- b(0x319fbc,0,-1,0,590,1,590);
+ b(asphalt,0,-.21,0,407,.4,407);
+ b(0xf2bd83,0,-.53,0,442,.98,442);
+ b(0x319fbc,0,-1,0,820,1,820);
  for(let i=0;i<180;i++){
-  const a=rand()*pi*2,r=140+rand()*75,h=3+rand()*29;
+  const a=rand()*pi*2,r=320+rand()*57,h=3+rand()*29;
   b(pick([0x514275,0xbf6680,0x8c6991]),sin(a)*r,h/2-1,cos(a)*r,10+rand()*14,h,15,a);
  }
  for(let i=0;i<135;i++){
-  const a=rand()*6.28,r=126+rand()*30;
+  const a=rand()*6.28,r=(222+rand()*30)/Math.max(Math.abs(sin(a)),Math.abs(cos(a)));
   b(0x95e7da,sin(a)*r,-.48,cos(a)*r,2+rand()*8,.03,.27,a);
  }
  for(const x of roads)for(const s of [-1,1]){
-  b(cream,x+s*5.55,.007,0,.1,.01,205);
-  b(cream,0,.007,x+s*5.55,205,.01,.1);
-  for(let k=-94;k<96;k+=4){
+  b(cream,x+s*5.55,.007,0,.1,.01,397);
+  b(cream,0,.007,x+s*5.55,397,.01,.1);
+  for(let k=-190;k<192;k+=4){
    if(Math.abs(k-Math.round(k/48)*48)<7)continue;
    b(0xfcc24e,x+s*.145,.009,k,.08,.012,2.3);
    b(0xfcc24e,k,.009,x+s*.145,2.3,.012,.08);
@@ -170,14 +171,14 @@ for(let i=0;i<4;i++)for(let j=0;j<4;j++){
  });
 }
 batch(world,b=>{
- for(let i=-6;i<=6;i++){
-  palm(b,-105,i*16,6+rand()*3);palm(b,105,i*16,6+rand()*3);
-  const x=-114+rand()*5,z=i*15;
+ for(let i=-12;i<=12;i++){
+  palm(b,-201,i*16,6+rand()*3);palm(b,201,i*16,6+rand()*3);
+  const x=-210+rand()*5,z=i*15;
   b(cream,x,1.28,z,.09,2.6,.09);
   b(i%2?pink:teal,x,2.6,z,3.6,.82,3.6,0,0,0,tube(10,.08));
   b(cream,x+2,.19,z,1.1,.24,2.7);
  }
- for(const [x,z] of [[2.7,-28],[-45.3,69],[50.7,24],[-93.3,-71],[98,76]]){
+ for(const [x,z] of [[2.7,-28],[-45.3,69],[50.7,24],[-93.3,-71],[98,76],[-141,120],[147,-73],[-189,-165],[50,117],[-46,-165],[194,18]]){
   ramps.push({x,z});
   b(0x694367,x,.89,z,4.5,.26,7.2,0,.27);
   for(const s of [-1,1])b(0xffb839,x+s*1.96,.99,z,.34,.16,7.2,0,.27);
