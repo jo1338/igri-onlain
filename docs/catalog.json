@@ -67,7 +67,7 @@
   {
     "id": "guard",
     "title": "Ночной страж",
-    "genre": "Тактика",
+    "genre": "Шутер",
     "description": "Защищайте базу и вызывайте поддержку с воздуха.",
     "versions": [
       {
@@ -86,14 +86,10 @@
     "adult": false,
     "genres": [
       {
-        "name": "Тактика",
+        "name": "Шутер",
         "subgenres": [
           "Оборона базы"
         ]
-      },
-      {
-        "name": "Шутер",
-        "subgenres": []
       }
     ],
     "createdOn": "2026-12-23",
@@ -241,12 +237,19 @@
     "isNew": true,
     "folder": "orbit-vr",
     "defaultFile": "games/orbit-vr/v1/index.html",
-    "devices": ["pc", "phone", "vr"],
+    "devices": [
+      "pc",
+      "phone",
+      "vr"
+    ],
     "adult": false,
     "genres": [
       {
         "name": "Аркада",
-        "subgenres": ["На реакцию", "WebXR"]
+        "subgenres": [
+          "На реакцию",
+          "WebXR"
+        ]
       }
     ],
     "createdOn": "2026-12-30",
