@@ -2,22 +2,22 @@
   "gallery": [],
   "music": [
     {
-      "title": "Ночной чат (длинная версия)",
+      "title": "Ночной чат",
       "section": "Модем",
-      "copyright": "IgriOnlain",
-      "src": "https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/3235de73-ddf6-42ae-af4e-797998fc65ad.mp3"
+      "src": "https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/3235de73-ddf6-42ae-af4e-797998fc65ad.mp3",
+      "copyright": "IgriOnlain"
     },
     {
       "title": "Синий час",
       "section": "Модем",
-      "copyright": "IgriOnlain",
-      "src": "https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/015ef0bb-327d-465c-957b-73d97ba16ef3.mp3"
+      "src": "https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/015ef0bb-327d-465c-957b-73d97ba16ef3.mp3",
+      "copyright": "IgriOnlain"
     },
     {
       "title": "Эхо линии",
       "section": "Модем",
-      "copyright": "IgriOnlain",
-      "src": "https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/a8873218-4d99-45dd-97bb-3dd006dcf1fb.mp3"
+      "src": "https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/a8873218-4d99-45dd-97bb-3dd006dcf1fb.mp3",
+      "copyright": "IgriOnlain"
     }
   ],
   "ticker": "**ВНИМАНИЕ!** Новые игры каждую неделю!!! Заходи чаще!!! Скачай бесплатно антивирус!!! Расскажи друзьям про IgriOnlain!!! Вы 1000000-й посетитель!!!",
