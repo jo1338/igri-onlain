@@ -476,7 +476,8 @@ function renderGamePicker() {
   if(order==='updated') entries.sort((a,b)=>(b.game.updatedOn||'').localeCompare(a.game.updatedOn||''));
   if(order==='versions') entries.sort((a,b)=>b.game.versions.length-a.game.versions.length);
   entries.forEach(({game,index})=>{
-    if(filter==='new' && !game.isNew || filter==='adult' && !isRestrictedGame(game) ||
+    if(filter==='pending' && !publishQueue.hasGame(game) ||
+       filter==='new' && !game.isNew || filter==='adult' && !isRestrictedGame(game) ||
        filter==='vr' && !gameDevices(game).includes('vr') ||
        filter==='simple' && gameGenres(game).some(g=>g.subgenres.length) ||
        filter==='cover' && game.cover) return;
@@ -485,28 +486,48 @@ function renderGamePicker() {
     if (!terms.every(term=>search.includes(term))) return;
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = title + (isRestrictedGame(game)?' · 18+':'');
+    button.dataset.gameId=game.id;
+    button.classList.toggle('queued',publishQueue.hasGame(game));
+    const thumb=document.createElement('img');
+    thumb.alt='';
+    thumb.loading='lazy';
+    thumb.hidden=!game.cover;
+    if (game.cover) thumb.src=game.cover;
+    thumb.onerror=()=>{ thumb.hidden=true; };
+    const label=document.createElement('span');
+    label.textContent=title + (isRestrictedGame(game)?' · 18+':'');
+    button.append(thumb,label);
     const meta=document.createElement('small');
     meta.textContent=[game.versions[defaultIndex(game)]?.name,'версий '+game.versions.length,gameDevices(game).includes('vr')?'VR-шлем':'',displayDate(game.updatedOn||'')].filter(Boolean).join(' · ');
-    button.append(meta);
+    label.append(meta);
     button.title = title;
     button.setAttribute('aria-pressed',String(selectedGame===String(index)));
     button.onclick = ()=>{
-      if (selectedGame===String(index)) return;
-      field('game').value = index;
-      field('game').dispatchEvent(new Event('change',{bubbles:true}));
+      if (selectedGame!==String(index)) {
+        field('game').value = index;
+        field('game').dispatchEvent(new Event('change',{bubbles:true}));
+      }
       if (selectedGame===String(index)) {
-        if (matchMedia('(max-width:600px)').matches) field('game-browser').open=false;
+        if (matchMedia('(max-width:960px)').matches) field('game-browser').open=false;
+        field('game').closest('.game-work').scrollIntoView({block:'start'});
         field('game').focus({preventScroll:true});
       }
     };
     list.append(button);
   });
+  field('clear-search').hidden=!field('game-search').value && filter==='all' && order==='catalog';
   field('game-count').textContent='Показано игр — '+list.children.length+' из '+games.length;
   if (!list.children.length) list.textContent = games.length ? 'Ничего не найдено. Измените запрос.' : 'Добавьте первую игру.';
 }
 field('game-order').onchange=field('game-filter').onchange=renderGamePicker;
 field('game-search').oninput = renderGamePicker;
+field('clear-search').onclick=()=>{
+  field('game-search').value='';
+  field('game-filter').value='all';
+  field('game-order').value='catalog';
+  renderGamePicker();
+  field('game-search').focus();
+};
 field('game-search').onkeydown = event=>{
   if (event.key==='Enter') {
     event.preventDefault();
@@ -530,9 +551,9 @@ function applyDates(game) {
 }
 field('updatedOn').addEventListener('input',()=>field('updatedOn').dataset.manual='1');
 function loadGame() {
+  for(const row of field('editor').querySelectorAll('.format-field')) row.classList.remove('editing');
   versionEdits.clear();
   selectedGame = field('game').value;
-  field('game-search').value = '';
   renderGamePicker();
   field('restore-game').hidden = selectedGame==='new';
   gameNotice(current());
@@ -611,6 +632,7 @@ field('login').onsubmit = async event => {
     loadGame();
     field('token').value = '';
     field('login').hidden = true;
+    field('workspace').hidden = false;
     field('showGames').click();
     notice('');
     document.querySelector('main').inert = true;
@@ -622,6 +644,8 @@ field('login').onsubmit = async event => {
     loadTasks();
   } catch (error) {
     token = '';
+    field('login').hidden = false;
+    field('workspace').hidden = true;
     field('access').textContent = error.message;
   } finally { button.disabled = false; }
 };
@@ -1129,6 +1153,7 @@ async function readGallery(tree,pending) {
 const tabs = {showGames:'editor',showContent:'content',showAds:'ad-editor'};
 for (const [button,form] of Object.entries(tabs)) {
   field(button).onclick = () => {
+    field('page-title').textContent=field(button).textContent;
     for (const [id,target] of Object.entries(tabs)) {
       field(target).hidden = target!==form;
       field(id).setAttribute('aria-pressed',String(id===button));
@@ -1672,7 +1697,17 @@ function previewText(input) {
   const status = document.createElement('small');
   status.setAttribute('role','status');
   group.append(label,tools,status,preview);
+  const length=document.createElement('span');
+  if(input.maxLength>0) {
+    length.className='length';
+    length.setAttribute('aria-hidden','true');
+    label.prepend(length);
+  }
   const update = input.refreshFormat = () => {
+    if(input.maxLength>0) {
+      length.textContent=input.value.length+' / '+input.maxLength;
+      length.classList.toggle('full',input.value.length>=input.maxLength);
+    }
     status.textContent = '';
     preview.hidden = !input.value;
     if (['jokes','horoscopes','answers'].includes(input.id)) {
@@ -1734,7 +1769,7 @@ function previewText(input) {
       tools.append(button);
     }
   }
-  input.addEventListener('focus',()=>{ addTools(); update(); });
+  input.addEventListener('focus',()=>{ group.classList.add('editing'); addTools(); update(); });
   input.addEventListener('keydown',event=>{
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
     const tag = {KeyB:'b',KeyI:'i',KeyU:'u'}[event.code];
@@ -2016,6 +2051,7 @@ window.addEventListener('message',event=>{
 });
 field('preview-toggle').onclick = () => {
   screenBox.hidden = !screenBox.hidden;
+  field('preview-toggle').setAttribute('aria-expanded',String(!screenBox.hidden));
   field('preview-toggle').textContent = screenBox.hidden ? 'Показать сайт' : 'Скрыть сайт';
   if (screenBox.hidden) {
     screenBox.replaceChildren();
@@ -2123,7 +2159,8 @@ function showArea() {
   const separate = sections[id];
   field('area-label').hidden = !!separate;
   if (!field('content').hidden) {
-    for (const button of field('controls').querySelectorAll('button:not(#logout)')) {
+    field('page-title').textContent=field(separate || 'showContent').textContent;
+    for (const button of field('controls').querySelectorAll('button[id^=show]')) {
       button.setAttribute('aria-pressed',String(button.id===(separate || 'showContent')));
     }
   }

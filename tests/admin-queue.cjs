@@ -90,10 +90,53 @@ async function test(browser) {
     else await p.reload();
     await login();
   }
-  await login();
+  // Поиск не должен менять очередь, даже если открывает разные редакторы.
+  await p.goto(base+'admin.html');
+  await p.fill('#token','github_pat_mock');
+  await p.click('#reveal');
+  assert.equal(await p.getAttribute('#token','type'),'text');
+  await p.click('#login button[type=submit]');
+  await p.waitForSelector('#publish-queue');
+  assert.equal(await p.getAttribute('#token','type'),'password');
+  assert.equal(await p.inputValue('#token'),'');
+  for(const width of [320,375,768,1024,1440]) {
+    await p.setViewportSize({width,height:760});
+    for(const tab of ['showContent','showNews','showMusic','showAds','showInbox','showGallery','showGames']) {
+      await p.click('#'+tab);
+      assert.equal(await p.getAttribute('#'+tab,'aria-pressed'),'true');
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),tab+' '+width);
+    }
+  }
+  await p.click('#jump-tasks');
+  await p.waitForSelector('#task-text');
+  await p.click('#jump-tasks');
+  await p.keyboard.press('Control+k');
+  await p.fill('#query','игра дня');
+  await p.press('#query','Enter');
+  assert.equal(await p.inputValue('#area'),'daily');
+  await p.click('#quick');
+  await p.fill('#query','открыты все наклейки');
+  await p.press('#query','Enter');
+  assert.ok(await p.isVisible('#news'));
+  await p.keyboard.press('Control+k');
+  await p.fill('#query','шахматы джо');
+  await p.press('#query','Enter');
+  assert.equal(await p.inputValue('#title'),catalog[1].title);
+  await p.fill('#game-search','Фантом');
+  await p.press('#game-search','Enter');
+  assert.equal(await p.inputValue('#game'),'0');
+  assert.equal(await p.inputValue('#game-search'),'Фантом');
+  await p.click('#clear-search');
   await count(0);
   await p.fill('#title','Название');
   await count(1);
+  await p.selectOption('#game-filter','pending');
+  assert.equal(await p.locator('#game-list button.queued').count(),1);
+  await p.click('#queue-title');
+  assert.ok(await p.isHidden('#queue-list'));
+  await p.click('#jump-queue');
+  assert.ok(await p.isVisible('#queue-list'));
+  await p.click('#clear-search');
   await p.fill('#title',catalog[0].title);
   await count(0);
   await p.click('#go-files');
@@ -221,6 +264,7 @@ async function test(browser) {
   await count(2);
   await send();
   await count(1);
+  assert.ok(await p.evaluate(()=>document.activeElement.matches('#news :invalid')));
   assert.equal(commits.length,11);
   assert.equal(snapshot(10).at(-1).title,'Тестовая игра');
   assert.equal(snapshot(10).at(-1).versions[0].link.url,'https://example.com/one');

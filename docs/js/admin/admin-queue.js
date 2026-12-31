@@ -248,6 +248,9 @@ const publishQueue = (() => {
     for (const [k,item] of ordered) jobs.set(k,item);
     draw();
   }
+  function hasGame(game) {
+    return jobs.has(gameKey(game)) || [...jobs.values()].some(job=>job.kind==='delete' && job.id===game.id);
+  }
   let rendered;
   function draw(message,error=false) {
     if (ready && !busy && !message && (jobs.size || rendered && field('queue-count').textContent!=='0')) queueStore.save(jobs);
@@ -255,7 +258,16 @@ const publishQueue = (() => {
     const snapshot = JSON.stringify([busy,...Array.from(jobs,([key,item])=>[key,item.label])]);
     if (snapshot===rendered && !message) return;
     rendered=snapshot;
-    field('queue-count').textContent = jobs.size;
+    field('pending').textContent = field('queue-count').textContent = jobs.size;
+    field('jump-queue').classList.toggle('queued',jobs.size>0);
+    const toggle=field('queue-title');
+    toggle.disabled=!jobs.size || busy;
+    if (!jobs.size) toggle.removeAttribute('aria-expanded');
+    else if (!toggle.hasAttribute('aria-expanded') || busy || error) toggle.setAttribute('aria-expanded','true');
+    if (field('game-filter').value==='pending') renderGamePicker();
+    for(const button of field('game-list').querySelectorAll('button')) {
+      button.classList.toggle('queued',hasGame({id:button.dataset.gameId}));
+    }
     send.disabled = busy || !jobs.size;
     status.classList.toggle('error',error);
     status.textContent = message || (jobs.size?'Проверьте список перед публикацией.':'Нет изменений для публикации.');
@@ -286,7 +298,10 @@ const publishQueue = (() => {
     }
   }
   function validate(id) {
-    if (!field(id).checkValidity()) throw Error('Проверьте обязательные поля и формат значений.');
+    if (field(id).checkValidity()) return;
+    const error=Error('Проверьте обязательные поля и формат значений.');
+    error.control=field(id).querySelector('input:invalid,textarea:invalid,select:invalid');
+    throw error;
   }
   async function execute(job) {
     if (job.conflict) throw Error('На сервере изменился список версий игры. Проверьте правку.');
@@ -329,7 +344,7 @@ const publishQueue = (() => {
     notice('');
     main.inert=true;
     const total=jobs.size;
-    let done=0, job;
+    let done=0, job, invalid;
     try {
       for (const [key,item] of jobs) {
         job=item;
@@ -352,12 +367,17 @@ const publishQueue = (() => {
       draw(message);
       notice(message);
     } catch (error) {
+      invalid=error.control;
       const message='Опубликовано '+done+' из '+total+'. Остановка на «'+job.label+'». '+error.message;
       notice(message);
       draw(message,true);
     } finally {
       busy=false;
       main.inert=false;
+      if (invalid?.isConnected) {
+        invalid.focus();
+        invalid.reportValidity();
+      }
       draw(status.textContent,status.classList.contains('error'));
       schedulePreview();
     }
@@ -384,6 +404,7 @@ const publishQueue = (() => {
     });
   }
   for (const button of document.querySelectorAll('.queue-jump')) button.onclick=()=>{
+    if (jobs.size) field('queue-title').setAttribute('aria-expanded','true');
     field('publish-queue').scrollIntoView({block:'start'});
     send.focus({preventScroll:true});
   };
@@ -398,5 +419,5 @@ const publishQueue = (() => {
     jobs.delete(gameKey(game));
     draw();
   }
-  return {start,switchSelection,hasNewVersion,uploadOthers,rename,removeGame,forgetGame};
+  return {start,hasGame,switchSelection,hasNewVersion,uploadOthers,rename,removeGame,forgetGame};
 })();

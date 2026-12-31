@@ -344,7 +344,6 @@ function refreshCatalog(next,data) {
   favs = savedFavorites();
   refreshHistory();
   voting.updateGames(next);
-  prikoly.refresh();
   syncPlays();
   renderAll();
 }
@@ -1664,7 +1663,6 @@ $("popup-toggle").onclick = function () {
 $("popup-close").onclick = function (e) { e.preventDefault(); $("popup-bg").style.display = "none"; };
 $("popup-bg").onclick = function (e) { if (e.target === this) this.style.display = "none"; };
 
-const prikoly=initPrikoly({$,load,save,getGames:()=>GAMES});
 const radio=initDialup({$,prefs,savePref,isPreview,music:content.music,favorites:()=>{
   state.q=$('search').value='';
   state.onlyNew=false;

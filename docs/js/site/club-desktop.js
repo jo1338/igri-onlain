@@ -7,16 +7,15 @@ function initClubDesktop({programs,open,beep,stickers,download,award}){
   };
   const save=(key,value)=>portalStorage.set(key,JSON.stringify(value));
   const folders={
-    home:'Все программы', fun:'Приколы', arcade:'Аркады', puzzles:'Логика', art:'Мастерская'
+    home:'Все программы', arcade:'Аркады', puzzles:'Логика', art:'Мастерская'
   };
-  // Один и тот же ярлык может быть в двух папках.
   const apps={
-    spam:['fun arcade','Закрой рекламу за 15 секунд','✖','Убей спам!'],
-    slang:['fun','Переводчик на язык форумов','Aa','Олбанский'],
-    userbar:['fun art','Подпись для форума','▤','Юзербар'],
-    'wrap-pop':['fun arcade','Лопай пузырьки на скорость','⠿','Пупырка'],
-    oracle:['fun','Гадания, ники и отмазки','☎','Модем-гадалка'],
-    pet:['fun','Покорми и развесели кота','🐈','Мой кот'],
+    spam:['arcade','Закрой рекламу за 15 секунд','✖','Убей спам!'],
+    slang:['art','Переводчик на язык форумов','Aa','Олбанский'],
+    userbar:['art','Подпись для форума','▤','Юзербар'],
+    'wrap-pop':['arcade','Лопай пузырьки на скорость','⠿','Пупырка'],
+    oracle:['art','Гадания, ники и отмазки','☎','Модем-гадалка'],
+    pet:['arcade','Покорми и развесели кота','🐈','Мой кот'],
     catcher:['arcade','Лови файлы, избегай ошибок'],
     reflex:['arcade','Проверь свою реакцию'],
     typing:['arcade','Гонки на клавиатуре'],
@@ -25,9 +24,9 @@ function initClubDesktop({programs,open,beep,stickers,download,award}){
     bulbs:['puzzles','Погаси все лампочки'],
     draw:['art','Свой значок 16 × 16'],
     banner:['art','Кнопка для сайта 88 × 31'],
-    stickers:['art fun','12 наклеек в PNG']
+    stickers:['art','12 наклеек в PNG']
   };
-  const jokes=['userbar','slang','spam'];
+  const popups=['userbar','slang','spam'];
   const title=id=>apps[id][3]||programs[id][1];
   const search=$('club-search');
   const tiles=new Map(),buttons=new Map();
@@ -51,7 +50,7 @@ function initClubDesktop({programs,open,beep,stickers,download,award}){
     for(const [id,tile] of tiles){
       const [group,hint]=apps[id];
       const text=(title(id)+' '+hint).toLowerCase();
-      tile.hidden=!(folder==='home'||group.split(' ').includes(folder)) || !text.includes(query);
+      tile.hidden=!(folder==='home'||group===folder) || !text.includes(query);
       if(!tile.hidden)count++;
     }
     $('no-apps').hidden=!!count;
@@ -72,7 +71,7 @@ function initClubDesktop({programs,open,beep,stickers,download,award}){
   for(const [id,[group,hint,icon]] of Object.entries(apps)){
     const tile=link($('icons'),'',()=>{beep();open(id)});
     tile.id='icon-'+id;
-    tile.className=group.split(' ')[0];
+    tile.className=group;
     const symbol=document.createElement('span'),label=document.createElement('b'),desc=document.createElement('small');
     symbol.textContent=icon||programs[id][0];
     symbol.setAttribute('aria-hidden','true');
@@ -97,7 +96,7 @@ function initClubDesktop({programs,open,beep,stickers,download,award}){
   $('minimize').onclick=()=>open(folder);
 
   let games=[];
-  const fun=initPrikoly({$,load,save,getGames:()=>games,standalone:true});
+  const fun=initPrikoly({$,load,save,getGames:()=>games});
   fetch(publicDataURL('catalog.json')).then(r=>r.json()).then(list=>{
     games=list.filter(g=>!isRestrictedGame(g)).map(g=>({id:g.id,plainTitle:plainText(g.title),thumb:g.cover}));
     fun.refresh();
@@ -110,7 +109,7 @@ function initClubDesktop({programs,open,beep,stickers,download,award}){
   dialog.addEventListener('close',()=>{address(folder);render()});
   function show(id){
     const list=Object.hasOwn(folders,id);
-    const popup=jokes.includes(id);
+    const popup=popups.includes(id);
     if(list)folder=id;
     else remember(id);
     const section=list || popup?'home':id;
@@ -177,7 +176,7 @@ function initClubDesktop({programs,open,beep,stickers,download,award}){
   $('new-wrap').click();
   function start(){
     const id=location.hash.slice(1);
-    if(jokes.includes(id))folder='fun';
+    if(Object.hasOwn(apps,id))folder=apps[id][0];
     open(Object.hasOwn(apps,id)||Object.hasOwn(folders,id)?id:'home');
   }
   return {show,start};

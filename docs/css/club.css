@@ -69,7 +69,6 @@ section>button {margin:3px 1px}
 #folders button{font:bold 13px/1.2 Tahoma,Arial;color:white;text-shadow:1px 1px #001e36;background:transparent;border:1px solid transparent;padding:5px 1px}
 #folders button[aria-pressed=true],#folders button:hover{background:#000080a6;border:1px dotted white}
 #folders button:before{content:"";display:block;margin:4px auto 6px;width:32px;height:21px;background:linear-gradient(#ffe784 2px,#fff2a9 2px 4px,#ffd15a 4px 13px,#f3af1b 13px);border:2px solid #5c3b07;box-shadow:inset 2px 2px #fff9ce,inset -2px -2px #cf7e01,2px 2px #06153a, -6px -9px 0 -5px #ffc829,-6px -9px 0 -3px #633708}
-#folder-fun:before{filter:hue-rotate(285deg)}
 #folder-art:before{filter:hue-rotate(145deg)}
 #folder-arcade:before{filter:hue-rotate(55deg)}
 #folder-puzzles:before{filter:hue-rotate(200deg)}
@@ -81,7 +80,6 @@ section>button {margin:3px 1px}
 #icons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:white;border:2px inset #ddd;gap:3px;padding:5px}
 #icons button{display:grid;grid-template-columns:41px 1fr;gap:2px 8px;align-content:center;text-align:left;background:linear-gradient(105deg,#ebf3ff,#fff);border:1px solid #c3d2df;color:#062d84;min-height:65px;padding:5px;overflow-wrap:anywhere}
 #icons span{grid-row:span 2;align-self:center;text-align:center;color:#fff;font:bold 24px/35px 'Trebuchet MS',Arial;text-shadow:1px 1px 1px #293156;border:2px outset #eee;background:linear-gradient(#76b9ff,#0b3d99)}
-#icons .fun span{background:linear-gradient(#fa82c6,#a10163)}
 #icons .puzzles span{background:linear-gradient(#c6a0ff,#4f22a2)}
 #icons .arcade span{background:linear-gradient(#90cb54,#177630)}
 #icons small{color:#43546a;line-height:1.2;font-size:12px}

@@ -6,47 +6,69 @@
 <script src="js/site/radio-pages.js?v=165"></script>
 <link rel="stylesheet" href="css/style.css?v=156">
 <link rel="stylesheet" href="css/windows.css?v=105">
+<link rel="stylesheet" href="css/admin.css?v=169">
 <main class="admin">
-<div class="win app-title"><a href="./" aria-label="Вернуться к играм">X</a>⚙ Панель управления — Igri Onlain</div>
-<a href="./">← К играм</a>
-<h1>Админка</h1>
-<form id="login" class="panel" method="post" autocomplete="on">
-<label for="user">Логин</label>
-<input id="user" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
-<label for="token">Токен GitHub</label>
-<input id="token" name="password" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false">
-<details><summary>Где взять токен?</summary><p>После переноса сайта проверьте, что токену доступен репозиторий jo1338/igri-onlain. Владелец репозитория может <a href="https://github.com/settings/personal-access-tokens/" target="_blank" rel="noreferrer">создать токен</a> с доступом только к igri-onlain и правом Contents → Read and write. Для доступа к списку дел сервер Supabase проверяет токен через GitHub. Ключ действует в панели до выхода или обновления страницы.</p></details>
-<p id="access" role="status"></p><button type="submit" class="primary">Войти</button>
+<form id="login" method="post" autocomplete="on">
+  <div class="login-bar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg> Admin.exe <a href="./" aria-label="Закрыть">×</a></div>
+  <div class="login-art" aria-hidden="true"><span class="wordmark">igri<b>Onlain</b></span></div>
+  <div class="login-fields">
+    <a href="./"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg> На главную</a>
+    <h1>Панель управления</h1>
+    <p>Войдите с токеном GitHub для управления сайтом и играми.</p>
+    <label for="user">Логин GitHub</label>
+    <input id="user" name="username" type="text" value="jo1338" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="token">Токен доступа</label>
+    <div class="password">
+      <input id="token" name="password" type="password" placeholder="github_pat_…" required autocomplete="current-password" autocapitalize="none" spellcheck="false">
+      <button type="button" id="reveal" aria-label="Показать токен" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-5 22 12 12 29 2 12Zm7 0a3 3 0 1 1 6 0 3 3 0 1 1-6 0Z"/></svg></button>
+    </div>
+    <p id="access" role="status"></p>
+    <button type="submit" class="primary">Войти в панель <span aria-hidden="true">→</span></button>
+    <details><summary>Где взять токен?</summary><p>Владелец репозитория jo1338/igri-onlain может <a href="https://github.com/settings/personal-access-tokens/" target="_blank" rel="noreferrer">создать токен</a> с доступом только к igri-onlain и правом Contents → Read and write. Для доступа к списку дел сервер Supabase проверяет токен через GitHub. Ключ действует в панели до выхода или обновления страницы.</p></details>
+  </div>
 </form>
+<div id="workspace" hidden>
+<header class="admin-bar">
+  <a href="./" aria-label="На главную"><span class="wordmark">igri<b>Onlain</b></span></a>
+  <button type="button" id="quick" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg> Поиск <kbd>Ctrl K</kbd></button>
+  <a href="./" target="_blank" rel="noopener">На сайт ↗</a>
+  <button type="button" id="logout"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg> Выйти</button>
+</header>
+<div class="dashboard">
+<nav id="controls" aria-label="Разделы" hidden>
+<button type="button" id="showGames"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h8c3 0 4 2 5 8s-2 7-5 3l-1-1H9l-1 1c-3 4-6 3-5-3s2-8 5-8ZM6 11h4m-2-2v4m7-1h.1m2-2h.1"/></svg>Игры и версии</button>
+<button type="button" id="showNews"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h15v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8h3v10M10 9h7m-7 4h7m-7 4h4"/></svg>Новости</button>
+<button type="button" id="showGallery"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M15 9a1 1 0 1 1 2 0 1 1 0 1 1-2 0Z"/></svg>Галерея</button>
+<button type="button" id="showMusic"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V6l11-3v13M9 18a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0Zm11-2a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0ZM9 10l11-3"/></svg>Музыка</button>
+<button type="button" id="showInbox"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 6l10 7L22 6"/></svg>Входящие</button>
+<button type="button" id="showAds"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9h5l11-5v15L9 14H4zM9 9v5m-4 0 2 6h3l-2-6"/></svg>Реклама</button>
+<button type="button" id="showContent"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c6 5 6 15 0 20-6-5-6-15 0-20Z"/></svg>Настройки сайта</button>
+<button type="button" id="jump-queue"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M3 15v6h18v-6"/></svg> Очередь <span id="pending">0</span></button>
+<button type="button" id="jump-tasks" aria-expanded="false" aria-controls="tasks"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 12l3 3 6-6"/></svg> Список дел <span id="task-count"></span></button>
+</nav>
+<div class="work-area">
+<section id="preview-tools" hidden>
+<h1 id="page-title">Игры и версии</h1>
+<button type="button" id="preview-toggle" aria-expanded="false" aria-controls="screen">Показать сайт</button>
+<label class="inline"><input id="mobile-preview" type="checkbox"> Телефон</label>
+<span id="preview-status" role="status"></span>
+<div id="screen" hidden></div></section>
 <p id="notice" role="status"></p>
-<div id="controls" hidden>
-<button type="button" id="showGames">Игры и версии</button>
-<button type="button" id="showContent">Сайт</button>
-<button type="button" id="showNews">Новости</button>
-<button type="button" id="showGallery">Галерея</button>
-<button type="button" id="showMusic">♫ Музыка</button>
-<button type="button" id="showInbox">✉ Входящие</button>
-<button type="button" id="showAds">Реклама</button>
-<button type="button" id="logout">Выйти</button>
-</div>
 <section id="publish-queue" class="panel" hidden aria-labelledby="queue-title">
 <div class="queue-bar">
-<strong id="queue-title">Очередь публикации <span id="queue-count">0</span></strong>
+<button type="button" id="queue-title" aria-controls="queue-list" disabled>Очередь <span id="queue-count">0</span></button>
 <button type="button" id="publish-all" class="primary" disabled>Опубликовать всё</button>
+<p id="queue-status" role="status">Нет изменений для публикации.</p>
 </div>
-<p id="queue-status" role="status">Изменения появятся здесь автоматически.</p>
+
 <ol id="queue-list"></ol>
 <small>Правки одной игры или раздела объединяются. Публикация идёт сверху вниз. После входа очередь восстановится в этом браузере.</small>
 <div id="queue-storage" role="status"></div>
 </section>
-<details id="tasks" hidden><summary>✓ Список дел <span id="task-count"></span></summary>
+<details id="tasks" hidden><summary>Список дел</summary>
 <form id="task-form" class="ad-line"><label>Заметка<input id="task-text" maxlength="300" required placeholder="Что сделать?"></label><button>+ Добавить</button></form>
 <div id="task-list"></div><small id="task-status" role="status">Общий список администратора</small> <button type="button" id="reload-tasks">Обновить</button> <button type="button" hidden id="import-tasks">Импортировать местные заметки</button></details>
-<section id="preview-tools" hidden>
-<button type="button" id="preview-toggle">Показать сайт</button>
-<label class="inline"><input id="mobile-preview" type="checkbox"> Телефон</label>
-<span id="preview-status" role="status"></span>
-<div id="screen" hidden></div></section>
+
 <form id="content" class="panel" hidden>
 <label id="area-label">Что редактировать?<select id="area"></select></label>
 <p id="drafts" hidden></p>
@@ -139,21 +161,27 @@
 <button type="button" id="restore-game">Восстановить</button>
 <button type="button" id="discard-game">Удалить черновик</button></div>
 
-<fieldset id="game-picker"><legend>Выбрать игру</legend>
-<details id="game-browser" open><summary>Поиск и список игр</summary>
-<input type="search" id="game-search" placeholder="Название, версия, жанр или поджанр" aria-label="Поиск игры для редактирования">
-<div class="ad-line"><label>Сортировка игр<select id="game-order"><option value="catalog">Как в каталоге</option><option value="title">По названию</option><option value="updated">Недавно обновлённые</option><option value="versions">Больше версий</option></select></label>
-<label>Показать<select id="game-filter"><option value="all">Все игры</option><option value="vr">Для VR-шлема</option><option value="new">Со значком NEW!</option><option value="adult">Только 18+</option><option value="simple">Без поджанров</option><option value="cover">Без обложки</option></select></label></div>
-<small id="game-count" role="status"></small>
+<div class="game-layout">
+<div id="game-picker" role="group" aria-label="Выбрать игру">
+<div class="create-games"><button type="button" class="primary" id="new-game">+ Игра</button><button type="button" id="new-vr">+ VR-игра</button></div>
+<details id="game-browser" open><summary>Каталог игр</summary>
+<input type="search" id="game-search" placeholder="Название, версия или жанр" aria-label="Поиск игры для редактирования">
+<div class="ad-line"><label>Сортировка<select id="game-order"><option value="catalog">Как в каталоге</option><option value="title">По названию</option><option value="updated">Недавно обновлённые</option><option value="versions">Больше версий</option></select></label>
+<label>Показать<select id="game-filter"><option value="all">Все игры</option><option value="pending">С правками</option><option value="vr">Для VR-шлема</option><option value="new">Со значком NEW!</option><option value="adult">Только 18+</option><option value="simple">Без поджанров</option><option value="cover">Без обложки</option></select></label></div>
+<div class="catalog-total"><small id="game-count" role="status"></small><button type="button" id="clear-search" hidden>Сбросить</button></div>
 <div id="game-list" role="group" aria-label="Игры каталога"></div></details>
-<div class="ad-line"><label>Сейчас редактируется<select id="game"></select></label><button type="button" id="new-game">+ Игра</button><button type="button" id="new-vr">+ VR-игра</button></div>
-<div class="ad-line"><button type="button" id="go-files">Файлы выбранной игры</button><button type="button" id="add-build">+ Новая основная версия</button></div>
-<small>Чтобы обновить игру, выберите её выше и добавьте новую версию. Для отдельной игры нажмите «+ Игра».</small>
-</fieldset>
+</div>
+<div class="game-work">
+<div class="selection">
+<img id="game-cover" alt="Обложка" hidden>
+<div class="ad-line">
+<label>Сейчас редактируется<select id="game"></select></label>
 <label>Версия по умолчанию<select id="primary" aria-describedby="primary-hint"></select></label>
+</div></div>
 <small id="primary-hint">После публикации эта версия откроется у игроков. Выбор версии для редактирования её не меняет.</small>
+<div class="build-actions"><button type="button" id="go-files">Файлы игры</button><button type="button" id="add-build">+ Новая основная версия</button></div>
 <div id="game-nav"><button type="button" data-page="card">Карточка</button><button type="button" data-page="files">Версии и файлы</button><button type="button" data-page="message">Уведомление</button></div>
-<section id="card"><img id="game-cover" alt="Обложка" hidden>
+<section id="card">
 <label>Название<input id="title" required maxlength="80"></label>
 <div class="ad-line">
 <label>Дата создания<input type="date" id="createdOn" required></label>
@@ -235,15 +263,25 @@
 </section>
 <div id="game-review" role="status"></div>
 <label><input id="notifyGame" type="checkbox"> Сообщить игрокам об обновлении</label>
-<div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button type="button" class="queue-jump">К очереди публикации ↑</button></div></form>
+<div class="publish-actions"><button type="button" id="next-files">Далее → Версия</button><button type="button" class="queue-jump">К очереди публикации ↑</button></div>
+</div></div></form>
+</div>
+</div>
+<dialog id="finder" aria-label="Быстрый переход">
+  <div class="lookup"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg><input type="search" id="query" autocomplete="off" aria-label="Поиск по панели" placeholder="Игра, запись или раздел…"><button type="button" id="close-search" aria-label="Закрыть">×</button></div>
+  <div id="matches"></div>
+  <small>↑ ↓ Выбор · Enter Открыть · Esc Закрыть</small>
+</dialog>
+</div>
 </main>
 <script src="js/shared/config.js?v=166"></script>
 <script src="js/shared/portal.js?v=156"></script>
 <script src="js/admin/game-template.js?v=3"></script>
 <script src="js/admin/music-admin.js?v=165"></script>
-<script src="js/admin/admin.js?v=168"></script>
+<script src="js/admin/admin.js?v=169"></script>
 <script src="js/admin/manage.js?v=168"></script>
 <script src="js/admin/game-draft.js?v=156"></script>
 <script src="js/admin/queue-store.js?v=165"></script>
-<script src="js/admin/admin-queue.js?v=163"></script>
+<script src="js/admin/admin-queue.js?v=169"></script>
+<script src="js/admin/workspace.js?v=169"></script>
 </html>

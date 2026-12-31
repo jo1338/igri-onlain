@@ -1,14 +1,9 @@
 'use strict';
 
-function initPrikoly({$,load,save,getGames,standalone=false}) {
+function initPrikoly({$,load,save,getGames}) {
   const box=$('prikoly');
   box.innerHTML=`
-  <div class="win"><button type="button" class="fold" id="prikoly-close" aria-label="Закрыть">X</button><b id="prikoly-title">☺ Приколы</b></div>
-  <div class="retro-actions prikoly-tabs">
-    <button type="button" aria-controls="userbar" aria-pressed="true">Юзербар</button>
-    <button type="button" aria-controls="slang" aria-pressed="false">Олбанский</button>
-    <button type="button" aria-controls="spam" aria-pressed="false">Убей спам!</button>
-  </div>
+  <button type="button" class="fold" id="prikoly-close" aria-label="Закрыть">X</button>
   <section id="userbar">
     <h2>Подпись для форума</h2>
     <div class="signature"><canvas id="bar-preview" width="350" height="19" aria-label="Образец подписи"></canvas></div>
@@ -39,33 +34,15 @@ function initPrikoly({$,load,save,getGames,standalone=false}) {
     <div class="spam-scores"><b id="spam-time">15 сек.</b><b id="spam-score">Закрыто 0</b><span id="spam-best"></span></div>
     <output id="spam-result"></output>
   </section>`;
-  const tabs=[...box.querySelectorAll('.prikoly-tabs button')];
-  if(standalone){
-    box.prepend($('prikoly-close'));
-    box.querySelector('.win').remove();
-    box.querySelector('.prikoly-tabs').remove();
-    for(const panel of box.querySelectorAll('section'))panel.querySelector('h2').id=panel.id+'-title';
-  }
+  for(const panel of box.querySelectorAll('section'))panel.querySelector('h2').id=panel.id+'-title';
   function open(id){
-    if(standalone){
-      for(const panel of box.querySelectorAll('section'))panel.hidden=panel.id!==id;
-      box.setAttribute('aria-labelledby',id+'-title');
-    }
+    for(const panel of box.querySelectorAll('section'))panel.hidden=panel.id!==id;
+    box.setAttribute('aria-labelledby',id+'-title');
     box.showModal();
     refresh();
   }
-  for(const link of document.querySelectorAll('#prikoly-open,#prikoly-start')){
-    link.onclick=()=>open();
-  }
   $('prikoly-close').onclick=()=>box.close();
   box.onclose=()=>finish(false);
-  if(!standalone)for (const button of tabs) button.onclick=()=>{
-    for(const tab of tabs){
-      tab.setAttribute('aria-pressed',String(button===tab));
-      $(tab.getAttribute('aria-controls')).hidden=button!==tab;
-    }
-    if($('spam').hidden)finish(false);
-  };
 
   const canvas=$('bar-preview'),ctx=canvas.getContext('2d');
   const nick=$('bar-name'),color=$('bar-color'),picker=$('bar-game'),download=$('bar-save');
