@@ -1,312 +1,246 @@
-/* Панель управления. Общие стили сайта подключены до этого файла. */
-body {
-  margin:0; padding:0; color:#14244d; background:#eff3fc;
-  font:14px/1.45 "Segoe UI", Arial, sans-serif;
-}
+/* Классическое окно. Базовые элементы управления — style.css и windows.css. */
+body {padding:12px 0}
 body main.admin {
-  --ink:#122553; --muted:#526483; --line:#d4deef; --blue:#214ed5;
-  color:var(--ink); background:transparent; max-width:none; width:100%;
-  margin:0; padding:0; border:0; box-shadow:none; font:inherit;
+  --bar:linear-gradient(90deg,navy,#097ec3);
+  --gold:linear-gradient(#ffe482,#ff9a00);
+  max-width:min(1220px,97%);margin:auto;background:silver;
+  font:14px/1.4 Tahoma,Arial,sans-serif;
 }
 .admin *, .admin *::before,.admin *::after {box-sizing:border-box}
-.admin svg {width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
-.admin h1 {border:0;text-shadow:none;text-align:left;margin:0;font:750 26px/1.15 "Segoe UI",Arial,sans-serif;letter-spacing:-.7px;color:var(--ink)}
-.admin a {color:var(--blue);font-weight:600}
-.admin a:hover {text-decoration:underline}
-.admin small {font-size:12px;line-height:1.5;color:var(--muted)}
-.admin :is(button,input,select,textarea,summary,a):focus-visible {outline:3px solid #709dff;outline-offset:2px}
-.admin button,.admin #files .ad-line button {
-  font:600 13px/1.3 "Segoe UI",Arial,sans-serif; min-height:36px; padding:7px 12px;
-  border:1px solid #bfcee7; color:#193e94; background:#f5f8ff; border-radius:7px;
-  margin:0; vertical-align:middle; max-width:100%; overflow-wrap:anywhere;
+.admin svg {width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.admin :is(button,input,select,textarea,summary,a):focus-visible {outline:2px dotted #164bce;outline-offset:1px}
+.admin :is(button,summary):focus-visible {outline:1px dotted currentColor;outline-offset:-4px}
+.admin h1 {border:0;text-shadow:none;text-align:left;margin:0}
+.admin button {
+  font:bold 13px/1.25 Tahoma,Arial,sans-serif;
+  border:2px outset #eee;border-radius:0;color:#111;background:#d4d0c8;
+  min-height:31px;max-width:100%;margin:0;padding:5px 10px;overflow-wrap:anywhere;
 }
-.admin button:hover:enabled {background:#e4edff;border-color:#86a9f8}
-.admin button:active {border-style:solid}
-.admin button:disabled {cursor:default;color:#657797;background:#edf1f9}
-.admin button.primary,.admin button[aria-pressed=true],.admin #files button[aria-pressed=true] {
-  color:white;background:var(--blue);border:1px solid #1943be;
+.admin button.primary {background:var(--gold);color:navy;border-color:#ffde90}
+.admin button:enabled:hover {background:#fff6ad;color:navy}
+.admin button:active:enabled {border-style:inset}
+.admin button:disabled {color:#585858;cursor:default}
+.admin button[aria-pressed=true] {background:#000080;color:white}
+.admin button.danger:hover {background:#ffcfbc;color:maroon}
+.admin :is(select,textarea,input:not([type=checkbox],[type=radio])) {
+  min-height:33px;min-width:0;max-width:100%;border-radius:0;
+  background:white;color:#111;border:2px inset #eee;font:14px Arial,sans-serif;
 }
-.admin button.primary:enabled:hover,.admin button[aria-pressed=true]:hover {background:#193da7;color:white}
-.admin button.danger {background:#fff4f1;border:1px solid #ffbbb9;color:#a41a29}
-.admin button.danger:hover {background:#ffe5e3;border-color:#f98382}
-.admin label {font-weight:600;color:#283e66}
-.admin input:not([type=checkbox],[type=radio]),.admin select,.admin textarea {
-  font:400 14px/1.45 "Segoe UI",Arial,sans-serif; min-width:0;min-height:38px;
-  border:1px solid #bfcee5; background:white;color:#112348;
-  margin-top:5px; padding:7px 10px; border-radius:7px;
-}
-.admin input[type=checkbox] {margin:0 5px 2px 0;vertical-align:middle;accent-color:var(--blue);width:16px;height:16px}
-.admin input[type=file]::file-selector-button {font:inherit;cursor:pointer;background:#e5edff;color:#153a98;border:0;border-radius:4px;padding:5px 9px}
-.admin input:disabled,.admin select:disabled {color:#5a6682;background:#f2f5fa}
-.admin :is(input,select,textarea):user-invalid {border-color:#e3465c}
-.admin fieldset,.admin [data-section] {border:1px solid var(--line);padding:14px;border-radius:9px;min-width:0;margin:16px 0}
-.admin legend,.admin summary,.admin :is(#game-browser,.genre-row details)>summary {
-  font:650 15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:none;padding:3px 6px;
-}
-.admin details[open] {border:0;padding:0}
+.admin input[type=checkbox] {margin:0 4px 2px 0;vertical-align:middle;accent-color:navy;width:15px;height:15px}
+.admin input[type=file]::file-selector-button {font:inherit;cursor:pointer;background:silver;border:2px outset #eee;padding:4px 8px}
+.admin :is(input,select):disabled {color:#555;background:#eee}
+.admin :is(input,select,textarea):user-invalid {border-color:#c00}
+.admin label {font-weight:bold}
+.admin small {font-size:12px;line-height:1.45}
+.admin .ad-line label {min-width:0}
 .admin fieldset>label:first-child,.admin .format-field:first-child {margin-top:0}
-.admin .wordmark {
-  display:inline-block;font:italic 1000 28px/1.25 "Arial Black",Verdana,sans-serif;
-  letter-spacing:-2px;color:#79f6ff;transform:skewX(-5deg);
-  text-shadow:0 2px #2344aa,0 3px #010932;
-}
-.wordmark b {color:#ffdd50;font-weight:inherit}
+.admin legend,.admin summary {font:bold 14px Tahoma,Arial,sans-serif}
+.admin .win,.admin summary,.admin legend {background:var(--bar)}
+.admin .win.app-title {margin:0;font:bold 14px/21px Tahoma,Arial,sans-serif;text-shadow:none}
+.admin .win.app-title a {width:22px;height:21px}
 
 /* Вход */
-body:has(#login:not([hidden])) {
-  display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px;
-  background:radial-gradient(1px 1px at 9px 7px,#fff,transparent) 0 0/77px 65px,
-    radial-gradient(1.5px 1.5px at 31px 7px,#7ae6ff,transparent) 0 0/133px 103px,
-    radial-gradient(1px 1px at 20px 39px,#d8aeff,transparent) 0 0/67px 87px,
-    radial-gradient(ellipse at 50% 95%,#3f389b 0%,#121c5c 50%,#070e35 95%) fixed;
-}
-.admin #login {
-  display:grid;grid-template-columns:45% minmax(0,1fr);max-width:870px;margin:auto;
-  box-shadow:0 28px 90px #05073299,0 0 0 1px #101748;
-  border:3px solid #afc8ff;border-radius:14px;background:#fff;overflow:hidden;
-}
+body:has(#login:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:100vh;min-height:100dvh;padding:12px}
+body main.admin:has(#login:not([hidden])) {width:min(810px,100%);max-width:100%}
+.admin #login {display:grid;grid-template-columns:45% minmax(0,1fr);max-width:none;margin:0;gap:4px}
 .login-bar {
-  display:flex;align-items:center;gap:8px;grid-column:1/-1;
-  padding:7px 10px 7px 14px;background:linear-gradient(105deg,#112398,#2562d8 73%,#299dec);
-  color:white;font-weight:700;
+  display:flex;align-items:center;gap:6px;grid-column:1/-1;
+  padding:3px 4px 3px 7px;background:var(--bar);color:white;font-weight:bold;
 }
-.admin .login-bar a {margin-left:auto;text-align:center;width:25px;background:#eef4ff;color:#11367d;border-radius:4px;text-decoration:none;font:700 21px/23px Arial}
-.admin .login-bar a:hover {background:#ffcbcc;color:maroon}
+.admin .login-bar a {margin-left:auto;text-align:center;width:23px;background:silver;color:black;border:2px outset white;text-decoration:none;font:bold 17px/17px Arial}
+.admin .login-bar a:active {border-style:inset}
 .admin .login-art {
   position:relative;background:#0a104e url(../assets/admin-desktop.svg) center bottom/100% auto no-repeat;
-  text-align:center;container-type:inline-size;
+  border:2px inset white;text-align:center;container-type:inline-size;
 }
 .login-art .wordmark {
-  position:absolute;left:0;right:0;bottom:76cqw;font-size:15cqw;letter-spacing:-1.2cqw;
-  transform:rotate(-6deg) skewX(-4deg);
+  position:absolute;left:0;right:0;bottom:76cqw;
+  font:italic 1000 15cqw/1.25 "Arial Black",Verdana,sans-serif;letter-spacing:-1.2cqw;
+  color:#79f6ff;transform:rotate(-6deg) skewX(-4deg);
   text-shadow:0 3px #1f55cf,0 5px #091345,0 7px #f2329b,0 9px #060c36;
   -webkit-text-stroke:1px #e6fcff;
 }
-.login-art .wordmark b {text-shadow:0 3px #f17a10,0 5px #981048,0 7px #fe3596,0 9px #060c36}
-.login-fields {padding:32px 44px 28px;align-self:center}
-.login-fields>a {display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px}
-.login-fields h1 {margin:21px 0 10px;font-size:30px}
-.login-fields p {margin:0 0 18px;line-height:1.55;color:var(--muted)}
-.admin #login input {font-size:16px;min-height:44px}
-.admin #login label {margin:16px 0 6px;font-size:13px}
-.admin #login .primary {width:100%;min-height:45px;font-size:16px;margin-top:22px;box-shadow:0 3px #0d2b92}
-.admin #login .primary span {margin-left:5px}
-.admin #login details {margin:20px 0 0}
-.admin #login summary {text-align:center;color:#234cbe;font-size:13px}
-.admin #login details p {font-size:13px;margin:12px 0 0;overflow-wrap:anywhere}
+.login-art .wordmark b {font-weight:inherit;color:#ffdd50;text-shadow:0 3px #f17a10,0 5px #981048,0 7px #fe3596,0 9px #060c36}
+.login-fields {padding:22px 27px;background:#eee;border:2px inset white}
+.login-fields>a {display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.login-fields h1 {margin:15px 0 8px;font-size:24px}
+.login-fields p {margin:0 0 12px}
+.admin #login input {font-size:16px;min-height:38px}
+.admin #login .primary {width:100%;font-size:15px;margin-top:16px}
+.admin #login details {margin:16px 0 0}
+.admin #login summary {font-size:13px}
+.admin #login details p {font-size:13px;margin:10px 4px;overflow-wrap:anywhere}
 .admin #access {margin:0}
-.admin #access:not(:empty) {margin-top:12px;border-radius:6px;color:#713606}
+.admin #access:not(:empty) {margin-top:10px;border:1px solid #d7ae59;color:#702100}
 .password {position:relative}
-.admin #token {padding-right:50px}
-.admin #reveal {position:absolute;right:4px;top:4px;height:calc(100% - 8px);display:grid;place-items:center;background:transparent;border:0;color:#485d81}
-.admin #reveal:hover,.admin #reveal[aria-pressed=true] {background:#e7efff;color:#123c9e}
+.admin #token {padding-right:45px}
+.admin #reveal {position:absolute;right:3px;top:3px;height:calc(100% - 6px);min-height:0;display:grid;place-items:center}
 
-/* Навигация */
-.admin-bar {
-  background:linear-gradient(105deg,#121d75,#2047bd 67%,#1467c7);color:white;
-  display:flex;align-items:center;gap:20px;padding:12px max(22px,calc((100% - 1480px)/2));
-  box-shadow:0 2px 6px #17226020;
+/* Панель инструментов и разделы */
+.admin-bar,.admin-bar button,.admin #controls button,.admin #preview-tools,.admin .create-games,.admin .build-actions,.admin .catalog-total,.admin .selection,.lookup {
+  display:flex;align-items:center;gap:6px;
 }
-.admin-bar a {color:white;text-decoration:none;white-space:nowrap}
-.admin-bar a:first-child {margin-right:auto}
-.admin-bar button {display:flex;align-items:center;gap:8px;background:#ffffff14;color:white;border-color:#ffffff60}
-.admin-bar button:hover:enabled {background:#ffffff26;border-color:#fff}
-.admin #quick {width:clamp(155px,24vw,360px);background:#06164b59}
-#quick kbd {margin-left:auto;font:12px Consolas,monospace;background:#ffffff21;border:1px solid #ffffff33;padding:2px 6px;border-radius:4px}
-.dashboard {max-width:1524px;padding:22px;margin:auto;display:grid;grid-template-columns:215px minmax(0,1fr);gap:22px}
+.admin-bar {gap:12px;padding:4px 2px;font-size:13px}
+.admin-bar button {min-height:28px;padding:3px 8px}
+.admin-bar a {white-space:nowrap}
+.admin #quick {margin-right:auto}
+#quick kbd {font:12px Consolas,monospace;padding:0 4px;border:1px solid #888;background:#eee;color:#222}
 .admin #controls {
-  display:flex;flex-flow:column;align-items:stretch;gap:4px;position:sticky;top:16px;align-self:start;
-  background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 6px #15205908;padding:10px;
+  position:sticky;z-index:31;top:0;display:grid;grid-template-columns:repeat(9,auto);
+  align-items:stretch;gap:3px;padding:3px;background:silver;border:2px outset white;
 }
 .admin #controls button {
-  display:flex;align-items:center;text-align:left;gap:11px;min-height:43px;background:none;
-  border:0;color:#34476a;font-size:14px;padding:10px 12px;
+  justify-content:center;gap:4px;padding:4px;min-height:33px;
+  background:var(--gold);color:navy;border:2px outset #ffe6a1;
 }
-.admin #controls button[aria-pressed=true] {background:#204bd0;color:white}
-.admin #controls button:not([aria-pressed=true]):hover {background:#edf3ff;color:#1345c0}
-.admin #controls #jump-queue {margin-top:12px;box-shadow:0 -9px 0 -8px var(--line)}
-#controls button span {margin-left:auto}
-#controls #pending,.admin #queue-count {font-size:13px;background:#e6edfc;color:#21418c;border-radius:6px;padding:2px 8px}
-#controls .queued #pending,.admin #publish-queue:has(li) #queue-count {background:#ffdb68;color:#573b01}
-.admin #preview-tools {
-  display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px;
-  border:0;background:#eff3fc;position:static;margin:0 0 12px;padding:0;
-}
-.admin #preview-tools:has(#screen:not([hidden])) {position:sticky;top:0;padding-block:6px;box-shadow:0 6px 8px #132b6812}
-#page-title {margin-right:auto}
+.admin #controls button:hover {background:#ff0;color:#a00}
+.admin #controls button[aria-pressed=true] {background:#000080;color:white;border-style:inset;border-color:#bbc4e6}
+.admin #controls button[id^=jump] {background:#d4d0c8;border-color:#eee;color:#111}
+.admin #controls button[id^=jump]:hover {background:#fffad5}
+.admin #controls #jump-tasks[aria-expanded=true] {border-style:inset;background:#fffad5}
+.admin #queue-count,#controls #pending {padding:1px 6px;color:#8aff00;background:black;border:2px inset white;font:bold 14px monospace}
+#controls .queued #pending,.admin #publish-queue:has(li) #queue-count {color:#ff0}
+.admin #preview-tools {position:static;flex-wrap:wrap;background:#ddd;margin:5px 0;padding:4px 7px;gap:5px 10px}
+.admin #page-title {margin-right:auto;font:bold italic 20px "Comic Sans MS",Arial,sans-serif}
 .admin #preview-tools label {margin:0}
 .admin #preview-status:empty,.admin #notice:empty,.admin #queue-storage:empty {display:none}
 .admin #preview-status {flex-basis:100%}
-.admin #screen {width:100%;margin:0 auto;border-radius:8px;overflow:hidden}
+.admin #screen {width:100%;margin:0 auto;border:2px inset white}
 .admin #screen.mobile {width:390px}
-.admin #notice:not(:empty),.admin #game-draft,.admin #drafts {padding:12px;background:#fff3cd;color:#6e4106;border-radius:9px}
-.admin #publish-queue,.admin .game-work,.admin #game-picker,.admin #content,.admin #ad-editor,.admin #tasks {
-  padding:18px;background:#fff;border-radius:12px;border:1px solid var(--line);
-  box-shadow:0 3px 6px #15205908;min-width:0;overflow-wrap:anywhere;
-}
-.admin #publish-queue {padding:10px 15px;margin:0 0 12px;scroll-margin-top:16px}
-.admin #queue-status {flex:1 1 200px;margin:0 5px;font-size:13px;font-weight:400;color:var(--muted)}
-.admin #queue-status.error {color:#a51726}
+.admin:has(#screen:not([hidden])) #controls {position:static}
+.admin #preview-tools:has(#screen:not([hidden])) {position:sticky;top:0}
+.admin :is(#publish-queue,#tasks,form,.game-work) {scroll-margin-top:52px}
+.admin:has(#screen:not([hidden])) :is(#publish-queue,#tasks,form,.game-work) {scroll-margin-top:calc(44vh + 115px)}
+.admin #game-draft,.admin #drafts {padding:7px;background:#fff9c1;color:#600;margin:5px 0}
+.admin #publish-queue {padding:6px 8px;margin:5px 0;background:#eef5ff}
+.admin #queue-title {padding:2px 5px;color:navy}
+.admin #queue-title:disabled {background:transparent;border-color:transparent}
+.admin #queue-title[aria-expanded=true]::after {content:" ▾"}
+.admin #queue-title[aria-expanded=false]::after {content:" ▸"}
+.admin #queue-status {flex:1 1 200px;margin:0 3px;font-size:13px;font-weight:normal}
 .admin #queue-storage {font-size:12px}
-.admin #publish-all {order:1}
-.admin #publish-all:disabled {background:#f1f4fa;color:#66738c;border-color:#dfE6f2}
-.admin #publish-queue:has(#queue-list:empty)>small,.admin #queue-list:empty {display:none}
-.admin #queue-list {margin:10px 0;max-height:235px}
-.admin #queue-list li {border-color:var(--line)}
-.admin #tasks {padding:9px 14px;margin:0 0 14px}
-.admin #tasks summary {color:#264bb4;font-size:14px}
+.admin #publish-all {order:1;min-height:32px}
+.admin #publish-queue:has(#queue-title[aria-expanded=false]) :is(ol,small),
+.admin #publish-queue:has(#queue-list:empty)>small,.admin #queue-list:empty,
+.admin #tasks:not([open]) {display:none}
+.admin #queue-list {max-height:235px}
+.admin #tasks {margin:6px 0}
 .admin #task-form {margin-block:8px}
 .admin #task-list>div {flex-wrap:wrap}
 .admin #task-list label {flex-basis:120px}
 
 /* Каталог и редакторы */
-.game-layout {display:grid;grid-template-columns:clamp(300px,25vw,360px) minmax(0,1fr);gap:16px;align-items:start}
-.admin #game-picker {padding:13px;position:sticky;top:12px}
-.admin .create-games,.admin .build-actions,.admin .catalog-total,.admin .selection {display:flex;gap:8px;align-items:center}
-.admin .create-games button {flex:1}
-.admin #new-vr {background:#f2edff;color:#53319a;border:1px solid #c5b6ee}
-.admin #new-vr:hover {background:#e6deff}
-.admin #game-browser {margin:12px 0 0}
-.admin #game-browser summary {padding:4px 0}
-.admin #game-browser .ad-line {margin-top:10px}
-.admin #game-browser label {font-size:12px;flex:1}
-.admin #game-browser select {padding-inline:5px;font-size:13px}
-.admin .catalog-total {justify-content:space-between;min-height:38px}
-.admin #clear-search {font-size:12px;min-height:28px;padding:4px 8px}
-.admin #game-list {display:grid;grid-template-columns:1fr;gap:5px;margin:0;max-height:max(235px,calc(100dvh - 295px));overscroll-behavior:contain}
-.admin #game-list button {
-  display:flex;align-items:center;gap:10px;margin:0;padding:8px;
-  font-size:14px;color:#20345a;background:white;border:1px solid transparent;
+.game-layout {display:grid;grid-template-columns:30% minmax(0,1fr);gap:6px;align-items:start}
+.admin .game-work,.admin #content,.admin #ad-editor,.admin #game-picker {
+  padding:12px;background:#eee;border:2px inset white;min-width:0;overflow-wrap:anywhere;
 }
-.admin #game-list button:hover {background:#f2f7ff}
-.admin #game-list button[aria-pressed=true] {background:#e8f0ff;color:#103bb4;border:1px solid #749bfe}
-.admin #game-list img {width:50px;height:42px;border-radius:5px;object-fit:cover;flex:none}
-.admin #game-list small {color:var(--muted);margin:3px 0 0;font:12px/1.35 "Segoe UI",Arial,sans-serif}
-.admin #game-list .queued::after {content:"";margin-left:auto;flex:none;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#f39d00;box-shadow:0 0 0 1px #f39d00}
-.admin #game-cover {width:86px;height:68px;border:0;border-radius:7px}
-.admin .selection {gap:13px}
+.admin #game-picker {padding:6px;background:#ddd;position:sticky;top:48px}
+.admin:has(#screen:not([hidden])) #game-picker {position:static}
+.admin .create-games button {flex:1}
+.admin #game-browser {margin:6px 0 0;background:#eef5ff}
+.admin #game-browser summary {background:var(--bar);font-size:15px}
+.admin #game-browser .ad-line {margin-top:8px}
+.admin #game-browser label {font-size:12px;flex:1}
+.admin #game-browser select {padding-inline:3px;font-size:13px}
+.admin .catalog-total {justify-content:space-between;min-height:34px}
+.admin #clear-search {font-size:12px;min-height:26px;padding:3px 6px}
+.admin #game-list {
+  grid-template-columns:1fr;gap:1px;margin:0;max-height:max(215px,calc(100dvh - 292px));
+  border:2px inset white;background:white;overscroll-behavior:contain;
+}
+.admin #game-list button {
+  display:flex;align-items:center;gap:8px;margin:0;padding:6px;
+  font-size:13px;color:navy;background:white;border:1px solid transparent;border-bottom-color:#c4d0df;
+}
+.admin #game-list button:hover {background:#fffbc4}
+.admin #game-list button[aria-pressed=true] {background:navy;color:white;border:1px dotted white}
+.admin #game-list img {width:50px;height:42px;object-fit:cover;flex:none;border:1px solid #999}
+.admin #game-list small {margin:3px 0 0;font:12px/1.35 Tahoma,Arial,sans-serif}
+.admin #game-list .queued span::after {content:"✎ В очереди";font-size:11px;color:maroon;background:#ffed7a;padding:1px 3px}
+.admin #game-cover {width:90px;height:72px}
+.admin .selection {gap:12px}
 .admin .selection .ad-line {flex:1;min-width:0}
 .admin .selection label,.admin #card>.ad-line label {flex:1 1 145px;min-width:0}
-.admin #game {font-weight:650;color:#173a9c}
-.admin #primary-hint {display:block;margin:9px 0}
+.admin #game {font-weight:bold;color:navy}
+.admin #primary-hint {display:block;margin:8px 0}
 .admin .build-actions {flex-wrap:wrap}
-.admin #game-nav {gap:3px;background:#edf2fb;border:none;border-radius:9px;padding:4px;margin:17px 0}
-.admin #game-nav button {flex:1 1 auto;background:none;border:none;color:#405378}
-.admin #game-nav button[aria-pressed=true] {background:white;color:#1546c8;box-shadow:0 1px 5px #17285d24}
-.admin #game-nav button:hover {color:#1546c8}
+.admin #game-nav {gap:4px}
+.admin #game-nav button {flex:1 1 auto}
 .admin #game-devices label {display:inline-block;margin:5px 16px 5px 0}
-.admin #game-review,.admin .preview,.admin #slot-info {background:#eef5ff;border:1px solid #d9e4ff;border-radius:7px;color:#243e78}
 .admin .preview {overflow-wrap:anywhere}
-.admin #game-review.review-warning {border-color:#ffcf6a;background:#fff6d4}
-.admin .format-tools {background:#f2f5fd;border:1px solid var(--line);border-radius:6px}
-.admin .format-tools button {border:1px solid #d1dbee;font-family:inherit}
 .admin .format-field:not(.editing) .format-tools,.admin .format-field:not(.editing) .preview {display:none}
-.admin .length {float:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
-.admin .length.full {color:#ae2718}
-.admin #tasks:not([open]) {display:none}
-.admin #queue-title {font-size:15px;color:var(--ink);padding:4px;border:0;background:none}
-.admin #queue-title:enabled:hover {background:#edf3ff}
-.admin #queue-title[aria-expanded=true]::after {content:" ▾"}
-.admin #queue-title[aria-expanded=false]::after {content:" ▸"}
-.admin #publish-queue:has(#queue-title[aria-expanded=false]) :is(ol,small) {display:none}
-.admin #jump-tasks[aria-expanded=true] {background:#edf3ff;color:#1345c0}
-.admin #game-list button.queued span::after {content:"В очереди";font-size:11px}
-.admin #game-list button.queued::after {align-self:center}
-.admin .settings-grid {gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
-.admin .settings-grid label {padding:10px;background:#f6f8fe;border:1px solid var(--line);border-radius:7px}
-.admin .ad-line label,.admin .format-field {min-width:0}
-.admin #music fieldset,.admin .genre-row {background:#f7f9ff;padding:12px;border-radius:9px;margin:12px 0}
+.admin .length {float:right;font:12px monospace;color:#30385a}
+.admin .length.full {color:#a00}
+.admin .settings-grid {grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
 .admin .genre-row details {margin:0}
-.admin .genre-row details summary {font-size:13px;padding:5px 0;color:#254aaf}
-.admin .publish-actions {border-color:var(--line)}
-.admin .ad-heading {border-radius:7px;background:#2348aa;margin-bottom:7px}
-.admin #ad-places {border:none;border-radius:8px;padding:6px}
-.admin #ad-places button[aria-pressed=false] {border:1px solid var(--line);background:white}
-.admin #ad-places button[aria-pressed=true] small {color:white}
-.admin #ads .creative {border-radius:8px;border-color:var(--line)}
-.admin #ads .creative>div label {overflow-wrap:anywhere}
-.admin #version-list button {border:1px solid var(--line)}
-.admin #version-list button[aria-pressed=true] {border-style:solid}
-.admin:has(#screen:not([hidden])) :is(#game-picker,#controls) {position:static}
-.admin:has(#screen:not([hidden])) :is(#publish-queue,#tasks,form,.game-work) {scroll-margin-top:calc(44vh + 110px)}
+.admin .genre-row details summary {color:white}
+.admin .ad-heading {margin-bottom:7px}
 
 /* Быстрый переход */
-#finder {width:min(580px,94vw);margin:10vh auto auto;padding:14px;background:#fff;color:var(--ink);border:0;border-radius:14px;box-shadow:0 25px 100px #06143555}
-#finder::backdrop {background:#0a174888}
-.lookup {display:flex;gap:8px;align-items:center}
+#finder {width:min(580px,94vw);margin:10vh auto auto;padding:4px;background:silver;color:#111;border:3px outset #eee;box-shadow:4px 4px black}
+#finder::backdrop {background:#01052999}
+.lookup {margin:5px}
 .admin #query {margin:0;font-size:16px}
-#matches {margin:12px 0;max-height:52dvh;overflow:auto}
-#matches button {display:flex;align-items:center;width:100%;gap:10px;margin:2px 0;background:white;text-align:left;min-height:42px;border:0;color:var(--ink)}
-#matches button:hover,#matches button.selected {background:#e6efff;color:#113fc6}
-#matches small {width:94px;flex:none;color:#506184}
+#matches {margin:6px 0;max-height:52dvh;overflow:auto;background:white;border:2px inset #eee}
+#matches button {display:flex;align-items:center;width:100%;gap:10px;background:white;text-align:left;min-height:38px;border:0;color:#111}
+#matches button:hover,#matches button.selected {background:navy;color:white}
+#matches small {width:94px;flex:none;font-weight:normal}
+#finder>small {display:block;padding:2px 5px;border:2px inset #eee}
 
-@media(max-width:1190px) {
-  .dashboard {display:block;padding:15px}
-  .admin #controls {position:static;display:flex;flex-flow:row wrap;gap:4px;padding:7px;margin-bottom:16px}
-  .admin #controls button {flex:auto;justify-content:center;gap:6px;font-size:13px;min-height:38px;padding:7px}
-  .admin #controls #jump-queue {margin-top:0;box-shadow:none}
-  #controls button span {margin-left:0}
-}
-@media(min-width:741px) and (max-width:1110px) {
-  .admin #controls {display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1160px) {
+  .admin #controls svg {display:none}
+  .admin #controls button {font-size:12px}
 }
 @media(max-width:960px) {
+  .admin #controls {grid-template-columns:repeat(3,minmax(0,1fr));position:static}
+  .admin #controls button {min-height:36px}
   .game-layout {display:block}
-  .admin #game-picker {position:static;margin-bottom:12px}
-  .admin .game-work {scroll-margin-top:10px}
-  .admin #game-list {grid-template-columns:repeat(2,minmax(0,1fr));max-height:205px}
-  .admin .login-fields {padding:26px}
+  .admin #game-picker {position:static;margin-bottom:6px}
+  .admin #game-list {grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px}
+  .admin .login-fields {padding:20px}
+  .admin #game-list button {min-width:0}
 }
 @media(max-width:740px) {
-  body:has(#login:not([hidden])) {padding:12px}
-  .admin #login {max-width:450px;display:block}
-  .admin .login-art {height:112px;background-position:right bottom;background-size:124px auto;background-image:linear-gradient(90deg,#0a104e,transparent 28%),url(../assets/admin-desktop.svg)}
+  body {padding:0}
+  body main.admin {max-width:100%;padding:2px}
+  body:has(#login:not([hidden])) {padding:8px}
+  body main.admin:has(#login:not([hidden])) {width:min(450px,100%)}
+  .admin #login {display:block}
+  .admin .login-art {margin:3px 0;height:109px;background-position:right bottom;background-size:124px auto;background-image:linear-gradient(90deg,#0a104e,transparent 28%),url(../assets/admin-desktop.svg)}
   .admin .login-art .wordmark {left:4%;right:auto;bottom:34%;font-size:9cqw;letter-spacing:-.65cqw}
-  .admin .login-fields {padding:20px}
-  .login-fields h1 {font-size:25px;margin-top:12px}
-  .login-fields p {margin-bottom:10px}
-  .admin-bar {padding:10px;gap:10px;flex-wrap:wrap;font-size:12px}
-  .admin-bar .wordmark {font-size:21px}
-  .admin-bar button {padding:5px;gap:4px}
-  .admin #quick {width:auto}
-  .admin kbd,.admin-bar #logout svg {display:none}
-  .dashboard {padding:10px}
-  .admin #controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;margin-bottom:12px}
-  .admin #controls button {padding:5px 2px;font-size:12px;gap:3px;text-align:center}
-  .admin #controls svg {display:none}
-  .admin #page-title {font-size:20px}
-  .admin #preview-tools {gap:6px}
+  .admin .login-fields {padding:14px}
+  .login-fields h1 {font-size:22px;margin-top:10px}
+  .admin .win.app-title {font-size:12px}
+  .admin-bar {gap:5px;font-size:12px}
+  .admin-bar button {padding:5px;gap:3px;min-height:34px}
+  .admin-bar a:first-child,.admin kbd,.admin-bar #logout svg {display:none}
+  .admin #controls {gap:2px;padding:2px}
+  .admin #controls button {padding:4px 1px;gap:3px;min-height:38px}
+  .admin #page-title {font-size:17px;flex-basis:100%}
+  .admin #preview-tools {gap:5px}
   .admin #preview-tools label {font-size:12px}
-  .admin #preview-toggle {padding:6px;font-size:12px}
-  .admin #screen iframe {height:32dvh}
-  .admin #publish-queue,.admin .game-work,.admin #game-picker,.admin #content,.admin #ad-editor,.admin #tasks {padding:10px}
+  .admin #screen iframe {height:30dvh}
+  .admin #publish-queue,.admin .game-work,.admin #content,.admin #ad-editor,.admin #tasks {padding:7px}
   .admin #queue-status {flex-basis:100%;order:2;margin:0}
-  .admin #queue-title {font-size:13px;padding:2px}
   .admin #publish-queue:has(#queue-list:empty) #queue-status:not(.error) {display:none}
-  .admin #publish-all {font-size:12px;padding:6px 10px}
-  .admin .ad-layout {display:block}
+  .admin #publish-all {font-size:12px;padding:6px}
+  .admin .ad-layout,.admin #slot-label,.admin #ads .creative>div {display:block}
   .admin #ad-places {display:none}
-  .admin #slot-label {display:block}
-  .admin #ads .creative>div {display:block}
   .admin #game-list {grid-template-columns:1fr;max-height:175px}
   .admin .selection {align-items:start}
-  .admin #game-cover {width:64px;height:54px;margin-top:22px}
-  .admin fieldset,.admin [data-section],.admin .genre-row {padding:8px}
+  .admin #game-cover {width:65px;height:54px;margin-top:22px}
+  .admin fieldset,.admin [data-section],.admin .genre-row {padding:6px}
   .admin #game-nav button {font-size:12px;padding:5px}
-  .admin .ad-line button {min-height:38px}
-  .admin button {min-height:38px}
+  .admin .ad-line button,.admin button {min-height:38px}
   .admin .queue-row span {flex-basis:100%}
-  .admin :is(input,textarea,select) {max-width:100%}
   .admin .build-actions button {flex:auto;padding:6px;font-size:12px}
   .admin .sub-controls input {min-width:90px}
 }
 @media(max-width:380px) {
-  .admin-bar {gap:7px}
-  .admin-bar #quick svg {display:none}
   .admin #controls button {font-size:11px}
   .admin .login-art {height:95px;background-size:108px auto}
-  .admin .login-fields {padding:15px}
-  .admin .login-fields h1 {font-size:22px}
+  .admin .login-fields {padding:10px}
+  .admin #queue-title {font-size:12px;padding-inline:2px}
 }
 @media(max-height:590px) {
   .admin #controls,.admin #game-picker,.admin #preview-tools:has(#screen:not([hidden])) {position:static}

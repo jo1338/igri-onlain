@@ -92,6 +92,10 @@ async function test(browser) {
   }
   // Поиск не должен менять очередь, даже если открывает разные редакторы.
   await p.goto(base+'admin.html');
+  for (const width of [320,375,768,1280]) {
+    await p.setViewportSize({width,height:760});
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Вход '+width);
+  }
   await p.fill('#token','github_pat_mock');
   await p.click('#reveal');
   assert.equal(await p.getAttribute('#token','type'),'text');
