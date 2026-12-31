@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Криминальный Квартал · Igri Onlain</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="shade"></div>
+<section id="menu">
+ <div class="poster">
+  <div class="tag">★ &nbsp; IGRI ONLAIN &nbsp; / &nbsp; ПРЕДСТАВЛЯЕТ</div>
+  <h1>Криминальный<span>Квартал</span></h1>
+  <div class="sub">ПОРТ ЛАЗУРНЫЙ &nbsp; • &nbsp; ЛЕТО 2006</div>
+ </div>
+ <div id="actions">
+  <button id="start" disabled>Загрузка…</button><button id="help">Управление</button>
+ </div>
+ <div id="keys" hidden>
+  <div><b>WASD</b> Ходьба / руль</div><div><b>Мышь</b> Камера</div>
+  <div><b>Shift</b> Бег</div><div><b>С</b> Присесть</div>
+  <div><b>Пробел</b> Прыжок / ручник</div><div><b>F</b> Сесть / выйти</div>
+  <div><b>ЛКМ</b> Удар / огонь</div><div><b>ПКМ</b> Прицел</div>
+  <div><b>1–6 / колесо</b> Оружие</div><div><b>R</b> Перезарядка</div>
+  <div><b>E</b> Купить у автомата</div><div><b>H</b> Гудок</div>
+  <div><b>M</b> Карта</div><div><b>P / Esc</b> Пауза</div>
+  <small>Если курсор свободен, вращай камеру с зажатой правой кнопкой мыши. Стрелки тоже поворачивают камеру.</small>
+ </div>
+ <small id="info">Свободная игра &nbsp; / &nbsp; ПК &nbsp; • &nbsp; v1.0</small>
+</section>
+<section id="hud" hidden>
+ <div id="district"><span id="place"></span><small>ПОРТ ЛАЗУРНЫЙ</small></div>
+ <div id="stats"><div id="weapon"><svg viewBox="0 0 100 46"><path id="icon"/></svg><div><small id="gun"></small><strong id="ammo"></strong></div></div>
+ <div id="life"><span>✚</span><div><i id="hp"></i></div><b id="health"></b></div>
+ <div id="wallet"><span id="stars"></span><b id="money"></b></div></div>
+ <div id="aim"></div><div id="hit">×</div><div id="hurt"></div>
+ <canvas id="radar" width="400" height="400"></canvas>
+ <div id="speed"></div><div id="hint"></div><div id="toast"></div>
+ <div id="shortcuts"><b>F</b> Машина &nbsp; <b>1–6</b> Оружие &nbsp; <b>M</b> Карта &nbsp; <b>P</b> Пауза</div>
+</section>
+<section id="atlas" hidden><h2>Порт Лазурный</h2><canvas id="map" width="740" height="740"></canvas>
+<div><b>◆</b> Монеты &nbsp; ₽ Автомат &nbsp; <em>✚</em> Здоровье &nbsp; ● Машины &nbsp; <strong>▲</strong> Полиция</div><button id="closemap">M · Назад</button></section>
+<script src="three.min.js"></script>
+<script src="city.js"></script>
+<script src="actors.js"></script>
+<script src="game.js"></script>
+</body></html>

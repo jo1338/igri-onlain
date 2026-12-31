@@ -255,5 +255,43 @@
     ],
     "createdOn": "2026-12-30",
     "updatedOn": "2026-12-30"
+  },
+  {
+    "id": "kvartal",
+    "title": "Криминальный Квартал",
+    "genre": "Экшен",
+    "description": "Порт Лазурный, лето 2006-го. Гоняй по набережной, прыгай с трамплинов и уходи от погони. Свободная 3D-песочница без заданий. WASD — движение, F — машина, 1–6 — оружие, M — карта.",
+    "versions": [
+      {
+        "name": "v1",
+        "file": "games/kvartal/v1/index.html",
+        "caption": ""
+      }
+    ],
+    "cover": "covers/kvartal.svg",
+    "isNew": true,
+    "folder": "kvartal",
+    "defaultFile": "games/kvartal/v1/index.html",
+    "devices": [
+      "pc"
+    ],
+    "adult": false,
+    "genres": [
+      {
+        "name": "Экшен",
+        "subgenres": [
+          "Открытый мир",
+          "Песочница"
+        ]
+      },
+      {
+        "name": "Шутер",
+        "subgenres": [
+          "От третьего лица"
+        ]
+      }
+    ],
+    "createdOn": "2026-12-31",
+    "updatedOn": "2026-12-31"
   }
 ]

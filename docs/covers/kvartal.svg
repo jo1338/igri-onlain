@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 192" width="240" height="192">
+<title>Криминальный Квартал</title>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#33135d"/><stop offset=".39" stop-color="#fa5273"/><stop offset=".72" stop-color="#ffbe52"/></linearGradient>
+ <linearGradient id="car" x2=".3" y2="1"><stop stop-color="#ff936b"/><stop offset=".46" stop-color="#ff3049"/><stop offset="1" stop-color="#8c1751"/></linearGradient>
+ <path id="p" d="M-7 92 0 0 3 0 1 92 M1 0Q-19-15-30 7L-11 1Q-25 9-19 23L1 2 14 23Q19 11 8 3L30 11Q29-6 7-3Q17-12 25-10Q8-20 0-4Q-9-23-22-14Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h240v192H0z"/>
+<circle cx="149" cy="103" r="46" fill="#fff5a1"/>
+<path stroke="#ff9971" stroke-width="3" d="M101 97h96m-96 9h96m-96 10h96"/>
+<path fill="#8b3165" d="M0 80h32v30h21V91h16v15h8V95h12v12h25v8h45V86h21v23h12V78h16v34h32v65H0z"/>
+<g fill="#231436">
+ <use href="#p" transform="translate(19 70) rotate(-10)"/><use href="#p" transform="translate(220 59) rotate(11)"/><use href="#p" transform="translate(192 89) scale(.55)"/>
+ <path d="M0 133l240-10v69H0z"/>
+</g>
+<path stroke="#ff8261" stroke-width="2" d="M0 143l52-5m132-2 56-6M0 169l112-20m40 18 88-16"/>
+<g transform="translate(9 1) rotate(-5 120 138)" stroke="#1d122f" stroke-width="4" stroke-linejoin="round">
+ <path fill="#100e23" d="M36 143h23v29H36zM161 145h25v28h-25z"/>
+ <path fill="url(#car)" d="M25 135l12-6 24-29 86-3 26 23 18 8 2 32-159 4z"/>
+ <path fill="#33214f" d="M52 126l13-21 79-2 21 19z"/>
+ <path fill="#de628a" stroke="none" d="M64 120l6-12 64-2z"/>
+ <path fill="#221631" d="M29 136h162v14H32z"/>
+ <path fill="#fff8b5" stroke="none" d="M33 138h44v9H34zM139 138h49v9h-49z"/>
+ <path stroke="#ffad7a" stroke-width="3" d="M39 154h146"/>
+ <path fill="#ffb644" stroke-width="2" d="M93 151h30v10H93z"/>
+</g>
+<g transform="translate(117 35) rotate(-6) skewX(-9)" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="1000" stroke="#1c0d30" stroke-width="6" paint-order="stroke fill" stroke-linejoin="round">
+ <text fill="#fff9df" textLength="207" lengthAdjust="spacingAndGlyphs" font-size="22">КРИМИНАЛЬНЫЙ</text>
+ <text y="36" fill="#ffba40" textLength="202" lengthAdjust="spacingAndGlyphs" font-size="42">КВАРТАЛ</text>
+</g>
+</svg>
