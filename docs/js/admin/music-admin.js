@@ -1,6 +1,28 @@
 'use strict';
 
 const uploadedMusic = new Map();
+const radioEndpoint='https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/';
+const storedMusic=new WeakMap();
+async function uploadMusic(file,ext){
+  if(storedMusic.has(file))return storedMusic.get(file);
+  const types={mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4',wav:'audio/wav'};
+  const result=await fetch(radioEndpoint+'upload',{
+    method:'POST',redirect:'error',body:file,
+    headers:{'Content-Type':types[ext],'X-Admin-Token':token}
+  });
+  if(result.status===403)throw Error('Чтобы загрузить музыку, проверьте токен и права администратора.');
+  if(result.status===415)throw Error('Проверьте формат аудиофайла «'+file.name+'».');
+  if(!result.ok)throw Error('Не удалось сохранить трек «'+file.name+'» в Supabase. Повторите отправку.');
+  const {id}=await result.json();
+  if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(mp3|ogg|m4a|wav)$/.test(id) || !id.endsWith('.'+ext)){
+    throw Error('Хранилище вернуло неверный адрес трека.');
+  }
+  const src=radioEndpoint+id;
+  storedMusic.set(file,src);
+  uploadedMusic.set(src,file);
+  return src;
+}
+
 function musicRow(item={}) {
   const row=document.createElement('fieldset');
   row.original=item;
@@ -19,6 +41,8 @@ function musicRow(item={}) {
   path.type='hidden';
   path.value=item.src || '';
   const audio=document.createElement('audio');
+  audio.crossOrigin='anonymous';
+  audio.setAttribute('controlslist','nodownload');
   audio.controls=true;
   audio.preload='none';
   row.append(path);
@@ -45,7 +69,7 @@ function musicRow(item={}) {
   return row;
 }
 
-async function readMusic(tree,preview){
+async function readMusic(preview){
   const tracks=[];
   const pending=[];
   const rows=[...field('music').children];
@@ -64,16 +88,12 @@ async function readMusic(tree,preview){
       refreshList('music',i);
       throw Error('Трек №'+(i+1)+'. '+issue);
     }
-    if(file){
-      src=preview?previewURL(file):'music/'+newPortalId()+'.'+ext;
-      if(!preview)pending.push({file,src});
-    }
+    if(file && preview)src=previewURL(file);
     const copyright=row.querySelector('.copyright').value.trim().replace(/^(?:©\s*)+/,'');
-    tracks.push({title,section,src,...(copyright?{copyright}:{})});
+    const track={title,section,src,...(copyright?{copyright}:{})};
+    tracks.push(track);
+    if(file && !preview)pending.push({file,ext,track});
   }
-  for(const {file,src} of pending){
-    tree.push(await upload(file,src));
-    uploadedMusic.set(src,file);
-  }
+  for(const {file,ext,track} of pending)track.src=await uploadMusic(file,ext);
   return tracks;
 }

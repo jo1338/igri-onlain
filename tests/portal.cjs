@@ -17,9 +17,9 @@ chess.alert = {id:'test',text:'Тестовая версия',at:'2026-01-01T00:
 content.daily = chess.id;
 content.design.SHOW.popup = false;
 content.music = [
-  {section:'Модем',title:'Первый',copyright:'IgriOnlain',src:'music/signal.mp3'},
-  {section:'Модем',title:'Второй',src:'music/night.mp3'},
-  ...[1,2,3,4].map(i=>({section:'Тест',title:'Трек '+i,src:'music/signal.mp3?track='+i}))
+  {section:'Модем',title:'Первый',copyright:'IgriOnlain',src:'https://test.supabase.co/functions/v1/radio-stream/first.wav'},
+  {section:'Модем',title:'Второй',src:'https://test.supabase.co/functions/v1/radio-stream/second.wav'},
+  ...[1,2,3,4].map(i=>({section:'Тест',title:'Трек '+i,src:'https://test.supabase.co/functions/v1/radio-stream/first.wav?track='+i}))
 ];
 content.gallery = [{kind:'photo',title:'Доска',src:chess.cover},
   {kind:'screen',title:'Арена',src:catalog.find(g=>g.id==='arena').cover}];
@@ -32,6 +32,15 @@ async function run(browser) {
   await ctx.route('**/*',async route=>{
     const req = route.request(), url = new URL(req.url());
     if(url.pathname.endsWith('/frame-sync')) return route.fulfill({json:{owned:false}});
+    if (url.pathname.startsWith('/functions/v1/radio-stream/')) {
+      const bytes=require('./audio-fixture.cjs');
+      const headers={'Access-Control-Allow-Origin':new URL(base).origin,'Accept-Ranges':'bytes'};
+      const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers().range || '');
+      if(!range)return route.fulfill({contentType:'audio/wav',body:bytes,headers});
+      const from=Number(range[1]),to=Math.min(Number(range[2] || bytes.length-1),bytes.length-1);
+      headers['Content-Range']='bytes '+from+'-'+to+'/'+bytes.length;
+      return route.fulfill({status:206,contentType:'audio/wav',body:bytes.subarray(from,to+1),headers});
+    }
     if (url.hostname.endsWith('.supabase.co')) {
       const body = req.postDataJSON() || {};
       if (body.action==='plays' && body.game) plays.push(body.game);
@@ -51,12 +60,6 @@ async function run(browser) {
     if (!file.startsWith(root+path.sep) || !fs.existsSync(file)) {
       errors.push(name);
       return route.fulfill({status:404,body:''});
-    }
-    const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers().range || '');
-    if(range && name.endsWith('.mp3')){
-      const bytes=fs.readFileSync(file),from=Number(range[1]),to=Number(range[2] || bytes.length-1);
-      return route.fulfill({status:206,contentType:'audio/mpeg',body:bytes.subarray(from,to+1),
-        headers:{'Accept-Ranges':'bytes','Content-Range':'bytes '+from+'-'+to+'/'+bytes.length}});
     }
     return route.fulfill({path:file});
   });
@@ -231,7 +234,7 @@ async function checkDesktop(page) {
   const frame=page.frameLocator('#radio-viewport iframe');
   await frame.locator('#album-search').waitFor();
   await page.waitForFunction(()=>document.getElementById('radio-audio').currentTime>0 &&
-    document.getElementById('radio-audio').currentSrc.endsWith('signal.mp3'),null,{timeout:10000});
+    document.getElementById('radio-audio').currentSrc.endsWith('first.wav'),null,{timeout:10000});
   const playing=()=>page.evaluate(()=>{
     const p=document.getElementById('radio-audio');
     return p.paused?-1:p.currentTime;
@@ -274,7 +277,7 @@ async function checkDesktop(page) {
   assert.equal(await page.locator('#radio-audio').evaluate(a=>a.loop),false);
   await page.waitForFunction(()=>document.getElementById('radio-audio').readyState>=3);
   await page.locator('#radio-audio').evaluate(a=>{a.currentTime=a.duration-.25});
-  await page.waitForFunction(()=>document.getElementById('radio-track').value.endsWith('signal.mp3'));
+  await page.waitForFunction(()=>document.getElementById('radio-track').value.endsWith('first.wav'));
   await page.click('#music-shuffle');
   await page.click('#music-next');
   assert.equal(await page.inputValue('#radio-track'),content.music[1].src);
@@ -352,7 +355,7 @@ async function checkResume(page,frame) {
   assert.ok(await audio.evaluate(a=>a.currentTime>=12 && a.currentTime<16));
   await page.click('#menu a[href="gallery.html"]');
   await frame.locator('#album-search').waitFor();
-  assert.ok(await audio.evaluate(a=>a.currentSrc.endsWith('night.mp3') && !a.paused));
+  assert.ok(await audio.evaluate(a=>a.currentSrc.endsWith('second.wav') && !a.paused));
   await page.reload({waitUntil:'commit'});
   await frame.locator('#album-search').waitFor();
   await waitForDial(page);

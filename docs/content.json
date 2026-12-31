@@ -2,16 +2,22 @@
   "gallery": [],
   "music": [
     {
-      "title": "Сигнал 56K",
+      "title": "Ночной чат (длинная версия)",
       "section": "Модем",
       "copyright": "IgriOnlain",
-      "src": "music/signal.mp3"
+      "src": "https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/3235de73-ddf6-42ae-af4e-797998fc65ad.mp3"
     },
     {
-      "title": "Ночной чат",
+      "title": "Синий час",
       "section": "Модем",
       "copyright": "IgriOnlain",
-      "src": "music/night.mp3"
+      "src": "https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/015ef0bb-327d-465c-957b-73d97ba16ef3.mp3"
+    },
+    {
+      "title": "Эхо линии",
+      "section": "Модем",
+      "copyright": "IgriOnlain",
+      "src": "https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/a8873218-4d99-45dd-97bb-3dd006dcf1fb.mp3"
     }
   ],
   "ticker": "**ВНИМАНИЕ!** Новые игры каждую неделю!!! Заходи чаще!!! Скачай бесплатно антивирус!!! Расскажи друзьям про IgriOnlain!!! Вы 1000000-й посетитель!!!",

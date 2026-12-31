@@ -62,6 +62,14 @@ async function test(browser) {
   await ctx.route('**/*',route=>{
     const url = new URL(route.request().url());
     if (url.href.startsWith(repo)) return github(route,url.pathname.slice(new URL(repo).pathname.length));
+    if(url.pathname==='/functions/v1/radio-stream/upload'){
+      const req=route.request();
+      assert.equal(req.method(),'POST');
+      assert.equal(req.headers()['x-admin-token'],'github_pat_mock');
+      assert.equal(req.headers()['content-type'],'audio/wav');
+      assert.deepEqual(req.postDataBuffer(),require('./audio-fixture.cjs'));
+      return route.fulfill({json:{id:'12345678-1234-4321-8765-123456789abc.wav'}});
+    }
     if (url.hostname.endsWith('.supabase.co')) return route.fulfill({json:{items:[],revision:1}});
     if (!url.href.startsWith(base)) return route.abort();
     const file=path.resolve(root,decodeURIComponent(url.pathname.slice('/igri-onlain/'.length)));
@@ -371,7 +379,7 @@ async function test(browser) {
   await p.click('#showMusic');
   await p.click('#addMusic');
   const track='#music fieldset:not([hidden])';
-  await p.setInputFiles(track+' input[type=file]',path.join(root,'music/signal.mp3'));
+  await p.setInputFiles(track+' input[type=file]',{name:'test.wav',mimeType:'audio/wav',buffer:require('./audio-fixture.cjs')});
   await p.fill(track+' input:first-of-type >> nth=0','Проверка музыки');
   await p.fill(track+' .station','Тестовое радио');
   await p.fill(track+' .copyright','© Студия');
@@ -379,14 +387,15 @@ async function test(browser) {
   await reopen();
   await p.click('#showMusic');
   assert.equal(await p.inputValue(track+' .station'),'Тестовое радио');
-  assert.equal(await p.locator(track+' input[type=file]').evaluate(el=>el.files[0].name),'signal.mp3');
+  assert.equal(await p.locator(track+' input[type=file]').evaluate(el=>el.files[0].name),'test.wav');
   await send();
   await count(0);
   const song=snapshot(15,'content').music[0];
   assert.equal(song.title,'Проверка музыки');
   assert.equal(song.section,'Тестовое радио');
   assert.equal(song.copyright,'Студия');
-  assert.ok(commits[15].tree.some(t=>t.path==='docs/'+song.src && t.sha==='blob'));
+  assert.deepEqual(commits[15].tree.map(t=>t.path),['docs/content.json']);
+  assert.equal(song.src,'https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/12345678-1234-4321-8765-123456789abc.wav');
   assert.deepEqual(errors,[]);
   console.log('OK: очередь, версии, жанры, отмена, разделы, реклама, повтор после ошибки');
 }

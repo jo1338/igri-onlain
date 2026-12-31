@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; frame-src 'self'; media-src 'self' blob:; connect-src https://api.github.com https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/portal-data https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/itch-player; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; frame-src 'self'; media-src 'self' blob: https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/; connect-src https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/radio-stream/ https://api.github.com https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/portal-data https://twyoyabozqfkqbwzfjzx.supabase.co/functions/v1/itch-player; base-uri 'none'; form-action 'none'">
 <title>Управление играми • Igri Onlain</title>
 <script src="js/site/radio-pages.js?v=165"></script>
 <link rel="stylesheet" href="css/style.css?v=156">
@@ -79,7 +79,7 @@
 </fieldset>
 <fieldset data-section="music" data-title="Музыка" hidden disabled>
 <div class="ad-line"><label>Трек<select id="music-pick"></select></label><button type="button" id="addMusic">+ Добавить трек</button></div>
-<small>MP3, WAV, M4A и OGG до 20 МБ. Для своего раздела впишите его название. Публикуйте музыку, которую вам разрешено распространять. Удаление из плейлиста сохраняет файл в репозитории.</small>
+<small>MP3, WAV, M4A и OGG до 20 МБ. Для своего раздела впишите его название. Публикуйте музыку, которую вам разрешено распространять. При публикации аудио загружается в закрытое хранилище Supabase. Для проверки прав туда передаётся токен GitHub. Удаление из плейлиста оставляет файл в хранилище.</small>
 <datalist id="music-sections"></datalist>
 <div id="music"></div>
 </fieldset>
@@ -279,8 +279,8 @@
 <script src="js/shared/config.js?v=166"></script>
 <script src="js/shared/portal.js?v=156"></script>
 <script src="js/admin/game-template.js?v=3"></script>
-<script src="js/admin/music-admin.js?v=165"></script>
-<script src="js/admin/admin.js?v=169"></script>
+<script src="js/admin/music-admin.js?v=170"></script>
+<script src="js/admin/admin.js?v=170"></script>
 <script src="js/admin/manage.js?v=168"></script>
 <script src="js/admin/game-draft.js?v=156"></script>
 <script src="js/admin/queue-store.js?v=165"></script>

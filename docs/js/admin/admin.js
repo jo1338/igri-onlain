@@ -1547,7 +1547,7 @@ async function saveContent(preview=false) {
       for (const id of Object.keys(labels)) next.headings[id] = field('heading-'+id).value.trim();
       break;
     case 'gallery': next.gallery = await readGallery(tree,pendingImages); break;
-    case 'music': next.music = await readMusic(tree,preview); break;
+    case 'music': next.music = await readMusic(preview); break;
     case 'news': next.news = await readArticles(tree,pendingImages); break;
     default:
       next.design ||= {};
