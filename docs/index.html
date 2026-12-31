@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css?v=155">
 <link rel="stylesheet" href="css/dialup.css?v=161">
-<link rel="stylesheet" href="css/prikoly.css?v=161">
+<link rel="stylesheet" href="css/prikoly.css?v=163">
 </head>
 <body class="portal-home">
 <canvas id="skyline" aria-hidden="true"></canvas>
@@ -241,9 +241,20 @@
           <select id="radio-section" aria-label="Раздел радио"></select>
           <select id="radio-track" aria-label="Название трека"></select>
           <output id="radio-state"></output>
-          <div class="transport"><button type="button" id="music-prev" aria-label="Предыдущий трек">◀◀</button><button id="music-play" type="button">► Слушать</button><button type="button" id="music-next" aria-label="Следующий трек">▶▶</button></div>
+          <div id="radio-controls">
+            <div class="transport">
+              <button type="button" id="music-prev" aria-label="Предыдущий трек">◀◀</button>
+              <button id="music-play" type="button">► Слушать</button>
+              <button type="button" id="music-next" aria-label="Следующий трек">▶▶</button>
+              <button type="button" id="hang" aria-label="Стоп" title="Стоп" disabled>■</button>
+            </div>
+          </div>
+          <div class="radio-modes">
+            <button type="button" id="music-shuffle" aria-pressed="false">⇄ Вразброс</button>
+            <button type="button" id="music-repeat" aria-pressed="false">↻ Повтор</button>
+          </div>
           <label>Громкость <input id="radio-volume" type="range" min="0" max="100" value="35"></label>
-          <button id="dial" type="button" aria-pressed="false" title="Проиграть звук модема">► Дозвон</button><button type="button" id="hang" disabled>■ Стоп</button></div>
+          <audio id="radio-audio" preload="none"></audio></div>
         </div>
 
         <div class="box" data-block="top10">
@@ -335,6 +346,13 @@
   <button class="btn" id="btn-top" data-btn="scrollTop">↑ Наверх</button>
   <time id="tray"></time>
 </div>
+<dialog id="radio-page" aria-label="Раздел сайта с радио">
+  <div id="radio-viewport"></div>
+  <div id="radio-strip" class="modem">
+    <a id="radio-return" href="./#radio" title="К плееру на главной">♫ Модем</a>
+    <span id="radio-title"></span>
+  </div>
+</dialog>
 <dialog class="retro-dialog" id="prikoly" aria-labelledby="prikoly-title">
   <div class="win"><button type="button" class="fold" id="prikoly-close" aria-label="Закрыть">X</button><b id="prikoly-title">☺ Приколы</b></div>
   <div class="retro-actions prikoly-tabs">
@@ -437,7 +455,9 @@
 <script src="js/site/seasons.js?v=115"></script>
 
 <script src="js/shared/backdrop.js?v=154"></script>
-<script src="js/site/dialup.js?v=160"></script>
+<script src="js/site/radio-pages.js?v=163"></script>
+<script src="js/site/radio.js?v=163"></script>
+<script src="js/site/dialup.js?v=163"></script>
 <script src="js/site/prikoly.js?v=161"></script>
 <script src="js/site/site.js?v=161"></script>
 </body>

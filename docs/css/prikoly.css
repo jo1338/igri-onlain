@@ -29,7 +29,26 @@
 #radio-state{display:block;font:11px/1.35 monospace;color:#ffdf00;overflow-wrap:anywhere}
 .modem #music-play{font-weight:bold;color:navy}
 .modem #music-play:disabled{color:#555}
-.modem .transport{display:flex;justify-content:center;gap:2px;flex-wrap:wrap}
-.modem .transport button{min-height:26px}
+.modem .transport,.radio-modes{display:flex;justify-content:center;gap:2px}
+.modem .transport button,.modem .radio-modes button{min-height:27px;padding:3px 5px;white-space:nowrap}
+.modem #hang{color:maroon;min-width:24px}
+.modem #hang:disabled{color:#555}
+.radio-modes{margin-top:3px}
+.modem .radio-modes button{flex:1;font-size:11px}
+#radio .modem .radio-modes [aria-pressed=true]{background:#102514;color:#83ff44;border-style:inset}
+body:has(#radio-page[open]){overflow:hidden}
+#radio-page{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;background:#03042a}
+#radio-page[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#radio-page::backdrop{background:#03042a}
+#radio-viewport iframe{display:block;width:100%;height:100%;border:0}
+.portal-home #radio-strip{display:flex;background:silver;align-items:center;gap:5px;padding:3px 5px max(3px,env(safe-area-inset-bottom));border:2px outset white}
+#radio-return{flex:none;font:bold 12px Tahoma,Arial;color:#000080;padding:5px;border:2px outset white}
+#radio-title{flex:1;min-width:0;color:#7fff39;background:black;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border:2px inset #eee;padding:4px;text-align:left;font:12px monospace}
+@media(max-width:540px){
+ .portal-home .modem .transport button,.portal-home .modem .radio-modes button{font-size:11px;padding:3px;min-height:32px}
+ .portal-home #radio-strip{display:grid;grid-template-columns:auto 1fr;gap:2px}
+ #radio-strip .transport{grid-column:1/-1}
+ #radio-strip .transport button{flex:1}
+}
 #taskbar #programs{box-sizing:border-box}
 @media(max-width:540px){.portal-home .mailbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}.portal-home #mail-status:empty{display:none}.portal-home #mail-status:not(:empty){grid-column:1/-1;order:2}}

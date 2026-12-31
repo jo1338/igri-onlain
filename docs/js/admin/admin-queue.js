@@ -391,6 +391,9 @@ const publishQueue = (() => {
   window.addEventListener('beforeunload',event=>{
     if (busy || queueStore.unsaved()) { event.preventDefault(); event.returnValue=''; }
   });
+  document.addEventListener('io-leave',event=>{
+    if (busy || (queueStore.unsaved() && !confirm('Очередь ещё не сохранена. Выйти из админки?'))) event.preventDefault();
+  });
   function forgetGame(game) {
     jobs.delete(gameKey(game));
     draw();
