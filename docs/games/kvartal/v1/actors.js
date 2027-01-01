@@ -193,7 +193,18 @@ function figure(hero=false,cop=false){
    elbow.rotation.x=.87;
   }
  }
- return {root,sh,equip,pose,seated,canopy};
+ function gesture(t,talking,scared){
+  for(const {arm,elbow,s} of limbs){
+   if(scared){
+    arm.rotation.x=1.36+s*.16*sin(t*11);arm.rotation.z=s*.42;elbow.rotation.x=1.43;
+   }else if(s>0&&talking){
+    arm.rotation.x=.57+.23*sin(t*4);arm.rotation.z=.28+.17*cos(t*3);
+    elbow.rotation.x=.95+.31*cos(t*4);
+   }
+  }
+  if(!scared)body.rotation.y=.12*sin(t*2.7);
+ }
+ return {root,sh,equip,pose,seated,canopy,gesture};
 }
 figure.templates=[];
 const cars=[],people=[],stopLight=new T.MeshBasicMaterial({color:0xff653d});

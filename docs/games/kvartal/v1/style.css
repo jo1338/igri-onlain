@@ -99,3 +99,15 @@ svg{width:42%;height:2.4em;fill:#fff4d9}
 #keys{grid-template-columns:1.25fr 1fr;font-size:min(1.33vw,3.25vh);gap:.64em}
 #nav{top:19.5%}
 @media(max-aspect-ratio:5/4){#garage .tools{width:39vw}#keys{font-size:1.49vw}#actions button{font-size:1.82vw}}
+
+#difficulty{margin:0 0 3.3vh .6vw;font-size:min(1.34vw,2.8vh);transform:skew(-5deg)}
+#difficulty small{display:block;letter-spacing:.22em;color:#ffda8f;margin:0 0 .42em .32em}
+#difficulty button{padding:.61em 1.04em;transform:none;border:1px solid #baadc4;background:#221534e6}
+#difficulty button[aria-pressed=true]{background:#f04c68;border-color:#ffbaa7;box-shadow:3px 4px #691f48}
+#difficulty button:hover,#difficulty button:focus-visible{color:#ffda7c;border-color:#ffda7c}
+#levelHint{display:block;font-weight:500;font-size:.93em;margin:.66em .28em 0;color:#ffeecf;text-shadow:1px 1px 2px #170d22}
+#mixer{margin:2.6vh .6vw 0;display:flex;align-items:center;gap:.9em;font-size:min(1.32vw,2.69vh);color:#ffefd3}
+#effects{accent-color:#50f0d4;cursor:pointer;width:13vw}
+#effectValue{color:#55f6d9}
+#risk{margin-top:.6em;float:right;padding:.48em .81em;background:#22162fda;border-left:3px solid #ffc45b;font-size:.78em;transform:skew(-6deg);color:#ffda8f}
+@media(max-height:540px){.poster{margin-bottom:4vh}}

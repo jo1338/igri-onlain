@@ -1,4 +1,5 @@
 'use strict';
+const durability={bike:330,coupe:520,sedan:610,taxi:610,pickup:740,suv:820,patrol:750,heli:920};
 const fleet={
  coupe:  {name:'Купе «Искра»',w:1.02,l:2.28,h:1.49,axle:1.45,power:13,limit:46,grip:10,mass:1},
  sedan:  {name:'Седан «Мираж»',w:1.04,l:2.4,h:1.59,axle:1.52,power:11,limit:40,grip:8.4,mass:1.24},
@@ -152,7 +153,7 @@ function auto(x,z,yaw,color,moving=false,cop=false,kind=null){
  kind=cop?'patrol':kind||pick(['coupe','sedan','pickup','sedan','taxi','suv','bike']);
  const spec=fleet[kind],bike=kind==='bike',root=group(world,x,0,z);
  const c={root,model:group(root),sh:shade(root,spec.w*1.21,spec.l*1.1),kind,bike,spec,cop,moving,yaw,
-  cruiseSpeed:7+rand()*5,speed:0,vy:0,hp:120,turn:0,wheels:[],side:0,spin:0,tilt:0,spring:0,impact:0,
+  cruiseSpeed:7+rand()*5,speed:0,vy:0,hp:durability[kind],turn:0,wheels:[],side:0,spin:0,tilt:0,spring:0,impact:0,
   discs:[spec.w-spec.l,0,spec.l-spec.w]};
  c.finish=kind==='taxi'?0xffb119:color;
  if(bike)motorcycle(c,color);else carBody(c,kind==='taxi'?0xffb119:color);
@@ -201,3 +202,14 @@ for(const line of roads){
  }
 }
 person(-7,-2);person(7,6);person(7,8);
+// Evening foot traffic on the promenade and around the main plaza.
+for(const x of [-48,0,48])for(const z of [-48,0,48]){
+ for(const s of [-1,1]){
+  person(x+s*7.32,z+12+rand()*18);
+  person(x-12-rand()*18,z+s*7.32);
+ }
+}
+for(const s of [-1,1])for(const x of [-96,-48,0,48,96]){
+ auto(x+2.55*s,s*(15+rand()*9),s===1?0:pi,pick(paint),true);
+ auto(-s*(14+rand()*10),x+2.55*s,-s*pi/2,pick(paint),true);
+}

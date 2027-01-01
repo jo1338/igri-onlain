@@ -5,8 +5,30 @@ const colours=[
  ['Снег',0xe6eef5],['Графит',0x252734]
 ];
 const parts=[['engine','Двигатель','+25% к разгону',350],['turbo','Закись азота','Двойной запас',500],['armor','Броня','−40% урона',450]];
-const progress={paint:{},engine:false,turbo:false,armor:false,longest:0,slide:0};
+let levelPicked=false,mixed=false;
+const levels=[
+ {limit:5.2,harm:.62,accuracy:1.39,cops:-1,time:.73,hint:'Редкие погони, меньше урона и быстрый уход от полиции.'},
+ {limit:3.6,harm:1,accuracy:1,cops:0,time:1,hint:'Полиция реагирует на серию нарушений.'},
+ {limit:2.75,harm:1.24,accuracy:.87,cops:1,time:1.26,hint:'Больше патрулей, выше урон и дольше поиск.'},
+ {limit:2.1,harm:1.53,accuracy:.75,cops:2,time:1.56,hint:'Меткие патрули, долгие погони и высокий урон.'}
+];
+let level=levels[1];
+const progress={effects:75,difficulty:1,paint:{},engine:false,turbo:false,armor:false,longest:0,slide:0};
 let sendSave=()=>{},latestSave='',nitro=1,boost=false,slideTime=0,comboTime=0,stuntCar=null;
+function selectLevel(i){
+ level=levels[i];progress.difficulty=i;$('levelHint').textContent=level.hint;
+ [...$('difficulty').querySelectorAll('button')].forEach((b,j)=>{
+  b.setAttribute('aria-pressed',i===j);
+  b.onclick=()=>{levelPicked=true;selectLevel(j);rememberGame()};
+ });
+}
+selectLevel(1);
+function effectsLevel(value){
+ progress.effects=clamp(value,0,100);
+ $('effects').value=progress.effects;$('effectValue').textContent=progress.effects+'%';
+ if(soundscape&&mode==='play')soundscape.bus.gain.setTargetAtTime(progress.effects/100,audio.currentTime,.025);
+}
+$('effects').oninput=e=>{mixed=true;effectsLevel(Number(e.target.value));rememberGame()};
 function rememberGame(){
  const state=JSON.stringify({...progress,cash});
  if(state!==latestSave){sendSave(state);latestSave=state}
@@ -16,6 +38,8 @@ function restoreGame(){
   try{
    const data=JSON.parse(state||'{}');
    if(!data||typeof data!=='object')return;
+   if(!mixed&&Number.isInteger(data.effects))effectsLevel(data.effects);
+   if(!levelPicked&&Number.isInteger(data.difficulty)&&levels[data.difficulty])selectLevel(data.difficulty);
    for(const [id] of parts)progress[id]=data[id]===true;
    for(const kind of Object.keys(fleet))if(Number.isInteger(data.paint?.[kind])&&colours[data.paint[kind]])progress.paint[kind]=data.paint[kind];
    for(const key of ['longest','slide'])if(Number.isFinite(data[key]))progress[key]=clamp(data[key],0,9999);
@@ -109,7 +133,7 @@ function drivingScore(dt){
  comboTime-=dt;
  if(!c||c.air||c!==stuntCar){boost=false;return}
  const speed=Math.abs(c.speed);
- boost=nitro>0&&down('KeyW')&&(down('ShiftLeft')||down('ShiftRight'))&&!down('Space')&&!c.airborne;
+ boost=c.hp>0&&nitro>0&&down('KeyW')&&(down('ShiftLeft')||down('ShiftRight'))&&!down('Space')&&!c.airborne;
  if(boost){
   nitro=Math.max(0,nitro-dt/(progress.turbo?6:3));c.speed=Math.min(c.spec.limit+18,c.speed+dt*21);
  }else if(!down('ShiftLeft')&&!down('ShiftRight'))nitro=Math.min(1,nitro+dt*.059);

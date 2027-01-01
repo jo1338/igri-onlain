@@ -3,7 +3,7 @@ const pads=[[-24,14,'Квартал 56К'],[-24,168,'Аэродром'],[210,40,
 const helicopters=[],heliSpec={name:'Вертолёт «Касатка»',w:1.33,l:2.42,h:3.18,mass:3.4};
 function helicopter(x,z,index){
  const root=group(world,x,0,z),model=group(root),color=[0xff5725,0x2ce0cd,0xffbe39,0x4e73fb][index];
- const c={kind:'heli',spec:heliSpec,air:true,root,model,hp:120,vy:0,speed:0,side:0,yaw:0,spin:0,rotor:0,
+ const c={kind:'heli',spec:heliSpec,air:true,root,model,hp:durability.heli,vy:0,speed:0,side:0,yaw:0,spin:0,rotor:0,
   turn:0,belt:1.47,discs:[-1.08,0,1.1],sh:shade(root,1.9,3.7),home:V(x,0,z),pad:index};
  const base=group(world,x,.24,z);
  batch(base,b=>{
@@ -96,7 +96,7 @@ function fly(c,dt){
  v.y=clamp(v.y+c.vy*dt,floor,94);
  if(v.y===floor||v.y===94)c.vy=0;
  if(move(v,dx,dz,1.4)){
-  if(live&&Math.abs(c.speed)>9){sound(91,24,.22);say('Препятствие • набери высоту')}
+  if(live&&Math.abs(c.speed)>9){damage(Math.ceil(Math.abs(c.speed)*1.6));sound(91,24,.22);say('Препятствие • набери высоту')}
   c.speed*=-.19;c.side*=.18;
  }
  c.sh.position.y=roofHeight(v.x,v.z,0)-v.y+.046;c.sh.visible=v.y>.35;
@@ -142,6 +142,6 @@ function glide(dt){
 function resetAircraft(){
  for(const c of helicopters)if(c!==driving&&distance(origin(),c.root.position)>48&&c.rotor===0&&
    (c.root.position.y>1||c.hp<=0)){
-  c.root.position.copy(c.home);c.hp=120;c.speed=c.vy=c.side=0;c.body.material=paintMetal;
+  c.root.position.copy(c.home);repair(c);c.speed=c.vy=c.side=0;c.body.material=paintMetal;
  }
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Криминальный Квартал · Igri Onlain</title>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -15,9 +15,15 @@
   <h1>Криминальный<span>Квартал</span></h1>
   <div class="sub">ПОРТ ЛАЗУРНЫЙ &nbsp; • &nbsp; ЛЕТО 2006</div>
  </div>
+ <div id="difficulty" role="group" aria-label="Сложность">
+  <small>СЛОЖНОСТЬ</small>
+  <div><button>Лёгкий</button><button aria-pressed="true">Средний</button><button>Тяжёлый</button><button>Эксперт</button></div>
+  <span id="levelHint"></span>
+ </div>
  <div id="actions">
   <button id="start" disabled>Загрузка…</button><button id="flyStart" disabled>На вертолёт</button><button id="help">Управление</button>
  </div>
+ <label id="mixer">Звуки игры <input id="effects" type="range" min="0" max="100" step="5" value="75"><output id="effectValue">75%</output></label>
  <div id="keys" hidden>
   <div><b>WASD</b> Ходьба / руль</div><div><b>Мышь</b> Камера</div>
   <div><b>Shift</b> Бег / нитро</div><div><b>С</b> Присесть</div>
@@ -31,13 +37,13 @@
   <div><b>G</b> Тюнинг на стоянке</div><div><b>Shift</b> Нитро</div>
   <small>Вертолёт • Пробел — высота, C — вниз, Q/E — вбок, F — прыжок, Пробел в воздухе — парашют. Свободная камера — ПКМ или стрелки.</small>
  </div>
- <small id="info">Свободная игра &nbsp; / &nbsp; ПК &nbsp; • &nbsp; v1.3</small>
+ <small id="info">Свободная игра &nbsp; / &nbsp; ПК &nbsp; • &nbsp; v1.4</small>
 </section>
 <section id="hud" hidden>
  <div id="district"><span id="place"></span><small>ПОРТ ЛАЗУРНЫЙ</small><b id="clock"></b></div>
  <div id="stats"><div id="weapon"><svg viewBox="0 0 100 46"><path id="icon"/></svg><div><small id="gun"></small><strong id="ammo"></strong></div></div>
  <div id="life"><span>✚</span><div><i id="hp"></i></div><b id="health"></b></div>
- <div id="wallet"><span id="stars"><span id="wanted"></span><span id="inactive"></span></span><b id="money"></b></div></div>
+ <div id="wallet"><span id="stars"><span id="wanted"></span><span id="inactive"></span></span><b id="money"></b></div><div id="risk" hidden></div></div>
  <div id="aim"></div><div id="hit">×</div><div id="hurt"></div>
  <canvas id="radar" width="400" height="400"></canvas>
  <div id="stereo" hidden><div><b>♫ МОДЕМ</b><small id="dial">FM</small></div><div id="song">Подключение…</div><small>B ◀ &nbsp; V ⏻ &nbsp; N ▶ &nbsp; [ − / + ]</small></div>
@@ -68,18 +74,22 @@
  </div>
 </section>
 <script src="three.min.js"></script>
-<script src="city.js?v=13"></script>
+<script src="city.js?v=15"></script>
 <script src="districts.js?v=13"></script>
-<script src="actors.js?v=14"></script>
-<script src="vehicles.js?v=13"></script>
+<script src="actors.js?v=15"></script>
+<script src="vehicles.js?v=15"></script>
 <script src="../../../js/site/car-radio.js?v=1"></script>
 <script src="radio.js"></script>
-<script src="behavior.js?v=13"></script>
-<script src="traffic.js?v=13"></script>
+<script src="behavior.js?v=15"></script>
+<script src="traffic.js?v=15"></script>
 <script src="clock.js?v=13"></script>
-<script src="aviation.js?v=13"></script>
+<script src="aviation.js?v=15"></script>
 <script src="navigation.js?v=13"></script>
-<script src="garage.js?v=13"></script>
-<script src="pursuit.js?v=13"></script>
-<script src="game.js?v=14"></script>
+<script src="garage.js?v=15"></script>
+<script src="pursuit.js?v=15"></script>
+<script src="street.js?v=15"></script>
+<script src="climate.js?v=15"></script>
+<script src="damage.js?v=15"></script>
+<script src="audio.js?v=15"></script>
+<script src="game.js?v=15"></script>
 </body></html>

@@ -24,12 +24,27 @@ function lightAt(p){
  const x=Math.round(p.x/3)*3,z=Math.round(p.z/3)*3;
  sun.position.set(x+48*domeUniforms.east.value,53+46*Math.abs(domeUniforms.altitude.value),z-48*domeUniforms.east.value);sun.target.position.set(x,0,z);
 }
-const domeUniforms={altitude:{value:.2},east:{value:1},dark:{value:0}};
+// Seamless noise shared by the atmosphere and the road surface.
+const grain=new Uint8Array(256*256);
+for(let i=0,h=441;i<grain.length;i++){
+ h=(Math.imul(h,1664525)+1013904223)>>>0;grain[i]=h>>>24;
+}
+const noiseMap=new T.DataTexture(grain,256,256,T.RedFormat);
+noiseMap.wrapS=noiseMap.wrapT=T.RepeatWrapping;
+noiseMap.magFilter=T.LinearFilter;noiseMap.minFilter=T.LinearMipmapLinearFilter;
+noiseMap.generateMipmaps=noiseMap.needsUpdate=true;
+const weather={rain:0,wet:0};
+const domeUniforms={grainMap:{value:noiseMap},time:{value:0},storm:{value:0},altitude:{value:.2},east:{value:1},dark:{value:0}};
 const sky=new T.Mesh(new T.SphereGeometry(320,36,20),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,uniforms:domeUniforms,
  vertexShader:'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`varying vec3 v;
- uniform float altitude,east,dark;
+ uniform float altitude,east,dark,time,storm;
+ uniform sampler2D grainMap;
+ float clouds(vec2 p){
+  return texture2D(grainMap,p).r*.52+texture2D(grainMap,p*2.14).r*.27
+    +texture2D(grainMap,p*4.63).r*.14+texture2D(grainMap,p*9.3).r*.07;
+ }
  void main(){
   vec3 d=normalize(v);
   float y=max(0.,d.y),r=distance(d,normalize(vec3(.31*east,altitude,-east)));
@@ -46,7 +61,16 @@ const sky=new T.Mesh(new T.SphereGeometry(320,36,20),new T.ShaderMaterial({
   float m=distance(d,normalize(vec3(-.32,max(.16,-altitude*.54),-1.)));
   night+=vec3(.17,.25,.34)*exp(-10.*m);
   night=mix(night,vec3(.86,.95,1.),1.-smoothstep(.047,.05,m));
-  gl_FragColor=vec4(mix(c,night,dark),1.);
+  vec3 base=mix(c,night,dark);
+  vec2 wind=vec2(time*.00067,time*.00018);
+  float n=clouds(d.xz/(y+.085)*vec2(.019,.037)+wind);
+  float coverage=smoothstep(.542-storm*.28,.72-storm*.16,n)*smoothstep(.005,.13,y);
+  vec3 edge=mix(vec3(1.,.77,.64),vec3(1.,.99,.94),smoothstep(.24,.7,altitude));
+  vec3 cloud=mix(edge,vec3(.5,.43,.58),smoothstep(.51,.8,n));
+  cloud=mix(cloud,vec3(.19,.19,.35),dark);
+  cloud=mix(cloud,vec3(.35,.4,.53)*(.7+n)*(1.-dark*.65),storm);
+  base=mix(base,vec3(.46,.53,.63)*(1.-dark*.67),storm*.67);
+  gl_FragColor=vec4(mix(base,cloud,coverage*(.68+storm*.28)),1.);
  }`
 }));sky.renderOrder=-5;world.add(sky);
 
@@ -118,7 +142,7 @@ const roads=Array.from({length:9},(_,i)=>48*(i-4)),blocks=[],lamps=[],ramps=[],p
 function solid(x,z,w,d,h){blocks.push({x,z,w:w/2,d:d/2,h})}
 const asphalt=0x53516a,cream=0xffe2b0,glass=0x353751,teal=0x208b91,pink=0xf05470;
 batch(world,b=>{
- b(asphalt,0,-.21,0,407,.4,407);
+ // Textured asphalt is drawn separately so only the road reflects the sky.
  b(0xf2bd83,0,-.53,0,442,.98,442);
  b(0x319fbc,0,-1,0,820,1,820);
  for(let i=0;i<180;i++){
@@ -168,6 +192,17 @@ function building(b,x,z,w,d,floors,side,label){
  b(glass,x,1.64,front,w-.54,3,.1);
  for(let i=-2;i<=2;i++)b(cream,x+i*w/5,1.5,front,.15,3,.29);
  b(trim,x,3.56,z,w+.18,.62,d+.18);
+ // Recessed doors, illuminated display shelves, mullions and handles.
+ for(const s of [-1,1]){
+  b(0x1f233f,x+s*.57,1.39,front+side*.09,1.11,2.47,.075);
+  b(0x7097a5,x+s*.57,1.62,front+side*.14,.9,1.79,.04);
+  b(cream,x+s*.18,1.33,front+side*.19,.054,.46,.07);
+  for(const y of [.62,1.46]){
+   b(0x965755,x+s*w*.29,y,front+side*.083,w*.31,.103,.087);
+   for(let k=-2;k<=2;k++)b(k%2?trim:0xffd77f,x+s*w*(.29+k*.053),y+.22,front+side*.073,.41,.36,.05);
+  }
+  b(0xffd47e,x+s*w*.304,2.54,front+side*.083,w*.31,.074,.05);
+ }
  for(let j=0;j<floors;j++){
   const y=5.32+j*3.05;
   for(const s of [-1,1]){
@@ -175,9 +210,18 @@ function building(b,x,z,w,d,floors,side,label){
     const pane=rand()<.22?0xffcd72:pick([0x474566,0x456886,0x443859]);
     b(pane,x+i*w*.302,y,z+s*d/2,w*.202,1.7,.07);
     b(glass,x+s*w/2,y,z+i*d*.304,.07,1.68,d*.19);
+    b(0x362f50,x+i*w*.302,y,z+s*d/2,.086,1.74,.12);
+    b(0x221c3b,x+i*w*.302,y+.84,z+s*d/2,w*.214,.13,.22);
    }
    b(cream,x,y-.99,z+s*d/2,w,.16,.42);
   }
+ }
+ if(floors>=3&&x<0){
+  const X=x-w*.23;
+  for(const s of [-1,1])b(glass,X+s*.79,h+.94,z,.19,1.9,.19);
+  b(0xa4543d,X,h+2.73,z,2.72,2.61,2.72,0,0,0,tube(12));
+  for(const r of [1.62,3.65])b(glass,X,h+r,z,2.8,.135,2.8,0,0,0,tube(12));
+  b(0x433354,X,h+4.37,z,3.19,.86,3.19,0,0,0,tube(12,.07));
  }
  if(floors>2)for(const s of [-1,1])b(trim,x+s*(w/2-.5),h/2,front,.33,h,.3);
  for(let i=-4;i<=4;i++)b(i%2?cream:trim,x+i*w/9,2.95,front+side*.53,w/9,.18,1.24,0,side*.25);
@@ -190,6 +234,13 @@ for(let i=0;i<4;i++)for(let j=0;j<4;j++){
   b(0xb99994,x,.12,z,35.45,.04,35.45);
   lamp(b,x+17,z-9);lamp(b,x-17,z+11);
   for(const s of [-1,1])for(const t of [-1,1])palm(b,x+s*16,z+t*15,5+rand()*4);
+  for(let k=-15;k<=15;k+=3){
+   b(0x977b80,x+k,.142,z,.026,.002,35.4);b(0x977b80,x,.142,z+k,35.4,.002,.026);
+  }
+  for(const s of [-1,1])for(let k=-17;k<=17;k+=2){
+   const c=k%4===1||k%4===-3?0xf2cd98:0xd55a59;
+   b(c,x+k,.084,z+s*17.89,1.98,.165,.26);b(c,x+s*17.89,.084,z+k,.26,.165,1.98);
+  }
   if((i===1&&j===2)||(i===2&&j===0)||(i===3&&j===3)){
    parks.push({x,z});b(0x61945d,x,.15,z,30,.05,30);
    b(0xf5bb83,x,.185,z,4,.03,31);b(0xf5bb83,x,.18,z,31,.03,4);

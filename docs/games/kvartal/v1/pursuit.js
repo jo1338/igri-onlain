@@ -49,6 +49,7 @@ function aerialPatrol(dt,target){
  cone.quaternion.setFromUnitVectors(upAxis,light.clone().sub(aimAt).normalize());
  return distance(aimAt,target)<4.85&&canSee(light,target);
 }
+function searchLeft(){return Math.ceil((6+alertLevel*2)*level.time-missing)}
 function pursuit(dt){
  const me=origin(),target=me.clone();target.y+=duck?.92:1.38;
  const lit=aerialPatrol(dt,target);
@@ -67,15 +68,15 @@ function pursuit(dt){
  }
  if(seen){lastSight.copy(me);missing=0}else missing+=dt;
  evading=missing>1.3;
- const left=Math.ceil(6+alertLevel*2-missing);
+ const left=searchLeft();
  if(left<=0){
   const earned=alertLevel*120;
-  heat=0;missing=0;evading=false;alertLevel=0;
+  heat=suspicion=0;missing=0;evading=false;alertLevel=0;
   if(earned)trick('Оторвался от погони',earned);
  }
 }
 function pursuitHUD(){
  const label=$('pursuit');label.hidden=!heat;
  label.style.borderColor=evading?'#50f5cf':'#fb5869';
- label.textContent=evading?'ПОИСК  •  '+Math.ceil(6+alertLevel*2-missing)+' с':patrol.visible?'РОЗЫСК  •  С ВОЗДУХА':'ПОГОНЯ';
+ label.textContent=evading?'ПОИСК  •  '+searchLeft()+' с':patrol.visible?'РОЗЫСК  •  С ВОЗДУХА':'ПОГОНЯ';
 }

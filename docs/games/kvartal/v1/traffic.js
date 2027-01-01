@@ -24,6 +24,9 @@ function rubber(c){
 function drive(c,dt){
  const gas=+down('KeyW')-down('KeyS'),hand=down('Space'),v=c.root.position;
  const sand=Math.max(Math.abs(v.x),Math.abs(v.z))>203;
+ const grass=parks.some(p=>Math.abs(v.x-p.x)<15&&Math.abs(v.z-p.z)<15);
+ const friction=sand?.51:grass?.69:1-weather.wet*.32;
+ tireMist(c,dt,sand||grass);
  const ground=v.y<.07||c.ramp;
  const braking=gas*c.speed<0,abs=Math.abs(c.speed);
  const steering=+down('KeyA')-down('KeyD');
@@ -32,16 +35,16 @@ function drive(c,dt){
  c.turn+=(steering-c.turn)*(1-Math.exp(-dt*(steering?6.8:10)));
  c.brake.visible=braking||hand;
  if(ground){
-  if(braking)c.speed=Math.sign(c.speed)*Math.max(0,abs-dt*23);
-  else if(!hand)c.speed+=gas*acceleration*dt*(gas<0?.72:1);
-  const drag=(gas?.39:1.68)+.0063*c.speed*c.speed+(hand?9:0)+(sand?abs*.54:0);
+  if(braking)c.speed=Math.sign(c.speed)*Math.max(0,abs-dt*23*friction);
+  else if(!hand)c.speed+=gas*acceleration*dt*(.4+.6*friction)*(gas<0?.72:1);
+  const drag=(gas?.39:1.68)+.0063*c.speed*c.speed+(hand?9:0)+(sand?abs*.54:grass?abs*.23:0);
   c.speed=Math.sign(c.speed)*Math.max(0,Math.abs(c.speed)-dt*drag);
   c.speed=clamp(c.speed,-14,c.spec.limit+(boost?18:Math.max(0,abs-c.spec.limit-dt*7)));
   const steer=c.turn*steerLimit;
   const rate=clamp(c.speed*Math.tan(steer)/(2*c.spec.axle),-1.48,1.48)*(hand?1.52:1);
   const a=rate*dt,forward=c.speed;
   c.speed=forward*cos(a)-c.side*sin(a);
-  c.side=(c.side*cos(a)+forward*sin(a))*Math.exp(-(hand?1.18:sand?4.3:c.spec.grip)*dt);
+  c.side=(c.side*cos(a)+forward*sin(a))*Math.exp(-(hand?1.18:c.spec.grip*friction*friction)*dt);
   c.spin+=(rate-c.spin)*(1-Math.exp(-dt*14));
   c.yaw+=a;
   c.tilt+=((c.bike?clamp(rate*c.speed*.024,-.56,.56):clamp(rate*c.speed*.0034,-.105,.105))-c.tilt)*dt*6;
@@ -75,19 +78,45 @@ function cruise(c,dt){
   if(Math.abs(v.x)>198)v.x=-Math.sign(v.x)*197;
   if(Math.abs(v.z)>198)v.z=-Math.sign(v.z)*197;
   const a=facing(c.yaw);
-  // Predict crossing traffic. Through lanes give way in alternating phases.
-  const along=Math.abs(a.x)>.7?v.x*a.x:v.z*a.z;
-  const toJunction=Math.ceil(along/48)*48-along;
-  if(toJunction>6&&toJunction<17&&Math.floor(elapsed/8)%2===(Math.abs(a.x)>.7?0:1))goal=Math.min(goal,(toJunction-6)*1.55);
-  function yieldTo(p,w){
-   const dx=p.x-v.x,dz=p.z-v.z;
-   if(Math.abs(dx)>17||Math.abs(dz)>17)return;
-   const ahead=dx*a.x+dz*a.z,across=Math.abs(dx*a.z-dz*a.x);
-   if(ahead>0&&across<c.spec.w+w)goal=Math.min(goal,Math.max(0,(ahead-c.spec.l-w*2-1.2)*1.56));
+  const plan=c.arc?null:planJunction(c);
+  const turnSpeed=c.arc?.sign===-1||plan?.turnDir===-1?5.5:7.15;
+  const wet=weather.wet;
+  goal*=1-.24*wet;
+  if(c.arc)goal=Math.min(goal,turnSpeed);
+  else{
+   c.turn*=Math.exp(-9*dt);
+   if(plan){
+    const stop=plan.remaining-8.38-c.spec.l;
+    const state=signal(plan.horizontal);
+    if(plan.turnDir)goal=Math.min(goal,turnSpeed+Math.max(0,stop)*.55);
+    if(stop>=-.09&&(state===0||state===1&&stop>c.speed*c.speed/18)){
+     goal=Math.min(goal,Math.max(0,stop*1.78),Math.sqrt(15*Math.max(0,stop)));
+    }
+    // Left turns wait for the opposing lane.
+    if(plan.turnDir===1&&stop>-1&&stop<6){
+     for(const o of cars){
+      if(!o.moving||o.speed<2||cos(o.yaw-c.yaw)>-.95)continue;
+      const q=o.root.position,dx=q.x-v.x,dz=q.z-v.z;
+      if(Math.abs(dx*a.z-dz*a.x)<6.6&&dx*a.x+dz*a.z>0&&dx*a.x+dz*a.z<30)goal=0;
+     }
+    }
+   }
   }
-  for(const o of cars)if(o!==c&&o.root.position.y<1.5)yieldTo(o.root.position,o.spec.w);
-  if(!driving)yieldTo(pos,.41);
-  if(distance(v,origin())<65)for(const p of people)if(p.hp>0)yieldTo(p.root.position,.37);
+  function yieldTo(p,w,length){
+   const dx=p.x-v.x,dz=p.z-v.z;
+   if(Math.abs(dx)>19||Math.abs(dz)>19)return;
+   const ahead=dx*a.x+dz*a.z,across=Math.abs(dx*a.z-dz*a.x);
+   if(ahead>0&&across<c.spec.w+w+.08){
+    const gap=ahead-c.spec.l-length-.74;
+    goal=Math.min(goal,Math.max(0,gap*1.47));
+   }
+  }
+  for(const o of cars)if(o!==c&&o.root.position.y<1.5){
+   const parallel=Math.abs(cos(c.yaw-o.yaw))>.7;
+   yieldTo(o.root.position,parallel?o.spec.w:o.spec.l,parallel?o.spec.l:o.spec.w);
+  }
+  if(!driving&&pos.y<2)yieldTo(pos,.41,.42);
+  if(distance(v,origin())<78)for(const p of people)if(p.hp>0&&p.root.visible)yieldTo(p.root.position,.37,.37);
  }
  c.brake.visible=goal<c.speed-1;
  c.speed+=clamp(goal-c.speed,-dt*13,dt*5.3);
@@ -116,7 +145,7 @@ function suspension(c,dt,oldX,oldZ){
  }else{
   c.ramp=null;c.vy-=20*dt;v.y=Math.max(0,freeY);c.airborne=v.y>.025;
   if(v.y===0){
-   if(c.vy<-4){c.spring=-.103;if(c===driving)sound(103,38,.19,.068)}
+   if(c.vy<-4){c.springSpeed=Math.max(-4,c.vy*.36);if(c===driving)sound(103,38,.19,.068)}
    c.vy=0;
   }
  }
@@ -124,7 +153,7 @@ function suspension(c,dt,oldX,oldZ){
 // Three overlapping discs approximate a rounded chassis; resolve the deepest contact.
 function contact(c,other){
  const p=c.root.position,d=facing(c.yaw);
- let depth=0,nx=0,nz=0;
+ let depth=0,nx=0,nz=0,lever=0;
  const radius=c.spec.w;
  for(const k of c.discs){
   const x=p.x+d.x*k,z=p.z+d.z*k;
@@ -132,14 +161,14 @@ function contact(c,other){
    const q=other.root.position,t=facing(other.yaw);
    for(const l of other.discs){
     const dx=x-q.x-t.x*l,dz=z-q.z-t.z*l,len=Math.hypot(dx,dz);
-    if(len>0&&radius+other.spec.w-len>depth){depth=radius+other.spec.w-len;nx=dx/len;nz=dz/len}
+    if(len>0&&radius+other.spec.w-len>depth){depth=radius+other.spec.w-len;nx=dx/len;nz=dz/len;lever=k}
    }
   }else{
    for(const b of blocks){
     if(p.y>b.h||Math.abs(x-b.x)>b.w+radius||Math.abs(z-b.z)>b.d+radius)continue;
     const dx=x-clamp(x,b.x-b.w,b.x+b.w),dz=z-clamp(z,b.z-b.d,b.z+b.d);
     const len=Math.hypot(dx,dz);
-    if(len>0&&radius-len>depth){depth=radius-len;nx=dx/len;nz=dz/len}
+    if(len>0&&radius-len>depth){depth=radius-len;nx=dx/len;nz=dz/len;lever=k}
    }
    if(Math.abs(x)>shore-2-depth){depth=Math.abs(x)-shore+2;nx=-Math.sign(x);nz=0}
    if(Math.abs(z)>shore-2-depth){depth=Math.abs(z)-shore+2;nz=-Math.sign(z);nx=0}
@@ -157,9 +186,16 @@ function contact(c,other){
  if(closing<=0)return 0;
  const impulse=closing*(other?1.28*other.spec.mass/(other.spec.mass+c.spec.mass):1.23);
  push(c,impulse);
+ const torque=lever*(d.z*nx-d.x*nz)*impulse;
+ c.twist=clamp((c.twist||0)+torque*.139,-2.63,2.63);
  if(other){
-  other.moving=false;push(other,-impulse*c.spec.mass/other.spec.mass);
-  if(closing>6)crime(other.cop?.65:.22);
+  if(closing>2.2){other.moving=false;other.plan=other.arc=null;if(other.driver&&!other.cop&&closing>8)abandon(other)}
+  push(other,-impulse*c.spec.mass/other.spec.mass);
+  if(closing>6){
+   other.twist=clamp((other.twist||0)-torque*.12,-2.3,2.3);
+   dent(other,closing*1.94*c.spec.mass/other.spec.mass);
+   if(!other.wreck)crime(other.cop?.65:.22);
+  }
  }
  return closing;
 }
@@ -182,14 +218,21 @@ function traffic(dt){
   const curb=pavement(v);
   c.ground=c.ground===undefined?curb:c.ground+(curb-c.ground)*Math.min(1,dt*19);
   c.sh.position.y=.031-v.y+c.ground;
-  if(!player&&!c.moving&&Math.abs(c.speed)+Math.abs(c.side)<.05&&v.y===0){
+  if(!player&&!c.moving&&Math.abs(c.speed)+Math.abs(c.side)<.05&&v.y===0&&c.vy===0){
    c.model.position.y=c.ground;c.model.rotation.z=c.bike?.077:0;c.model.rotation.x=0;c.brake.visible=false;continue;
   }
   const oldSpeed=c.speed,oldX=v.x,oldZ=v.z;
-  if(player)drive(c,dt);else cruise(c,dt);
+  if(player&&c.hp>0)drive(c,dt);else cruise(c,dt);
+  if(Math.abs(c.twist)>.001){
+   const a=c.twist*dt,f=c.speed;
+   c.yaw+=a;c.twist*=Math.exp(-dt*3.75);
+   c.speed=f*cos(a)-c.side*sin(a);c.side=c.side*cos(a)+f*sin(a);
+  }
   const dir=facing(c.yaw);
-  v.x+=dt*(dir.x*c.speed+cos(c.yaw)*c.side);
-  v.z+=dt*(dir.z*c.speed-sin(c.yaw)*c.side);
+  if(player||!c.moving||c.cop||!turnLane(c,dt)){
+   v.x+=dt*(dir.x*c.speed+cos(c.yaw)*c.side);
+   v.z+=dt*(dir.z*c.speed-sin(c.yaw)*c.side);
+  }
   let hit=0;
   if(player||!c.moving||c.cop)hit=contact(c,null);
   if(player){
@@ -201,12 +244,14 @@ function traffic(dt){
     strike(p,130);crime(p.cop?1.5:1);
    }
    if(hit>6&&c.impact<=0){
-    c.impact=.4;burst(v.clone().add(V(0,1,0)),gold);sound(140,26,.27,.14);damage(Math.floor(hit*.71));
+    c.impact=.4;burst(v.clone().add(V(0,1,0)),gold);impactAudio(v,hit*2);shock=Math.max(shock,Math.min(.32,hit*.009));damage(Math.floor(hit*1.88));
    }
   }
   c.impact=Math.max(0,c.impact-dt);
   suspension(c,dt,oldX,oldZ);
-  c.spring*=Math.exp(-dt*9);
+  c.springSpeed??=0;
+  c.springSpeed+=(-176*c.spring-13*c.springSpeed)*dt;
+  c.spring=clamp(c.spring+dt*c.springSpeed,-.16,.14);
   const pitchTarget=c.ramp?c.pitch:v.y>.01?clamp(c.vy*.034,-.29,.3):clamp((c.speed-oldSpeed)/dt*.003,-.07,.05);
   c.model.rotation.x+=(pitchTarget-c.model.rotation.x)*dt*9;c.model.rotation.z=c.tilt;
   c.model.position.y=c.spring+c.ground;

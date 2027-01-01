@@ -97,9 +97,9 @@ function officer(p,me,d,dt){
  if(d<21&&p.cool<=0&&p.steady>.55&&!respawn){
   const speed=driving?Math.abs(driving.speed):Math.hypot(+down('KeyW')-down('KeyS'),+down('KeyD')-down('KeyA'))*(down('ShiftLeft')?8:4);
   const spread=.44+d*.061+Math.min(1.6,speed*.115)+(duck?.23:0)+(driving?.89:0);
-  const hit=officerShot(from,target,spread);
+  const hit=officerShot(from,target,spread*level.accuracy);
   p.cool=1.11+rand()*1.07;
-  sound(185,47,.18,.032);if(hit)damage(5+Math.floor(heat));
+  hitNoise(3790,.18,.26,from);sound(185,47,.18,.032);if(hit)damage(5+Math.floor(heat));
  }
  if(d>13)return 4.56;
  if(d<4)return -2.55;
@@ -108,17 +108,39 @@ function officer(p,me,d,dt){
 }
 function civilian(p,me,d,dt){
  const v=p.root.position;
- if(p.panic>0||d<1.32){
-  if(p.think<=0||d<1.32){p.yaw=Math.atan2(me.x-v.x,me.z-v.z)+rand()*.64-.32;p.think=.48}
+ if(p.friend){
+  const q=p.friend;
+  if(elapsed>=p.chatEnd||p.panic>0||q.panic>0||q.hp<=0||d<1.42||distance(v,q.root.position)>3){
+   p.friend=q.friend=null;p.social=q.social=elapsed+14;
+  }else{
+   p.yaw=Math.atan2(v.x-q.root.position.x,v.z-q.root.position.z);
+   return 0;
+  }
+ }
+ if(p.panic>0||d<1.32&&me.y<2.2){
+  if(p.goal)resetWalk(p);
+  if(p.think<=0||d<1.32||!p.escape){
+   // Pick a clear route away from the last threat, preferring the sidewalk.
+   const danger=p.danger||me;
+   let best=-Infinity;
+   const away=Math.atan2(danger.x-v.x,danger.z-v.z);
+   for(const offset of [0,.64,-.64,1.27,-1.27,1.96,-1.96,pi]){
+    const a=away+offset,x=v.x-sin(a)*2.45,z=v.z-cos(a)*2.45;
+    if(blocked(x,z,.47)||blocked((x+v.x)/2,(z+v.z)/2,.4))continue;
+    const score=cos(offset)+(pavement({x,z,y:0})>.04?.57:0)+rand()*.13;
+    if(score>best){best=score;p.yaw=a}
+   }
+   p.escape=true;p.think=.46;
+  }
   return p.panic>0?5.3:2.9;
  }
- if(p.think<=0){
-  const lane=Math.round(p.yaw/(pi/2))*pi/2;
-  p.yaw=lane+pick([0,0,0,pi/2,-pi/2])+rand()*.16-.08;
-  p.think=2.6+rand()*5;p.idle=rand()<.23?1.5+rand():0;
+ p.escape=false;p.danger=null;
+ const speed=stroll(p,dt);
+ if(p.think<=0&&!p.runner&&!p.waitAt&&!p.crossing&&!(p.social>elapsed)){
+  p.think=1.6+rand()*1.6;
+  if(rand()<.39)meet(p);
  }
- p.idle=(p.idle||0)-dt;
- return p.idle>0?0:1.42;
+ return p.friend?0:speed;
 }
 function pedestrian(p,dt,me,d){
  const v=p.root.position;
@@ -140,12 +162,19 @@ function pedestrian(p,dt,me,d){
   if(r<.92){dx+=a*3.7;dz+=b*3.7}
  }
  const old=v.clone();
+ if(!p.cop&&p.goal&&speed>0){
+  // Break a deadlock in a crowd or behind parked vehicles.
+  p.stuck=(p.stuck||0)+dt;
+  if(!p.anchor||distance(p.anchor,v)>.64){p.anchor=v.clone();p.stuck=0}
+  if(p.stuck>2){resetWalk(p);p.panic=.58;p.think=0}
+ }
  if(move(v,dx*dt,dz*dt,.365)){
   p.yaw+=pi*.56;p.think=.62;
  }
  const ramp=rampAt(v.x,v.z),height=rampY(ramp,v.z);
  if(height>v.y+.21){v.copy(old);p.yaw+=pi/2}
- else v.y=Math.max(v.y-5*dt,height);
+ else v.y=Math.max(v.y-5*dt,height,pavement({x:v.x,z:v.z,y:0}));
  p.root.rotation.y=turn(p.root.rotation.y,p.yaw,dt*8);
  p.pose(dt,Math.abs(speed)+Math.abs(side),p.cop&&p.steady>.24,false,false,0);
+ if(!p.cop&&(p.friend||p.panic>0))p.gesture(elapsed,p.talkFirst===(Math.floor(elapsed/1.72)%2===0),p.panic>0);
 }
