@@ -27,7 +27,7 @@ function drive(c,dt){
  const ground=v.y<.07||c.ramp;
  const braking=gas*c.speed<0,abs=Math.abs(c.speed);
  const steering=+down('KeyA')-down('KeyD');
- const acceleration=c.spec.power;
+ const acceleration=c.spec.power*(progress.engine?1.25:1);
  const steerLimit=.56/(1+abs*.057);
  c.turn+=(steering-c.turn)*(1-Math.exp(-dt*(steering?6.8:10)));
  c.brake.visible=braking||hand;
@@ -36,7 +36,7 @@ function drive(c,dt){
   else if(!hand)c.speed+=gas*acceleration*dt*(gas<0?.72:1);
   const drag=(gas?.39:1.68)+.0063*c.speed*c.speed+(hand?9:0)+(sand?abs*.54:0);
   c.speed=Math.sign(c.speed)*Math.max(0,Math.abs(c.speed)-dt*drag);
-  c.speed=clamp(c.speed,-14,c.spec.limit);
+  c.speed=clamp(c.speed,-14,c.spec.limit+(boost?18:Math.max(0,abs-c.spec.limit-dt*7)));
   const steer=c.turn*steerLimit;
   const rate=clamp(c.speed*Math.tan(steer)/(2*c.spec.axle),-1.48,1.48)*(hand?1.52:1);
   const a=rate*dt,forward=c.speed;
@@ -44,7 +44,7 @@ function drive(c,dt){
   c.side=(c.side*cos(a)+forward*sin(a))*Math.exp(-(hand?1.18:sand?4.3:c.spec.grip)*dt);
   c.spin+=(rate-c.spin)*(1-Math.exp(-dt*14));
   c.yaw+=a;
-  c.tilt+=(c.bike?clamp(rate*c.speed*.024,-.56,.56):clamp(rate*c.speed*.0034,-.105,.105)-c.tilt)*dt*6;
+  c.tilt+=((c.bike?clamp(rate*c.speed*.024,-.56,.56):clamp(rate*c.speed*.0034,-.105,.105))-c.tilt)*dt*6;
   if((Math.abs(c.side)>4.7||hand&&abs>5)&&!sand)rubber(c);else c.lastMark=null;
  }
  if(!drag&&!down('ArrowLeft')&&!down('ArrowRight')){
@@ -62,7 +62,7 @@ function cruise(c,dt){
  let goal=c.cruiseSpeed;
  if(c.cop){
   if(!heat){c.moving=false;return}
-  const target=origin(),d=distance(v,target);
+  const target=evading?lastSight:origin(),d=distance(v,target);
   const next=chasePoint(v,target,1.35);
   const angle=Math.atan2(v.x-next.x,v.z-next.z);
   c.yaw=turn(c.yaw,angle,dt*2.6);
@@ -85,7 +85,7 @@ function cruise(c,dt){
    const ahead=dx*a.x+dz*a.z,across=Math.abs(dx*a.z-dz*a.x);
    if(ahead>0&&across<c.spec.w+w)goal=Math.min(goal,Math.max(0,(ahead-c.spec.l-w*2-1.2)*1.56));
   }
-  for(const o of cars)if(o!==c)yieldTo(o.root.position,o.spec.w);
+  for(const o of cars)if(o!==c&&o.root.position.y<1.5)yieldTo(o.root.position,o.spec.w);
   if(!driving)yieldTo(pos,.41);
   if(distance(v,origin())<65)for(const p of people)if(p.hp>0)yieldTo(p.root.position,.37);
  }
@@ -177,6 +177,7 @@ function pavement(p){
 }
 function traffic(dt){
  for(const c of cars){
+  if(c.air){fly(c,dt);continue}
   const v=c.root.position,player=c===driving;
   const curb=pavement(v);
   c.ground=c.ground===undefined?curb:c.ground+(curb-c.ground)*Math.min(1,dt*19);

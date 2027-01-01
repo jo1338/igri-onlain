@@ -154,6 +154,7 @@ function auto(x,z,yaw,color,moving=false,cop=false,kind=null){
  const c={root,model:group(root),sh:shade(root,spec.w*1.21,spec.l*1.1),kind,bike,spec,cop,moving,yaw,
   cruiseSpeed:7+rand()*5,speed:0,vy:0,hp:120,turn:0,wheels:[],side:0,spin:0,tilt:0,spring:0,impact:0,
   discs:[spec.w-spec.l,0,spec.l-spec.w]};
+ c.finish=kind==='taxi'?0xffb119:color;
  if(bike)motorcycle(c,color);else carBody(c,kind==='taxi'?0xffb119:color);
  wheelsFor(c);
  function lights(front){

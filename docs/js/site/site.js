@@ -374,6 +374,15 @@ window.addEventListener('message', event => {
   if (event.source !== $('player-frame').contentWindow || !currentGame || isPreview) return;
   const port = event.ports[0];
   if (!port) return;
+  if (currentGame.id==='kvartal' && currentFile==='games/kvartal/v1/index.html' && event.data==='kvartal-save') {
+    const key='kvartal-v13';
+    port.postMessage(portalStorage.get(key));
+    port.onmessage=({data})=>{
+      if(currentGame?.id==='kvartal' && currentFile==='games/kvartal/v1/index.html' &&
+         typeof data==='string' && data.length<=1024)portalStorage.set(key,data);
+    };
+    return;
+  }
   if (currentGame.id==='kvartal' && currentFile==='games/kvartal/v1/index.html' && event.data==='kvartal-radio') {
     detachCarRadio();
     const station=createCarRadio(state=>port.postMessage(state),$('radio-audio'));

@@ -1,6 +1,6 @@
 'use strict';
 // Eight minutes of driving or walking per day. The menu and pause stop the clock.
-let clockOffset=17.22;
+const startHour=17.22;
 const palette={noon:new T.Color(0xc5e6ff),dusk:new T.Color(0xffbca3),night:new T.Color(0x363456),
  moon:new T.Color(0x97b8ff),warm:new T.Color(0xffdfad),white:new T.Color(0xfff8f1)};
 const beam=new T.SpotLight(0xffecb8,0,33,.53,.65,1.34);
@@ -28,7 +28,7 @@ material.onBeforeCompile=shader=>{
 };
 let lampTime=-1;
 function dayCycle(t,focus){
- const hour=(clockOffset+t/20)%24,phase=pi*(hour-6)/12;
+ const hour=(startHour+t/20)%24,phase=pi*(hour-6)/12;
  const altitude=sin(phase),dark=1-T.MathUtils.smoothstep(altitude,-.28,.125);
  const noon=T.MathUtils.smoothstep(altitude,.23,.67);
  const u=domeUniforms;u.altitude.value=altitude;u.east.value=-cos(phase);u.dark.value=dark;

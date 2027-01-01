@@ -187,7 +187,13 @@ function figure(hero=false,cop=false){
    elbow.rotation.x=bike?.63:.77;
   }
  }
- return {root,sh,equip,pose,seated};
+ function canopy(){
+  for(const {arm,elbow,s} of limbs){
+   arm.rotation.set(2.59,0,-s*.21);
+   elbow.rotation.x=.87;
+  }
+ }
+ return {root,sh,equip,pose,seated,canopy};
 }
 figure.templates=[];
 const cars=[],people=[],stopLight=new T.MeshBasicMaterial({color:0xff653d});

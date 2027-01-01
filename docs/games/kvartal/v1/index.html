@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Криминальный Квартал · Igri Onlain</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -16,21 +16,22 @@
   <div class="sub">ПОРТ ЛАЗУРНЫЙ &nbsp; • &nbsp; ЛЕТО 2006</div>
  </div>
  <div id="actions">
-  <button id="start" disabled>Загрузка…</button><button id="help">Управление</button>
+  <button id="start" disabled>Загрузка…</button><button id="flyStart">На вертолёт</button><button id="help">Управление</button>
  </div>
  <div id="keys" hidden>
   <div><b>WASD</b> Ходьба / руль</div><div><b>Мышь</b> Камера</div>
-  <div><b>Shift</b> Бег</div><div><b>С</b> Присесть</div>
+  <div><b>Shift</b> Бег / нитро</div><div><b>С</b> Присесть</div>
   <div><b>Пробел</b> Прыжок / ручник</div><div><b>F</b> Занять / выйти</div>
   <div><b>ЛКМ</b> Удар / огонь</div><div><b>ПКМ</b> Прицел</div>
   <div><b>1–6 / колесо</b> Оружие</div><div><b>R</b> Перезарядка</div>
   <div><b>E</b> Купить у автомата</div><div><b>H</b> Гудок</div>
   <div><b>V</b> Радио</div><div><b>B / N</b> Треки</div>
-  <div><b>[ / ]</b> Громкость</div><div><b>T</b> Время +3 часа</div>
+  <div><b>[ / ]</b> Громкость</div><div><b>G</b> Гараж</div>
   <div><b>M</b> Карта</div><div><b>P / Esc</b> Пауза</div>
-  <small>Подойди к водительской двери и нажми F, чтобы вытащить водителя. Если курсор свободен, вращай камеру с зажатой правой кнопкой мыши. Стрелки тоже поворачивают камеру.</small>
+  <div><b>G</b> Тюнинг на стоянке</div><div><b>Shift</b> Нитро</div>
+  <small>Вертолёт • Пробел — высота, C — вниз, Q/E — вбок, F — прыжок, Пробел в воздухе — парашют. Свободная камера — ПКМ или стрелки.</small>
  </div>
- <small id="info">Свободная игра &nbsp; / &nbsp; ПК &nbsp; • &nbsp; v1.2</small>
+ <small id="info">Свободная игра &nbsp; / &nbsp; ПК &nbsp; • &nbsp; v1.3</small>
 </section>
 <section id="hud" hidden>
  <div id="district"><span id="place"></span><small>ПОРТ ЛАЗУРНЫЙ</small><b id="clock"></b></div>
@@ -41,19 +42,44 @@
  <canvas id="radar" width="400" height="400"></canvas>
  <div id="stereo" hidden><div><b>♫ МОДЕМ</b><small id="dial">FM</small></div><div id="song">Подключение…</div><small>B ◀ &nbsp; V ⏻ &nbsp; N ▶ &nbsp; [ − / + ]</small></div>
  <div id="speed"></div><div id="hint"></div><div id="toast"></div>
+ <div id="nav" hidden></div><div id="pin" hidden>◆</div><div id="combo" hidden></div><div id="pursuit" hidden></div><div id="nitro" hidden><small>НИТРО</small><i></i></div>
  <div id="shortcuts"><b>F</b> Транспорт &nbsp; <b>1–6</b> Оружие &nbsp; <b>M</b> Карта &nbsp; <b>P</b> Пауза</div>
 </section>
-<section id="atlas" hidden><h2>Порт Лазурный</h2><canvas id="map" width="740" height="740"></canvas>
-<div><b>◆</b> Монеты &nbsp; ▣ Патроны &nbsp; $ Автомат &nbsp; <em>✚</em> Здоровье &nbsp; ● Машины &nbsp; ◇ Мотоциклы &nbsp; <strong>▲</strong> Полиция</div><button id="closemap">M · Назад</button></section>
+<section id="atlas" hidden>
+ <div class="tools">
+  <small>ПОРТ ЛАЗУРНЫЙ &nbsp; / &nbsp; GPS</small><h2>Карта города</h2>
+  <p id="routeName">Выбери место на карте</p><div id="places"></div>
+  <button id="clearRoute">Убрать метку</button>
+  <button id="closemap">M · На улицу</button>
+ </div>
+ <div class="mapWrap"><canvas id="map" width="930" height="930"></canvas>
+ <p><b>◆</b> Деньги &nbsp; <em>✚</em> Аптечка &nbsp; ▣ Патроны &nbsp; <strong>▲</strong> Полиция &nbsp; <em>H</em> Вертолёт</p></div>
+</section>
+<section id="garage" hidden>
+ <div class="tools">
+  <small>ГАРАЖ &nbsp; / &nbsp; ТЮНИНГ</small>
+  <h2 id="modelName"></h2>
+  <div class="row"><span>Цвет кузова</span><b id="balance"></b></div>
+  <div id="finishes"></div>
+  <div id="parts"></div>
+  <small>Улучшения для всех машин и мотоциклов</small>
+  <p id="record"></p>
+  <button id="backRoad">G · На улицу</button>
+ </div>
+</section>
 <script src="three.min.js"></script>
-<script src="city.js?v=12"></script>
-<script src="districts.js?v=12"></script>
-<script src="actors.js?v=12"></script>
-<script src="vehicles.js?v=12"></script>
+<script src="city.js?v=13"></script>
+<script src="districts.js?v=13"></script>
+<script src="actors.js?v=14"></script>
+<script src="vehicles.js?v=13"></script>
 <script src="../../../js/site/car-radio.js?v=1"></script>
 <script src="radio.js"></script>
-<script src="behavior.js?v=12"></script>
+<script src="behavior.js?v=13"></script>
 <script src="traffic.js?v=13"></script>
-<script src="clock.js?v=12"></script>
-<script src="game.js?v=12"></script>
+<script src="clock.js?v=13"></script>
+<script src="aviation.js?v=13"></script>
+<script src="navigation.js?v=13"></script>
+<script src="garage.js?v=13"></script>
+<script src="pursuit.js?v=13"></script>
+<script src="game.js?v=13"></script>
 </body></html>

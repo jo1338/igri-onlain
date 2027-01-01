@@ -88,7 +88,7 @@ function officer(p,me,d,dt){
  const sight=d<26&&clearRange(from,line.normalize(),range+.1)>=range;
  if(sight){p.lastSeen=me.clone();p.alert=4}
  else p.alert=Math.max(0,(p.alert||0)-dt);
- const goal=sight?me:p.alert?p.lastSeen:me;
+ const goal=sight?me:p.alert?p.lastSeen:lastSight;
  const waypoint=chasePoint(v,goal,.45);
  p.yaw=Math.atan2(v.x-waypoint.x,v.z-waypoint.z);
  if(!sight){p.steady=0;return 5.05}
