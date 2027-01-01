@@ -177,73 +177,18 @@ function figure(hero=false,cop=false){
    elbow.rotation.x=aim?(s>0?.4:.63):.205+run*.82;
   }
  }
- return {root,sh,equip,pose};
+ function seated(bike){
+  body.rotation.set(bike?-.354:-.048,0,0);body.position.y=.949;
+  for(const {leg,knee,arm,elbow,s} of limbs){
+   leg.position.y=.932;
+   leg.rotation.set(bike?1.03:1.42,0,s*(bike?.51:.104));
+   knee.rotation.set(bike?-1.55:-1.06,0,0);
+   arm.rotation.set(bike?1.18:1.17,s*(bike?-.18:.227),0);
+   elbow.rotation.x=bike?.63:.77;
+  }
+ }
+ return {root,sh,equip,pose,seated};
 }
 figure.templates=[];
 const cars=[],people=[],stopLight=new T.MeshBasicMaterial({color:0xff653d});
 const paint=[0xe3325a,0xffaf30,0x1ab9ae,0x5935ae,0xffe3b0,0x2367bb,0x90b243];
-function auto(x,z,yaw,color,moving=false,cop=false){
- const root=group(world,x,0,z),sh=shade(root,1.36,2.53),model=group(root);
- const low=!cop&&rand()<.54,roof=low?1.33:1.56;
- const body=batch(model,b=>{
-  b(ink,0,.44,0,2,.28,4.42);
-  b(color,0,.71,0,2.16,.52,4.55);
-  b(color,0,.93,0,2.08,.17,4.18);
-  b(0x263451,0,(roof+.91)/2,.21,1.91,roof-.91,2.47);
-  b(color,0,roof,.22,1.99,.117,2.18);
-  for(const s of [-1,1]){
-   b(ink,0,.805,s*2.281,2.055,.251,.037);
-   b(cream,0,.708,s*2.309,.377,.073,.03);
-   b(ink,0,.52,s*2.285,2.19,.15,.09);
-   b(s===1?gold:white,0,.669,s*2.311,.48,.177,.035);
-   b(s===1?red:0xffffbc,.733,.81,s*2.31,.48,.2,.04);
-   b(s===1?red:0xffffbc,-.733,.81,s*2.31,.48,.2,.04);
-   b(color,s*.952,1.19,.21,.08,roof-.92,.126);
-   b(color,s*1.087,1.04,-.695,.27,.142,.21);
-   b(cop?blue:ink,s*1.087,.735,0,.023,cop?.19:.052,4.21);
-   b(color,s*.943,(roof+.91)/2,-.899,.11,roof-.84,.135,0,.4);
-   b(color,s*.943,(roof+.91)/2,1.337,.11,roof-.84,.14,0,-.42);
-   b(white,s*1.085,.85,.423,.04,.051,.21);
-   if(!cop&&low)b(cream,s*.23,1.025,-1.506,.16,.025,1.132);
-
-  }
-  if(low){b(ink,0,1.168,2,2,.095,.34);for(const s of [-1,1])b(ink,s*.72,1.09,2,.09,.21,.1)}
- });
- const wheels=[];
- for(const s of [-1,1])for(const t of [-1,1]){
-  const pivot=group(root,s*1.014,.432,t*1.455);
-  const rim=batch(pivot,b=>{
-   b(0x16172a,0,0,0,.84,.285,.84,0,0,pi/2,tube(16));
-   b(0xa5aec0,s*.149,0,0,.524,.044,.524,0,0,pi/2,tube(12));
-   b(ink,s*.176,0,0,.398,.04,.398,0,0,pi/2,tube(12));
-   for(let j=0;j<3;j++)b(cream,s*.199,0,0,.017,.425,.044,0,j*pi/3);
-  });
-  wheels.push({pivot,rim,front:t<0});
- }
- const brake=batch(model,b=>{for(const s of [-1,1])b(0xff2828,s*.733,.81,2.34,.49,.21,.018)});
- brake.material=stopLight;brake.visible=false;
- const flash=cop?batch(model,b=>{b(red,-.33,roof+.13,.15,.66,.18,.29);b(blue,.33,roof+.13,.15,.66,.18,.29)}):null;
- const car={root,model,body,sh,flash,cop,moving,yaw,wheels,brake,low,side:0,spin:0,tilt:0,spring:0,impact:0,speed:moving?6+rand()*4:0,vy:0,hp:120,turn:0};
- root.rotation.y=yaw;cars.push(car);return car;
-}
-function person(x,z,cop=false){
- const p=figure(false,cop);
- p.root.position.set(x,0,z);
- Object.assign(p,{cop,hp:cop?90:55,yaw:rand()*pi*2,panic:0,wait:0,cool:0});
- if(cop)p.equip(2);
- people.push(p);return p;
-}
-auto(-2.8,9,0,0xf03d60);
-auto(4.45,1,pi,0xf8a129);
-for(const line of roads){
- for(const s of [-1,1]){
-  auto(line+2.55*s,s*(29+rand()*138),s===1?0:pi,pick(paint),true);
-  auto(-s*(20+rand()*146),line+2.55*s,-s*pi/2,pick(paint),true);
-  auto(line+4.68*s,s*(rand()<.5?72:165),s===1?0:pi,pick(paint));
-  for(let j=0;j<3;j++){
-   person(line+s*7.2,rand()*380-190);
-   person(rand()*380-190,line+s*7.2);
-  }
- }
-}
-person(-7,-2);person(7,6);person(7,8);

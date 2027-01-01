@@ -53,3 +53,6 @@ svg{width:42%;height:2.4em;fill:#fff4d9}
 #song{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin:.24em 0}
 #stereo small{font-size:.74em;color:#ffe7a8}
 @media(max-width:760px){#shortcuts{display:none}#keys{font-size:clamp(9px,1.5vw,12px);padding:.8em}}
+
+#clock{display:block;width:max-content;padding:.27em .66em;background:#19122cdc;border-left:3px solid #ffcb57;margin-top:.55em;color:#ffe8b6;font:900 .92em monospace}
+#inactive{color:#8c829b}

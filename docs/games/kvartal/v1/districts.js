@@ -99,11 +99,6 @@ function plane(b,x,z){
  }
  solid(x,z,18,3,2.5);solid(x,z,2.5,17,4);
 }
-function ramp(b,x,z){
- ramps.push({x,z});
- b(0x684258,x,.89,z,5,.26,7.2,0,.27);
- for(let k=-3;k<=3;k++)b(0xffce49,x,1.06-k*.277,z+k,4.64,.047,.36,0,.27);
-}
 for(let i=-4;i<4;i++)for(let j=-4;j<4;j++){
  const x=i*48+24,z=j*48+24;
  if(Math.abs(x)<96&&Math.abs(z)<96)continue;
@@ -132,7 +127,7 @@ for(let i=-4;i<4;i++)for(let j=-4;j<4;j++){
     else building(b,x,z,26,23,2,1,'СТАДИОН');
     break;
    case 'Автодром':
-    ramp(b,x-7,z-7);ramp(b,x+7,z+8);
+    ramp(b,x-7,z-7,-1);ramp(b,x+7,z+8,1);
     for(const s of [-1,1])for(let n=-6;n<=6;n++){
      b(n%2?pink:cream,x+s*14,.47,z+2*n,.68,.95,2);
     }

@@ -27,7 +27,7 @@ function drive(c,dt){
  const ground=v.y<.07||c.ramp;
  const braking=gas*c.speed<0,abs=Math.abs(c.speed);
  const steering=+down('KeyA')-down('KeyD');
- const acceleration=c.low?12.8:10.65;
+ const acceleration=c.spec.power;
  const steerLimit=.56/(1+abs*.057);
  c.turn+=(steering-c.turn)*(1-Math.exp(-dt*(steering?6.8:10)));
  c.brake.visible=braking||hand;
@@ -36,15 +36,15 @@ function drive(c,dt){
   else if(!hand)c.speed+=gas*acceleration*dt*(gas<0?.72:1);
   const drag=(gas?.39:1.68)+.0063*c.speed*c.speed+(hand?9:0)+(sand?abs*.54:0);
   c.speed=Math.sign(c.speed)*Math.max(0,Math.abs(c.speed)-dt*drag);
-  c.speed=clamp(c.speed,-14,c.low?45:39);
+  c.speed=clamp(c.speed,-14,c.spec.limit);
   const steer=c.turn*steerLimit;
-  const rate=clamp(c.speed*Math.tan(steer)/2.91,-1.48,1.48)*(hand?1.52:1);
+  const rate=clamp(c.speed*Math.tan(steer)/(2*c.spec.axle),-1.48,1.48)*(hand?1.52:1);
   const a=rate*dt,forward=c.speed;
   c.speed=forward*cos(a)-c.side*sin(a);
-  c.side=(c.side*cos(a)+forward*sin(a))*Math.exp(-(hand?1.18:sand?4.3:c.low?10:8.15)*dt);
+  c.side=(c.side*cos(a)+forward*sin(a))*Math.exp(-(hand?1.18:sand?4.3:c.spec.grip)*dt);
   c.spin+=(rate-c.spin)*(1-Math.exp(-dt*14));
   c.yaw+=a;
-  c.tilt+=(clamp(rate*c.speed*.0034,-.105,.105)-c.tilt)*dt*6;
+  c.tilt+=(c.bike?clamp(rate*c.speed*.024,-.56,.56):clamp(rate*c.speed*.0034,-.105,.105)-c.tilt)*dt*6;
   if((Math.abs(c.side)>4.7||hand&&abs>5)&&!sand)rubber(c);else c.lastMark=null;
  }
  if(!drag&&!down('ArrowLeft')&&!down('ArrowRight')){
@@ -55,36 +55,91 @@ function drive(c,dt){
 function cruise(c,dt){
  const v=c.root.position;
  c.brake.visible=false;
- if(!c.moving){
+ if(!c.moving||!c.driver){
   c.speed*=Math.exp(-dt*2.7);c.side*=Math.exp(-dt*4);c.turn*=Math.exp(-dt*8);c.tilt*=Math.exp(-8*dt);
- }else if(c.cop){
+  return;
+ }
+ let goal=c.cruiseSpeed;
+ if(c.cop){
   if(!heat){c.moving=false;return}
-  const target=origin(),dx=target.x-v.x,dz=target.z-v.z;
-  c.yaw=turn(c.yaw,Math.atan2(-dx,-dz),dt*3);
-  c.speed=Math.min(19,Math.max(0,Math.hypot(dx,dz)-3)*1.8);
+  const target=origin(),d=distance(v,target);
+  const next=chasePoint(v,target,1.35);
+  const angle=Math.atan2(v.x-next.x,v.z-next.z);
+  c.yaw=turn(c.yaw,angle,dt*2.6);
+  goal=Math.min(15+heat*2.5,Math.max(0,d-(driving?3.7:7))*1.7);
+  if(cos(c.yaw-angle)<.72)goal*=.4;
+  if(d<10&&!driving&&c.speed<2&&freeSpot(c,beside(c,-1.86))){
+   eject(c,beside(c,-1.86));c.moving=false;return;
+  }
  }else{
   if(Math.abs(v.x)>198)v.x=-Math.sign(v.x)*197;
   if(Math.abs(v.z)>198)v.z=-Math.sign(v.z)*197;
+  const a=facing(c.yaw);
+  // Predict crossing traffic. Through lanes give way in alternating phases.
+  const along=Math.abs(a.x)>.7?v.x*a.x:v.z*a.z;
+  const toJunction=Math.ceil(along/48)*48-along;
+  if(toJunction>6&&toJunction<17&&Math.floor(elapsed/8)%2===(Math.abs(a.x)>.7?0:1))goal=Math.min(goal,(toJunction-6)*1.55);
+  function yieldTo(p,w){
+   const dx=p.x-v.x,dz=p.z-v.z;
+   if(Math.abs(dx)>17||Math.abs(dz)>17)return;
+   const ahead=dx*a.x+dz*a.z,across=Math.abs(dx*a.z-dz*a.x);
+   if(ahead>0&&across<c.spec.w+w)goal=Math.min(goal,Math.max(0,(ahead-c.spec.l-w*2-1.2)*1.56));
+  }
+  for(const o of cars)if(o!==c)yieldTo(o.root.position,o.spec.w);
+  if(!driving)yieldTo(pos,.41);
+  if(distance(v,origin())<65)for(const p of people)if(p.hp>0)yieldTo(p.root.position,.37);
+ }
+ c.brake.visible=goal<c.speed-1;
+ c.speed+=clamp(goal-c.speed,-dt*13,dt*5.3);
+}
+// The axles follow the same incline as the visible mesh. Release at the lip,
+// preserving vertical velocity even when the next integration step is over air.
+function suspension(c,dt,oldX,oldZ){
+ const v=c.root.position,dir=facing(c.yaw),{axle}=c.spec;
+ let r=rampAt(v.x,v.z);
+ const under=r||rampAt(v.x+dir.x*axle,v.z+dir.z*axle)||rampAt(v.x-dir.x*axle,v.z-dir.z*axle);
+ const dz=(v.z-oldZ)/dt;
+ if(under&&c.ramp!==under&&v.y+.46<rampY(under,v.z)&&!c.airborne){
+  v.x=oldX;v.z=oldZ;c.speed*=-.21;c.side*=-.25;
+  if(c===driving&&c.impact<=0){c.impact=.5;sound(142,28,.21);say('Заезжай по стрелкам')}
+  return;
+ }
+ const on=under&&(v.z-under.z)*under.sign<=under.len*.5;
+ const at=z=>rampY(under,z);
+ const front=on?at(v.z+dir.z*axle):0,rear=on?at(v.z-dir.z*axle):0;
+ const y=on?Math.max((front+rear)*.5,at(v.z)):0;
+ const freeY=v.y+(c.vy-10*dt)*dt;
+ if(on&&freeY<=y+.025&&v.y>=y-Math.max(.38,Math.abs(dz)*dt*.3)){
+  c.ramp=under;c.airborne=false;v.y=y;c.vy=under.sign*under.slope*dz;
+  c.pitch=Math.atan2(front-rear,axle*2);
+  if((v.z-under.z)*under.sign>under.len/2-axle)c.pitch=Math.atan(under.sign*dir.z*under.slope);
+ }else{
+  c.ramp=null;c.vy-=20*dt;v.y=Math.max(0,freeY);c.airborne=v.y>.025;
+  if(v.y===0){
+   if(c.vy<-4){c.spring=-.103;if(c===driving)sound(103,38,.19,.068)}
+   c.vy=0;
+  }
  }
 }
 // Three overlapping discs approximate a rounded chassis; resolve the deepest contact.
 function contact(c,other){
  const p=c.root.position,d=facing(c.yaw);
  let depth=0,nx=0,nz=0;
- for(const k of [-1.22,0,1.22]){
+ const radius=c.spec.w;
+ for(const k of c.discs){
   const x=p.x+d.x*k,z=p.z+d.z*k;
   if(other){
    const q=other.root.position,t=facing(other.yaw);
-   for(const l of [-1.22,0,1.22]){
+   for(const l of other.discs){
     const dx=x-q.x-t.x*l,dz=z-q.z-t.z*l,len=Math.hypot(dx,dz);
-    if(len>0&&2.16-len>depth){depth=2.16-len;nx=dx/len;nz=dz/len}
+    if(len>0&&radius+other.spec.w-len>depth){depth=radius+other.spec.w-len;nx=dx/len;nz=dz/len}
    }
   }else{
    for(const b of blocks){
-    if(p.y>b.h||Math.abs(x-b.x)>b.w+1.1||Math.abs(z-b.z)>b.d+1.1)continue;
+    if(p.y>b.h||Math.abs(x-b.x)>b.w+radius||Math.abs(z-b.z)>b.d+radius)continue;
     const dx=x-clamp(x,b.x-b.w,b.x+b.w),dz=z-clamp(z,b.z-b.d,b.z+b.d);
     const len=Math.hypot(dx,dz);
-    if(len>0&&1.1-len>depth){depth=1.1-len;nx=dx/len;nz=dz/len}
+    if(len>0&&radius-len>depth){depth=radius-len;nx=dx/len;nz=dz/len}
    }
    if(Math.abs(x)>shore-2-depth){depth=Math.abs(x)-shore+2;nx=-Math.sign(x);nz=0}
    if(Math.abs(z)>shore-2-depth){depth=Math.abs(z)-shore+2;nz=-Math.sign(z);nx=0}
@@ -100,10 +155,10 @@ function contact(c,other){
  }
  const closing=(other?along(other):0)-along(c);
  if(closing<=0)return 0;
- const impulse=closing*(other?.64:1.23);
+ const impulse=closing*(other?1.28*other.spec.mass/(other.spec.mass+c.spec.mass):1.23);
  push(c,impulse);
  if(other){
-  other.moving=false;push(other,-impulse);
+  other.moving=false;push(other,-impulse*c.spec.mass/other.spec.mass);
   if(closing>6)crime(other.cop?.65:.22);
  }
  return closing;
@@ -112,9 +167,9 @@ function traffic(dt){
  for(const c of cars){
   const v=c.root.position,player=c===driving;
   if(!player&&!c.moving&&Math.abs(c.speed)+Math.abs(c.side)<.05&&v.y===0){
-   c.model.rotation.z=0;c.model.rotation.x=0;c.brake.visible=false;continue;
+   c.model.rotation.z=c.bike?.077:0;c.model.rotation.x=0;c.brake.visible=false;continue;
   }
-  const oldSpeed=c.speed,oldY=v.y;
+  const oldSpeed=c.speed,oldX=v.x,oldZ=v.z;
   if(player)drive(c,dt);else cruise(c,dt);
   const dir=facing(c.yaw);
   v.x+=dt*(dir.x*c.speed+cos(c.yaw)*c.side);
@@ -123,7 +178,7 @@ function traffic(dt){
   if(player||!c.moving||c.cop)hit=contact(c,null);
   if(player){
    for(const other of cars){
-    if(other===c||Math.abs(v.y-other.root.position.y)>1.4||distance(v,other.root.position)>4.7)continue;
+    if(other===c||Math.abs(v.y-other.root.position.y)>1.4||distance(v,other.root.position)>5.5)continue;
     hit=Math.max(hit,contact(c,other));
    }
    for(const p of people)if(p.hp>0&&Math.abs(c.speed)>4&&carDist(c,p.root.position)<.39&&v.y<1.8){
@@ -134,26 +189,16 @@ function traffic(dt){
    }
   }
   c.impact=Math.max(0,c.impact-dt);
-  c.vy-=20*dt;v.y+=c.vy*dt;c.ramp=false;
-  for(const r of ramps)if(Math.abs(r.x-v.x)<2.44&&Math.abs(v.z-r.z)<3.5){
-   const h=(v.z-r.z+3.5)*.277;
-   if(v.y<=h+.05&&oldY>=h-.32){
-    v.y=h;c.ramp=true;c.vy=(dir.z*c.speed-sin(c.yaw)*c.side)*.277;
-   }
-  }
-  if(v.y<=0){
-   if(c.vy<-4){c.spring=-.127;if(player)sound(103,38,.19,.068)}
-   v.y=0;c.vy=0;
-  }
+  suspension(c,dt,oldX,oldZ);
   c.spring*=Math.exp(-dt*9);
-  const pitchTarget=c.ramp?.269*dir.z:v.y>.01?clamp(c.vy*.034,-.29,.3):clamp((c.speed-oldSpeed)/dt*.003,-.07,.05);
+  const pitchTarget=c.ramp?c.pitch:v.y>.01?clamp(c.vy*.034,-.29,.3):clamp((c.speed-oldSpeed)/dt*.003,-.07,.05);
   c.model.rotation.x+=(pitchTarget-c.model.rotation.x)*dt*9;c.model.rotation.z=c.tilt;
   c.model.position.y=c.spring;c.sh.position.y=.031-v.y;
   c.root.rotation.y=c.yaw;
   for(const {pivot,rim,front} of c.wheels){
-   pivot.rotation.y=front?c.turn*.41:0;rim.rotation.x-=dt*c.speed/.42;
-   pivot.position.y=.432+(front?1:-1)*c.model.rotation.x*1.42;
+   pivot.rotation.y=front?c.turn*.41:0;rim.rotation.x-=dt*c.speed/c.radius;
+   pivot.position.y=c.radius-c.spring;
   }
-  if(c.flash)c.flash.rotation.y=elapsed*11;
+  if(c.flash)c.flash.rotation.y=pi*(Math.floor(elapsed*6)%2);
  }
 }

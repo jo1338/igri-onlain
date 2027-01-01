@@ -13,7 +13,7 @@ let seed=9434;
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const pick=a=>a[Math.floor(rand()*a.length)];
 world.fog=new T.FogExp2(0xffbc9d,.0094);
-world.add(new T.HemisphereLight(0xfff0e5,0xd9b7fc,2.08));
+const ambient=new T.HemisphereLight(0xfff0e5,0xd9b7fc,2.08);world.add(ambient);
 const sun=new T.DirectionalLight(0xffdfad,2.34);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
 sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
@@ -22,20 +22,31 @@ sun.shadow.normalBias=.034;sun.shadow.bias=-.00025;sun.shadow.camera.updateProje
 world.add(sun,sun.target);
 function lightAt(p){
  const x=Math.round(p.x/3)*3,z=Math.round(p.z/3)*3;
- sun.position.set(x+54,72,z-44);sun.target.position.set(x,0,z);
+ sun.position.set(x+48*domeUniforms.east.value,53+46*Math.abs(domeUniforms.altitude.value),z-48*domeUniforms.east.value);sun.target.position.set(x,0,z);
 }
+const domeUniforms={altitude:{value:.2},east:{value:1},dark:{value:0}};
 const sky=new T.Mesh(new T.SphereGeometry(320,36,20),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,
+ side:T.BackSide,depthWrite:false,uniforms:domeUniforms,
  vertexShader:'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`varying vec3 v;
+ uniform float altitude,east,dark;
  void main(){
   vec3 d=normalize(v);
-  float y=max(0.,d.y), r=distance(d,normalize(vec3(.31,.215,-1.)));
-  vec3 c=mix(vec3(1.,.69,.46),vec3(1.,.38,.43),smoothstep(0.,.29,y));
-  c=mix(c,vec3(.22,.19,.55),smoothstep(.19,.85,y));
+  float y=max(0.,d.y),r=distance(d,normalize(vec3(.31*east,altitude,-east)));
+  vec3 dusk=mix(vec3(1.,.69,.46),vec3(1.,.38,.43),smoothstep(0.,.29,y));
+  dusk=mix(dusk,vec3(.22,.19,.55),smoothstep(.19,.85,y));
+  vec3 noon=mix(vec3(.86,.94,1.),vec3(.12,.47,.9),smoothstep(0.,.69,y));
+  vec3 c=mix(dusk,noon,smoothstep(.23,.67,altitude));
   c+=vec3(.45,.33,.15)*exp(-5.*r);
-  c=mix(c,vec3(1.,.96,.67),1.-smoothstep(.099,.101,r));
-  gl_FragColor=vec4(c,1.);
+  c=mix(c,vec3(1.,.96,.67),1.-smoothstep(.094,.1,r));
+  vec3 night=mix(vec3(.243,.21,.43),vec3(.025,.034,.13),smoothstep(0.,.54,y));
+  vec2 uv=vec2(atan(d.z,d.x),asin(clamp(y,0.,1.)))*145.;
+  float rnd=fract(sin(dot(floor(uv),vec2(12.9898,78.233)))*43758.545);
+  night+=smoothstep(.991,1.,rnd)*(1.-smoothstep(.03,.215,length(fract(uv)-.5)))*smoothstep(0.,.28,y);
+  float m=distance(d,normalize(vec3(-.32,max(.16,-altitude*.54),-1.)));
+  night+=vec3(.17,.25,.34)*exp(-10.*m);
+  night=mix(night,vec3(.86,.95,1.),1.-smoothstep(.047,.05,m));
+  gl_FragColor=vec4(mix(c,night,dark),1.);
  }`
 }));sky.renderOrder=-5;world.add(sky);
 
@@ -75,6 +86,34 @@ function board(parent,label,bg,fg,x,y,z,w,h,angle=0){
  b.position.set(x,y,z);b.rotation.y=angle;parent.add(b);
 }
 const edge=192,shore=221;
+function ramp(b,x,z,sign=x-Math.round(x/48)*48>0?-1:1){
+ const len=10,rise=2.55,w=2.34,slope=rise/len;
+ ramps.push({x,z,sign,len,rise,w,slope});
+ const a=-Math.atan(slope)*sign,hyp=Math.hypot(len,rise);
+ b(0x514665,x,rise/2-.087,z,2*w,.17,hyp,0,a);
+ for(const s of [-1,1]){
+  b(0xffb935,x+s*(w-.13),rise/2+.013,z,.235,.031,hyp,0,a);
+  const g=new T.BufferGeometry();
+  const vs=[0,0,-sign*len/2,0,0,sign*len/2,0,rise,sign*len/2];
+  g.setAttribute('position',new T.Float32BufferAttribute(s===sign?vs.slice(0,3).concat(vs.slice(6),vs.slice(3,6)):vs,3));g.computeVertexNormals();
+  b(0x35283a,x+s*w,0,z,1,1,1,0,0,0,g);
+ }
+ b(0x241b33,x,rise/2,z+sign*(len/2-.05),2*w,rise,.1);
+ for(let k=-3;k<=3;k++)b(0xffab36,x+k*.63,rise*.5,z+sign*len/2,.25,2.17,.055,0,0,-.31);
+ for(let k=-3;k<=3;k+=2)for(const s of [-1,1]){
+  const angle=s*sign*.526;
+  // Offset both ends of the chevrons along the incline.
+  const g=cube.clone();g.scale(1.97,.034,.345);g.rotateY(angle);
+  const v=g.attributes.position;
+  for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)+v.getZ(i)*slope*sign);
+  b(0xffe575,x+s*.846,rise/2+k*slope+.026,z+sign*k,1,1,1,0,0,0,g);
+ }
+}
+function rampAt(x,z){
+ for(const r of ramps)if(Math.abs(x-r.x)<=r.w&&Math.abs(z-r.z)<=r.len/2)return r;
+ return null;
+}
+function rampY(r,z){return r?clamp(r.rise*.5+(z-r.z)*r.sign*r.slope,0,r.rise):0}
 const roads=Array.from({length:9},(_,i)=>48*(i-4)),blocks=[],lamps=[],ramps=[],parks=[];
 function solid(x,z,w,d,h){blocks.push({x,z,w:w/2,d:d/2,h})}
 const asphalt=0x53516a,cream=0xffe2b0,glass=0x353751,teal=0x208b91,pink=0xf05470;
@@ -178,11 +217,9 @@ batch(world,b=>{
   b(i%2?pink:teal,x,2.6,z,3.6,.82,3.6,0,0,0,tube(10,.08));
   b(cream,x+2,.19,z,1.1,.24,2.7);
  }
- for(const [x,z] of [[2.7,-28],[-45.3,69],[50.7,24],[-93.3,-71],[98,76],[-141,120],[147,-73],[-189,-165],[50,117],[-46,-165],[194,18]]){
-  ramps.push({x,z});
-  b(0x694367,x,.89,z,4.5,.26,7.2,0,.27);
-  for(const s of [-1,1])b(0xffb839,x+s*1.96,.99,z,.34,.16,7.2,0,.27);
-  for(let k=-2;k<=2;k++)b(0xffca47,x,1.055-k*.277,z+k,2.6,.05,.32,0,.27);
+
+for(const [x,z] of [[2.7,-28],[-45.3,69],[50.7,24],[-93.3,-71],[98,76],[-141,120],[147,-73],[-189,-165],[50,117],[-46,-165],[194,18]]){
+  ramp(b,x,z);
  }
 });
 board(world,'IGRI  ★  ONLAIN','#3b2051','#ffdb65',-12,6.3,-18,10,2.5,.35);
