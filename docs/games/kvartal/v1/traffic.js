@@ -163,11 +163,26 @@ function contact(c,other){
  }
  return closing;
 }
+// Render the tyres on raised sidewalks without adding curb height to jump velocity.
+function pavement(p){
+ if(p.y>.05||rampAt(p.x,p.z))return 0;
+ const x=Math.floor(p.x/48)*48+24,z=Math.floor(p.z/48)*48+24;
+ const radius=Math.max(Math.abs(x),Math.abs(z)),offset=Math.max(Math.abs(p.x-x),Math.abs(p.z-z));
+ if(offset>18||radius>168)return 0;
+ if(offset<=15&&parks.some(park=>park.x===x&&park.z===z))return radius<96?.19:.22;
+ if(radius<96)return .14;
+ if(z>96&&x>=-96&&x<96)return .02;
+ if(x>96&&Math.abs(z)<96)return .19;
+ return .08;
+}
 function traffic(dt){
  for(const c of cars){
   const v=c.root.position,player=c===driving;
+  const curb=pavement(v);
+  c.ground=c.ground===undefined?curb:c.ground+(curb-c.ground)*Math.min(1,dt*19);
+  c.sh.position.y=.031-v.y+c.ground;
   if(!player&&!c.moving&&Math.abs(c.speed)+Math.abs(c.side)<.05&&v.y===0){
-   c.model.rotation.z=c.bike?.077:0;c.model.rotation.x=0;c.brake.visible=false;continue;
+   c.model.position.y=c.ground;c.model.rotation.z=c.bike?.077:0;c.model.rotation.x=0;c.brake.visible=false;continue;
   }
   const oldSpeed=c.speed,oldX=v.x,oldZ=v.z;
   if(player)drive(c,dt);else cruise(c,dt);
@@ -193,7 +208,7 @@ function traffic(dt){
   c.spring*=Math.exp(-dt*9);
   const pitchTarget=c.ramp?c.pitch:v.y>.01?clamp(c.vy*.034,-.29,.3):clamp((c.speed-oldSpeed)/dt*.003,-.07,.05);
   c.model.rotation.x+=(pitchTarget-c.model.rotation.x)*dt*9;c.model.rotation.z=c.tilt;
-  c.model.position.y=c.spring;c.sh.position.y=.031-v.y;
+  c.model.position.y=c.spring+c.ground;
   c.root.rotation.y=c.yaw;
   for(const {pivot,rim,front} of c.wheels){
    pivot.rotation.y=front?c.turn*.41:0;rim.rotation.x-=dt*c.speed/c.radius;
