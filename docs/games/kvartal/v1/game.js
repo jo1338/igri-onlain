@@ -513,5 +513,5 @@ function frame(now){
  if(mode==='garage')renderWorkshop(dt);else renderer.render(world,cam);
  requestAnimationFrame(frame);
 }
-$('start').disabled=false;$('start').textContent='▶ Играть';
+$('flyStart').disabled=false;$('start').disabled=false;$('start').textContent='▶ Играть';
 frame(last);
